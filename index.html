@@ -9869,7 +9869,7 @@ const progScore=v=>!v?0:(+v.xp||0)+(+v.lessons||0)*10+((v.done||[]).length)*10+O
 function mergeBundles(local,remote,firstHere){const fam={list:[],cur:(firstHere?remote.fam.cur:local.fam.cur)||remote.fam.cur||local.fam.cur};const seen=new Map();
   for(const m of remote.fam.list)if(!seen.has(m.key)){seen.set(m.key,m);fam.list.push(m)}
   for(const m of local.fam.list){if(seen.has(m.key))continue;if(firstHere&&remote.fam.list.length&&!progScore(local.states[m.key]))continue;seen.set(m.key,m);fam.list.push(m)}
-  const states={};for(const k of seen.keys()){const a=local.states[k],b=remote.states[k];const pa=progScore(a),pb=progScore(b);states[k]=!a?b:!b?a:(pb&&!pa)?b:(pa&&!pb)?a:firstHere?b:((+a._t||0)>=(+b._t||0)?a:b)}
+  const states={};for(const k of seen.keys()){const a=local.states[k],b=remote.states[k];const pa=progScore(a),pb=progScore(b),ra=+(a&&a._reset)||0,rb=+(b&&b._reset)||0;states[k]=!a?b:!b?a:(rb>ra&&rb>(+a._t||0))?b:(ra>rb&&ra>(+b._t||0))?a:(pb&&!pa)?b:(pa&&!pb)?a:firstHere?b:((+a._t||0)>=(+b._t||0)?a:b)}
   if(!fam.list.some(m=>m.id===fam.cur))fam.cur=fam.list[0].id;return {app:'barley',v:1,at:Date.now(),fam,states}}
 async function bundleLocal(){syncSnap=true;try{return await unpackProgress(await packProgress())}finally{syncSnap=false}}
 async function cloudSync(first){if(ACCT.busy||!ACCT.user)return;ACCT.busy=true;ACCT.err=null;refreshAcctCard();
