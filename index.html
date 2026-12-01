@@ -11661,6 +11661,7 @@ Object.assign(LSV,{
  newcreation:`<circle class="ls-glow" cx="80" cy="48" r="40" fill="#FFF6D0" opacity=".7"/><path d="M0 104h160v16H0z" fill="#7FCB6A"/><g fill="#F7E6B0" stroke="#E0B85A" stroke-width="1.2"><rect x="52" y="56" width="56" height="48"/><rect x="72" y="40" width="16" height="64"/></g><path d="M72 104q4 8-6 16h28q-10-8-6-16z" fill="#7FD0F0"/><g transform="translate(26 104)"><path d="M0 0v-22" stroke="#7A4A2A" stroke-width="4"/><circle cx="0" cy="-30" r="14" fill="#4FAE5A"/><circle class="ls-tw" cx="4" cy="-32" r="2.5" fill="#F3B12B"/></g>`
 });
 Object.assign(LSP,{palace:['#B98AD0','#8A5A3A','sparkle'],exile:['#F2C58A','#C9A06A','dust'],pentecost:['#FFB878','#8A6A4A','embers'],journey:['#A8DCF0','#C9A06A','birds'],newcreation:['#BFF0F4','#6FBF5A','sparkle']});
+const ACT_PAL={creation:['#B8E6BA','#3E8A3E','fireflies'],promise:['#A8DDF2','#6DB55A','clouds'],rescue:['#F6D07C','#C99A54','dust'],kingdom:['#8CCBDD','#5E9F6A','birds'],exile:['#F2C58A','#B8925A','dust'],jesus:['#A3DAF0','#4E9A5A','birds'],church:['#FFC99A','#9A6A48','sparkle'],newcreation:['#BFF0F4','#6FBF5A','sparkle']};
 /* calm story maps: one sky-to-ground fade per act, a vignette on every other lesson, one gentle ambient layer */
 {const pl0=paintLandscapes;paintLandscapes=function(){
   const story=$$('#main .sb').filter(sb=>!sb.dataset.ls&&!sb.classList.contains('wm-beliefs')&&!sb.classList.contains('wm-books')&&curPath()==='events');
@@ -11669,9 +11670,9 @@ Object.assign(LSP,{palace:['#B98AD0','#8A5A3A','sparkle'],exile:['#F2C58A','#C9A
   for(const sb of $$('#main .sb')){if(sb.dataset.ls){prev=sb.style.getPropertyValue('--g')||prev;continue}sb.dataset.ls=1;
     const stops=[...sb.querySelectorAll('.sb-stop')].map(st=>{const b=st.querySelector('[data-level]');return {y:parseFloat(st.style.top),x:parseFloat(st.style.left),id:b?+b.dataset.level:null}});
     const zones=stops.filter(z=>z.id).map(z=>({...z,k:LSV[SCENE_OF(z.id)]?SCENE_OF(z.id):'hills'}));if(!zones.length)continue;
-    const H=sb.offsetHeight,home=LSP[zones[0].k],sky=home[0],gnd=home[1];
+    const H=sb.offsetHeight,ak=(sb.closest('[data-act]')||{dataset:{}}).dataset.act,home=ACT_PAL[ak]||LSP[zones[0].k],sky=home[0],gnd=home[1];
     const mid=`color-mix(in srgb,${sky} 55%,${gnd})`;
-    const grad=[`${prev||sky} 0px`,`${sky} 150px`,`${mid} ${Math.round(H*.45)}px`,`${gnd} ${Math.round(H*.8)}px`,`${gnd} ${H}px`];
+    const bl=Math.min(320,Math.round(H*.34)),grad=[`${prev||sky} 0px`,`${sky} ${bl}px`,`${mid} ${Math.round(Math.max(H*.5,bl+120))}px`,`${gnd} ${Math.round(H*.85)}px`,`${gnd} ${H}px`];
     sb.style.background=`linear-gradient(to bottom,${grad.join(',')})`;sb.style.setProperty('--g',gnd);prev=gnd;
     sb.querySelectorAll('.sb-sky,.sb-fade,.sb-deco').forEach(e=>e.remove());
     let html='';zones.forEach((z,i)=>{if(i%2)return;const left=z.x>=50,vx=left?2:52;
@@ -11736,13 +11737,13 @@ function joinActs(){const m=$('#main');if(!m||curPath()!=='events')return;
     const S=ACT_STEP,H=2*S,cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;
     const chestB=btn(stopsP[stopsP.length-1]),firstB=btn(stopN),fin=$('.final-node',gap),sign=$('.ad-row b',band);
     /* reset, then place: final medallion at chest+S, act sign at chest+2S, first lesson of the next act at chest+3S */
-    gap.style.marginTop='0px';nu.style.marginTop='0px';band.style.top='';gap.style.height=H+'px';
-    const chestY=cy(chestB),pBot=psb.getBoundingClientRect().bottom;
-    gap.style.marginTop=Math.round(chestY+S/2-pBot)+'px';
-    gap.style.marginTop=Math.round(parseFloat(gap.style.marginTop)+(chestY+S-cy(fin)))+'px';
-    band.style.top=Math.round(band.offsetTop+(chestY+2*S-cy(sign)))+'px';
+    if(gap.style.height!==H+'px')gap.style.height=H+'px';
+    const nudge=(el,prop,d)=>{d=Math.round(d);if(Math.abs(d)<1)return;el.style[prop]=Math.round((parseFloat(el.style[prop])||0)+d)+'px'};
+    let chestY=cy(chestB);if(!gap._placed){gap._placed=1;nudge(gap,'marginTop',chestY+S/2-psb.getBoundingClientRect().bottom);chestY=cy(chestB)}
+    nudge(gap,'marginTop',chestY+S-cy(fin));
+    if(!band.style.top)band.style.top=band.offsetTop+'px';nudge(band,'top',chestY+2*S-cy(sign));
     const gTop=gap.getBoundingClientRect().top;
-    nu.style.marginTop=Math.round(chestY+3*S-cy(firstB))+'px';
+    nudge(nu,'marginTop',chestY+3*S-cy(firstB));
     const nTop=nsb.getBoundingClientRect().top;
     gap.style.setProperty('--fill',Math.max(0,Math.round(nTop-gTop))+'px');
     const g=psb.style.getPropertyValue('--g')||getComputedStyle(psb).getPropertyValue('--g')||'var(--bg)';gap.style.setProperty('--gc',g.trim());
@@ -11806,7 +11807,14 @@ const FJ_WREATH=(()=>{const leaf=(a,r)=>{const x=50+Math.cos(a)*r,y=50+Math.sin(
 function dressFinals(){$$('#main .final-node[data-final]').forEach(n=>{if(n.classList.contains('fj'))return;n.classList.add('fj');if(!n.classList.contains('ready')&&!n.classList.contains('won'))n.classList.add('locked');
   n.insertAdjacentHTML('afterbegin',FJ_WREATH+'<span class="fj-shine"></span>');n.insertAdjacentHTML('beforeend','<span class="fj-rib">FINAL JOURNEY</span>');
   const w=n.closest('.final-wrap');if(w){w.classList.add('fjw');if(n.classList.contains('won'))w.classList.add('won')}})}
-{const rpf=renderPathPage;renderPathPage=function(){const r=rpf.apply(this,arguments);dressFinals();joinActs();setTimeout(joinActs,120);setTimeout(joinActs,700);return r}}
+function actsOff(){const cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;
+  return $$('#main .act-gap').some(gap=>{const band=$('.act-band',gap),pu=gap.previousElementSibling,nu=gap.nextElementSibling;if(!band||!pu||!nu)return false;
+    const ps=[...pu.querySelectorAll('.sb-stop')],ns=nu.querySelector('.sb-stop'),fin=$('.final-node',gap),sg=$('.ad-row b',band);if(!ps.length||!ns||!fin||!sg)return false;
+    const c=cy(btn(ps[ps.length-1])),f=cy(fin),g=cy(sg),n=cy(btn(ns));return Math.abs(f-c-ACT_STEP)>4||Math.abs(g-f-ACT_STEP)>4||Math.abs(n-g-ACT_STEP)>4})}
+function settleActs(n=4){if(curPath()!=='events'||!$('#main .act-gap'))return;let k=0;while(k<n&&actsOff()){joinActs();k++}}
+{const rpf=renderPathPage;renderPathPage=function(){const r=rpf.apply(this,arguments);dressFinals();joinActs();settleActs();setTimeout(settleActs,120);setTimeout(settleActs,700);setTimeout(settleActs,1800);return r}}
+addEventListener('load',()=>setTimeout(settleActs,50));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(settleActs,50));
+
 addEventListener('resize',()=>{if(tab==='learn')joinActs()});
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
