@@ -1,0 +1,175 @@
+/* ===== Barley logo (top bar) ===== */
+.logo{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;min-width:0;cursor:pointer}
+.logo .mascot-mini{width:34px;height:34px;flex:none;transform-origin:50% 90%}
+.logo .mascot-mini.t-tickle{animation:dTickle .95s cubic-bezier(.3,1.5,.5,1)}
+.logo b{font-family:var(--f-display);font-weight:700;font-size:25px;letter-spacing:-.01em;color:var(--primary);line-height:1}
+.logo .sprig{width:13px;height:20px;flex:none;margin-left:-3px;margin-top:-10px;transform-origin:50% 100%;animation:sprig 3s ease-in-out infinite}
+@keyframes sprig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.learn-track{width:100%;margin-bottom:12px;padding:10px 12px}
+.learn-track svg{width:22px;height:22px;flex:none;color:var(--primary)}
+.learn-track span{flex:1;text-align:left}
+.learn-track small{font-family:var(--f-body);font-weight:800;font-size:12px;color:var(--muted)}
+.learn-track svg:last-child{width:18px;height:18px;color:var(--muted)}
+/* ===== Read-aloud ===== */
+.rd-listen{width:40px;height:40px;border-radius:50%;border:0;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--primary-d)}
+.rd-listen svg{width:22px;height:22px}
+.rd-listen:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-d)}
+.vs.reading{background:var(--primary-soft);box-shadow:0 0 0 3px var(--primary-soft);border-radius:6px;transition:background .3s}
+.vs.reading .vn{color:#fff;background:var(--primary);border-radius:6px;padding:0 4px}
+.tts-bar{display:flex;flex-direction:column;gap:10px;animation:up .25s cubic-bezier(.3,1.4,.5,1)}
+.tts-l{display:flex;align-items:center;gap:10px}
+.tts-l .mascot{width:52px;height:52px;flex:none}
+.tts-l small{display:block;color:var(--muted);font-weight:800;font-size:13px}
+.tts-ctl{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tts-b{flex:1;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:18px;display:grid;place-items:center}
+.tts-b svg{width:20px;height:20px}
+.tts-b.play{flex:1.4;background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 3px 0 var(--primary-d)}
+.tts-b.rate{font-size:14px}
+.tts-prog{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.tts-prog i{display:block;height:100%;background:var(--primary);transition:width .4s}
+/* ===== Prayer prompts + Barley's jokes ===== */
+.pp-intro{margin:2px 0 10px;font-size:14px;color:var(--muted);font-weight:700}
+.pp{display:flex;flex-direction:column;gap:8px}
+.pp-row{display:flex;flex-direction:column;gap:3px}
+.pp-k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--violet)}
+.pp-chip{align-self:flex-start;background:var(--surface);border:2px solid color-mix(in srgb,var(--violet) 45%,var(--line));border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
+.pray-timer{margin-top:12px;display:flex;align-items:center;gap:10px;width:100%;background:none;border:2px dashed color-mix(in srgb,var(--violet) 45%,var(--line));border-radius:14px;padding:8px 12px;font:inherit;font-weight:800;color:var(--violet);cursor:pointer}
+.pray-timer svg{width:30px;height:30px;transform:rotate(-90deg);flex:none}
+.pt-bg{fill:none;stroke:color-mix(in srgb,var(--violet) 20%,transparent);stroke-width:4}
+.pt-fg{fill:none;stroke:var(--violet);stroke-width:4;stroke-linecap:round;stroke-dasharray:94.3;stroke-dashoffset:94.3}
+.pray-timer.run .pt-fg{transition:stroke-dashoffset 60s linear;stroke-dashoffset:0}
+.pray-timer.done{border-style:solid;background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.pray-timer.done .pt-fg{stroke-dashoffset:0}
+.joke-pop{position:fixed;z-index:90;background:var(--surface);color:var(--ink);border:2px solid var(--gold);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;line-height:1.35;box-shadow:0 6px 0 rgba(0,0,0,.12);animation:jokeIn .35s cubic-bezier(.3,1.6,.5,1);cursor:pointer}
+.joke-pop::after{content:"";position:absolute;left:calc(var(--ax,50%) - 9px);border:9px solid transparent}
+.joke-pop.above::after{top:100%;border-top-color:var(--gold)}
+.joke-pop.below::after{bottom:100%;border-bottom-color:var(--gold)}
+@keyframes jokeIn{from{transform:scale(.6) translateY(10px);opacity:0}}
+/* ===== Narration ===== */
+.ps-tools{display:flex;align-items:center;gap:10px}
+.ps-tools small{color:var(--muted);font-weight:700;font-size:12px}
+.listen-btn{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:8px 16px 8px 12px;background:var(--primary);color:#fff;font:inherit;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--primary-d);cursor:pointer}
+.listen-btn svg{width:20px;height:20px}
+.listen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-d)}
+.vs-p{border-radius:6px;transition:background .3s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vs-p.reading{background:var(--primary-soft);box-shadow:0 0 0 3px var(--primary-soft)}
+.vs-p.reading .vn{color:#fff;background:var(--primary);border-radius:6px;padding:0 4px}
+.rd-listen.narr{background:var(--gold);box-shadow:0 3px 0 var(--gold-d);color:#3A2600}
+/* ===== Character portraits + profiles ===== */
+.pmedal{overflow:hidden;padding:0;display:block;flex:none}
+.pmedal .portrait{width:100%;height:100%;display:block}
+.medal.big-medal.pmedal,.prof-medal.pmedal{width:132px;height:132px;border-width:6px}
+.reward .pmedal{width:96px;height:96px}
+.mm{overflow:hidden;padding:0}.mm .portrait{width:100%;height:100%}
+.card.missing .pmedal{filter:none;opacity:.75}
+.ask-row{display:flex;align-items:flex-end;gap:10px}
+.ask-row .mascot{width:66px;height:66px;flex:none;margin-bottom:-4px}
+.ask-row .pmedal{width:60px;height:60px;border-width:3px}
+.ask-bubble{flex:1;min-width:0;background:var(--surface);border:2px solid var(--line);padding:12px 14px}
+.ask-bubble::before{top:auto;bottom:16px;margin-top:0;border-right-color:var(--line)}
+.ask-bubble .q{font-size:21px}
+.ask-who{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--primary-d);margin-bottom:2px}
+.fb-say .pmedal{width:54px;height:54px;border-width:3px;animation:peek .45s cubic-bezier(.3,1.6,.5,1)}
+.prof{gap:14px;padding-bottom:40px}
+.prof .label{margin:8px 0 -4px}
+.prof-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.prof-hero .pmedal{animation:pop .5s cubic-bezier(.3,1.5,.5,1);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.prof-hero.r-legendary .pmedal{box-shadow:0 0 0 6px rgba(243,177,43,.25),0 0 40px rgba(243,177,43,.5)}
+.prof-hero h1{margin:6px 0 0;font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.1}
+.prof-title{margin:0;font-weight:800;color:var(--muted)}
+.prof-bio{margin:0;font-size:16px;line-height:1.6}
+.prof-story{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ps-step{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.ps-step::before{content:"";position:absolute;left:-23px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--primary);border:3px solid var(--bg)}
+.ps-step b{font-weight:800;font-size:15px}
+.ps-step span{flex:none;font-size:12px;font-weight:800;color:var(--primary-d)}
+.prof-said{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6}
+.prof-said cite{font-style:normal;font-family:var(--f-body);font-weight:800;font-size:13px;color:var(--primary-d)}
+.prof-silent{margin:0;font-style:italic;color:var(--muted);font-weight:700}
+.prof-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.plink{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 6px;font:inherit;color:var(--ink);cursor:pointer}
+.plink .pmedal{width:52px;height:52px;border-width:3px}
+.plink b{font-size:13px;line-height:1.2}.plink small{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2}
+.prof-lessons{display:flex;flex-wrap:wrap;gap:6px}
+.prof-lessons span{background:var(--primary-soft);color:var(--primary-d);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.prof-card{display:flex;flex-direction:column;gap:10px}
+/* ===== Collapsible cards + gifting ===== */
+.fold-h{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fold-h small{margin-left:auto;color:var(--muted);font-weight:700;font-size:13px}
+.event .fold-h small{color:inherit;opacity:.85}
+.fold-chev{width:20px;height:20px;flex:none;transition:transform .25s;color:var(--muted)}
+.event .fold-chev{color:inherit}
+.folded .fold-chev{transform:rotate(-90deg)}
+.quests.folded{gap:8px}
+.event.folded h2{margin-bottom:2px}
+.ev-sum{margin:0;font-weight:800;opacity:.9}
+.gift-in{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--sky) 14%,var(--surface));border:2px solid var(--sky);border-radius:14px;padding:10px 12px;margin-bottom:10px;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.gift-in small,.gift-s{display:block;color:var(--muted);font-weight:700;font-size:12px}
+/* ===== Bible library bookshelves ===== */
+.lib .testament{margin:10px 0 0;font-family:var(--f-display);font-weight:600;font-size:18px}
+.sec{display:flex;flex-direction:column;gap:6px}
+.sec-h{display:flex;align-items:center;gap:8px}
+.sec-tag{background:var(--c);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sec-h small{color:var(--muted);font-weight:700;font-size:12px}
+.bookshelf{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:10px 3px;padding:6px 8px 0;background:linear-gradient(color-mix(in srgb,var(--c) 7%,transparent),color-mix(in srgb,var(--c) 7%,transparent));border-radius:10px 10px 0 0;border-bottom:10px solid #9C6B3F;box-shadow:0 4px 0 #7A4E2A}
+.spine{position:relative;width:30px;flex:none;border:0;padding:8px 0;border-radius:4px 4px 1px 1px;background:var(--c);color:#fff;cursor:pointer;overflow:hidden;filter:saturate(.35) brightness(1.08);box-shadow:inset -4px 0 0 rgba(0,0,0,.16),inset 0 5px 0 rgba(255,255,255,.18),inset 0 -5px 0 rgba(0,0,0,.12);transition:transform .15s,filter .2s;display:flex;justify-content:center}
+.spine span{writing-mode:vertical-rl;font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.35);max-height:100%;overflow:hidden}
+.spine.started,.spine.full{filter:none}
+.spine:hover{transform:translateY(-4px)}
+.spine .prog{position:absolute;left:3px;top:0;width:5px;background:var(--gold);border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%);box-shadow:0 0 3px rgba(0,0,0,.25)}
+.spine.full{box-shadow:inset -4px 0 0 rgba(0,0,0,.16),inset 0 6px 0 var(--gold),inset 0 -6px 0 var(--gold)}
+.spine .done{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gold)}
+/* ===== Full-body animated Bible characters ===== */
+.cf{overflow:visible;cursor:pointer;flex:none}
+.cf [class*="cf-"],.cf .d-spark{transform-box:fill-box}
+.cf .cf-all{transform-origin:50% 100%;animation:cfBob 3.4s ease-in-out infinite}
+.cf .cf-shadow{transform-origin:center;animation:cfShadow 3.4s ease-in-out infinite}
+.cf .cf-head{transform-origin:50% 92%;animation:cfHead 4.2s ease-in-out infinite}
+.cf .cf-eyes{transform-origin:center;animation:dBlink 4.4s infinite}
+.cf .cf-mouth{transform-origin:50% 20%}
+.cf .cf-arm.l{transform-origin:85% 4%;animation:cfArmL 3.4s ease-in-out infinite}
+.cf .cf-arm.r{transform-origin:15% 4%;animation:cfArmR 3.4s ease-in-out infinite}
+.cf .cf-robe{transform-origin:50% 0%;animation:cfRobe 3.4s ease-in-out infinite}
+.cf .cf-wing.l{transform-origin:100% 80%;animation:cfWingL 1.6s ease-in-out infinite}
+.cf .cf-wing.r{transform-origin:0% 80%;animation:cfWingR 1.6s ease-in-out infinite}
+.cf .cf-halo{transform-origin:center;animation:cfHalo 2.4s ease-in-out infinite}
+.cf .cf-flame{transform-origin:50% 100%;animation:cfFlame .5s ease-in-out infinite alternate}
+.cf .cf-drop{transform-origin:50% 0%;animation:cfDrop 2s ease-in-out infinite}
+.cf .d-spark{transform-origin:center;animation:dSpark 1.2s ease-in-out infinite}
+/* asking: talks and gestures with the free hand */
+.cf.talk .cf-mouth{animation:cfTalk .17s ease-in-out 12 alternate}
+.cf.m-ask .cf-arm.l{animation:cfGesture 1.5s ease-in-out 2,cfArmL 3.4s 3s ease-in-out infinite}
+/* right answer: arms up, hop */
+.cf.m-cheer .cf-all{animation:cfHop .62s ease-in-out infinite}
+.cf.m-cheer .cf-shadow{animation:cfShadowHop .62s ease-in-out infinite}
+.cf.m-cheer .cf-arm.l{animation:cfUpL .31s ease-in-out infinite alternate}
+.cf.m-cheer .cf-arm.r{animation:cfUpR .31s ease-in-out infinite alternate}
+/* wrong answer: gentle, sympathetic */
+.cf.m-kind .cf-head{animation:cfTilt 3s ease-in-out infinite}
+.cf.m-kind .cf-arm.r{animation:cfHeart 2.4s ease-in-out infinite}
+.cf.t-hop{animation:cfTap .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cfBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2.5px) scale(.99,1.01)}}
+@keyframes cfShadow{50%{transform:scaleX(.9);opacity:.09}}
+@keyframes cfHead{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3deg)}}
+@keyframes cfArmL{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-4deg)}}
+@keyframes cfArmR{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(4deg)}}
+@keyframes cfRobe{0%,100%{transform:skewX(0)}50%{transform:skewX(1.5deg)}}
+@keyframes cfWingL{50%{transform:rotate(-12deg)}}
+@keyframes cfWingR{50%{transform:rotate(12deg)}}
+@keyframes cfHalo{50%{transform:translateY(-2px)}}
+@keyframes cfFlame{to{transform:scale(1.15,1.25)}}
+@keyframes cfDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes cfTalk{to{transform:scaleY(.35)}}
+@keyframes cfGesture{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(58deg)}50%{transform:rotate(48deg)}}
+@keyframes cfHop{0%,100%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-12px) scale(.98,1.03)}}
+@keyframes cfShadowHop{45%{transform:scaleX(.6);opacity:.06}}
+@keyframes cfUpL{from{transform:rotate(130deg)}to{transform:rotate(165deg)}}
+@keyframes cfUpR{from{transform:rotate(-130deg)}to{transform:rotate(-165deg)}}
+@keyframes cfTilt{0%,100%{transform:rotate(7deg)}50%{transform:rotate(10deg) translateY(1px)}}
+@keyframes cfHeart{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+@keyframes cfTap{0%{transform:none}35%{transform:translateY(-14px) rotate(-6deg)}65%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+.ask-row .cf{width:66px;height:92px;margin-bottom:-6px}
+.fb-say .cf{width:56px;height:78px;animation:peek .45s cubic-bezier(.3,1.6,.5,1)}
+.prof-stage{position:relative;display:grid;place-items:center;width:190px;height:200px}
+.prof-stage::before{content:"";position:absolute;left:50%;bottom:10px;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%)}
+.prof-stage .cf{position:relative;width:140px;height:196px}

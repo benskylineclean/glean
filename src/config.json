@@ -1,0 +1,4 @@
+{
+  "sentryDsn": "",
+  "sentryNote": "Paste the DSN from sentry.io (Project Settings > Client Keys) into sentryDsn, then run npm run deploy. Empty = error reporting off."
+}

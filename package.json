@@ -1,0 +1,21 @@
+{
+  "name": "glean",
+  "private": true,
+  "description": "Glean, a daily Bible memory app with Barley the donkey",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs && node tools/sw.mjs",
+    "lint": "eslint build/app.js",
+    "test": "playwright test",
+    "test:update": "playwright test --update-snapshots",
+    "check": "npm run build && npm run lint && npm test",
+    "serve": "python3 -m http.server 8766",
+    "deploy": "bash tools/deploy.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "workbox-build": "^7.4.1"
+  }
+}
