@@ -1,0 +1,6 @@
+Credits:
+- Easton's Bible Dictionary (1897), public domain.
+- Cross references: OpenBible.info, CC-BY.
+- Interface sounds: Kenney (kenney.nl), CC0.
+- GSAP by GreenSock, standard license.
+- QR codes: qrcode-generator (MIT).
