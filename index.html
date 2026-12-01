@@ -2248,6 +2248,9 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .buddy.trotting .d-tail{animation-duration:.5s}
 @keyframes rgLeg{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){.comp.following svg.cf :is(.cf-arm,.cf-all),.buddy.trotting :is(.lg44,.lg57,.lg73,.lg86){animation:none}}
+/* while a reaction moves the arms, the pose animations step aside so arms stay on the shoulders */
+.cf.rg-arms .cf-arm{animation:none!important;rotate:none!important;transform:none!important}
+.wm-ch.rg-arms .wm-prop{opacity:0;transition:opacity .12s}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -12358,15 +12361,22 @@ const RIG=(()=>{
   /* >1 bouncier and quicker, <1 calmer and slower */
   const PERS={peter:1.35,david:1.3,miriam:1.45,zacc:1.4,jbapt:1.3,bart:1.3,andrew:1.15,john:1.2,gabriel:1.2,paul:1.1,elijah:1.1,ruth:1.05,lydia:1.05,
     mary:.9,daniel:.9,samuel:.85,solomon:.85,isaiah:.85,moses:.75,abraham:.75,noah:.8,jeremiah:.8,simeon:.7,anna:.7,nico:.85};
-  const O={body:'50 135',head:'50 66',al:'38 74',ar:'62 74'};
-  const parts=svg=>({body:svg.querySelector('.rg-body'),head:svg.querySelector('.rg-head'),al:svg.querySelector('.rg-arm.l'),ar:svg.querySelector('.rg-arm.r')});
+  const O={body:[50,135],head:[50,66],al:[38.5,74],ar:[61.5,74]};
+  const prox=(el,o)=>el&&{x:0,y:0,rotation:0,scaleX:1,scaleY:1,el,o};
+  const parts=svg=>({body:prox(svg.querySelector('.rg-body'),O.body),head:prox(svg.querySelector('.rg-head'),O.head),al:prox(svg.querySelector('.rg-arm.l'),O.al),ar:prox(svg.querySelector('.rg-arm.r'),O.ar)});
+  const put=P=>{const[ox,oy]=P.o;P.el.setAttribute('transform',`translate(${P.x.toFixed(2)} ${P.y.toFixed(2)}) rotate(${P.rotation.toFixed(2)} ${ox} ${oy}) translate(${ox} ${oy}) scale(${P.scaleX.toFixed(3)} ${P.scaleY.toFixed(3)}) translate(${-ox} ${-oy})`)};
+  /* path poses that keep the hands busy (holding a scroll, praying, warming them, asleep): hop instead of letting go to wave */
+  const BUSY=/\bact-(read|pray|fire|nap|sheep|bird)\b/;
   const energy=svg=>PERS[svg.dataset.cid]||1;
   function react(svg,kind,delay=0){
     if(!svg||!ok())return;const p=parts(svg);if(!p.body||!p.head||!p.al||!p.ar)return;
-    if(svg._rig&&svg._rig.isActive()&&kind!=='cheer'&&kind!=='wince')return;
-    const e=energy(svg),all=[p.body,p.head,p.al,p.ar];gsap.killTweensOf(all);
-    gsap.set(p.body,{svgOrigin:O.body});gsap.set(p.head,{svgOrigin:O.head});gsap.set(p.al,{svgOrigin:O.al});gsap.set(p.ar,{svgOrigin:O.ar});
-    const tl=gsap.timeline({delay,onComplete:()=>gsap.set(all,{clearProps:'transform'})}),sp=1/e;svg._rig=tl;
+    if(svg._rig&&svg._rig.isActive()){if(kind!=='cheer'&&kind!=='wince')return;svg._rig.progress(1)}
+    const host=svg.closest('.wm-ch');if((kind==='wave'||kind==='stretch')&&host&&BUSY.test(host.className))kind='hop';
+    const arms=kind==='wave'||kind==='stretch'||kind==='wince';
+    const e=energy(svg),all=[p.body,p.head,p.al,p.ar];
+    const done=()=>{all.forEach(P=>P.el.removeAttribute('transform'));svg.classList.remove('rg-arms');host&&host.classList.remove('rg-arms')};
+    if(arms){svg.classList.add('rg-arms');host&&host.classList.add('rg-arms')}
+    const tl=gsap.timeline({delay,onUpdate:()=>all.forEach(put),onComplete:done,onInterrupt:done}),sp=1/e;svg._rig=tl;
     if(kind==='cheer'){
       tl.to(p.body,{scaleY:.9,scaleX:1.07,duration:.11*sp,ease:'power1.in'})
         .to(p.body,{y:-13*e,scaleY:1.06,scaleX:.96,duration:.24*sp,ease:'power2.out'})
@@ -12401,7 +12411,7 @@ const RIG=(()=>{
   /* idle life: every few seconds one visible character glances around, nods, stretches or (if lively) hops */
   function idle(){
     if(document.hidden||!ok())return;const vh=innerHeight;
-    const vis=[...document.querySelectorAll('#main .wm-ch svg.cf,#main .comp svg.cf')].filter(v=>{const r=v.getBoundingClientRect();return r.bottom>0&&r.top<vh&&r.width>0});
+    const vis=[...document.querySelectorAll('#main .wm-ch svg.cf,#main .comp:not(.following) svg.cf')].filter(v=>{const r=v.getBoundingClientRect();return r.bottom>0&&r.top<vh&&r.width>0});
     if(!vis.length)return;const v=vis[Math.floor(Math.random()*vis.length)],e=energy(v),r=Math.random();
     react(v,e>1.15&&r<.3?'hop':r<.55?'look':r<.8?'nod':'stretch');
   }
