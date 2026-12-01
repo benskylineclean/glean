@@ -7372,6 +7372,7 @@ TROPHIES.push({sh:'Journeys',id:'xmas',n:'Emmanuel',d:'Celebrate Christmas Day w
 /* ============ FIRST RUN: three quick questions ============ */
 function onboard(){
   if(S.onboarded||$('#onboard'))return;
+  try{if(onCatalyst()&&!ACCT.ready){ACCT.obWait=true;return}}catch(e){}
   if(S.done.length||S.lessons){S.onboarded=true;save();return}
   const ov=document.createElement('div');ov.className='overlay ob';ov.id='onboard';document.body.appendChild(ov);document.body.style.overflow='hidden';
   const A={who:null,path:null,goal:null};let step=0;
@@ -9664,29 +9665,31 @@ const syncMeta=()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}
 const syncSet=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(Object.assign(syncMeta(),o)))}catch(e){}};
 const ACCT={user:null,ready:false,busy:false,err:null};
 /* every save stamps the profile so the newest copy of each profile wins */
-{const sv0=save;save=function(){try{S._t=Date.now()}catch(e){}const r=sv0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
+let syncSnap=false;{const sv0=save;save=function(){if(syncSnap)return sv0.apply(this,arguments);try{S._t=Date.now()}catch(e){}const r=sv0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
 const waitCatalyst=()=>new Promise(res=>{let n=0;const t=setInterval(()=>{if(window.catalyst&&catalyst.auth){clearInterval(t);res(true)}else if(++n>40){clearInterval(t);res(false)}},100)});
 async function cloudInit(){
-  if(!onCatalyst())return;if(!await waitCatalyst())return;
+  if(!onCatalyst())return;if(!await waitCatalyst()){ACCT.ready=true;if(ACCT.obWait)onboard();return}
   try{const r=await catalyst.auth.isUserAuthenticated();const u=(r&&r.content)||r||{};ACCT.user={email:u.email_id||u.email||'',name:[u.first_name,u.last_name].filter(Boolean).join(' '),id:u.user_id};}
   catch(e){ACCT.user=null}
-  ACCT.ready=true;if(ACCT.user)await cloudSync(true);refreshAcctCard()}
+  ACCT.ready=true;if(ACCT.user)await cloudSync(true);refreshAcctCard();if(ACCT.obWait&&!ACCT.reloading){ACCT.obWait=false;onboard()}}
 async function cloudRow(){const q=await catalyst.ZCatalystQL.executeQuery('SELECT ROWID,updated_ms,format,chunk1,chunk2,chunk3,chunk4,chunk5,chunk6 FROM Progress');
   const rows=((q&&q.content)||q||[]).map(r=>r.Progress||r);rows.sort((a,b)=>(+b.updated_ms||0)-(+a.updated_ms||0));return rows[0]||null}
 const rowCode=r=>[1,2,3,4,5,6].map(i=>r['chunk'+i]||'').join('');
 /* merge two progress bundles: family list union, newest state per profile */
-function mergeBundles(local,remote){const fam={list:[],cur:local.fam.cur||remote.fam.cur};const seen=new Map();
-  for(const m of [...remote.fam.list,...local.fam.list])if(!seen.has(m.key)){seen.set(m.key,m);fam.list.push(m)}
-  const states={};for(const k of seen.keys()){const a=local.states[k],b=remote.states[k];states[k]=!a?b:!b?a:((+a._t||0)>=(+b._t||0)?a:b)}
+const progScore=v=>!v?0:(+v.xp||0)+(+v.lessons||0)*10+((v.done||[]).length)*10+Object.keys(v.verses||{}).length+Object.keys(v.cards||{}).length;
+function mergeBundles(local,remote,firstHere){const fam={list:[],cur:(firstHere?remote.fam.cur:local.fam.cur)||remote.fam.cur||local.fam.cur};const seen=new Map();
+  for(const m of remote.fam.list)if(!seen.has(m.key)){seen.set(m.key,m);fam.list.push(m)}
+  for(const m of local.fam.list){if(seen.has(m.key))continue;if(firstHere&&remote.fam.list.length&&!progScore(local.states[m.key]))continue;seen.set(m.key,m);fam.list.push(m)}
+  const states={};for(const k of seen.keys()){const a=local.states[k],b=remote.states[k];const pa=progScore(a),pb=progScore(b);states[k]=!a?b:!b?a:(pb&&!pa)?b:(pa&&!pb)?a:firstHere?b:((+a._t||0)>=(+b._t||0)?a:b)}
   if(!fam.list.some(m=>m.id===fam.cur))fam.cur=fam.list[0].id;return {app:'barley',v:1,at:Date.now(),fam,states}}
-async function bundleLocal(){return unpackProgress(await packProgress())}
+async function bundleLocal(){syncSnap=true;try{return await unpackProgress(await packProgress())}finally{syncSnap=false}}
 async function cloudSync(first){if(ACCT.busy||!ACCT.user)return;ACCT.busy=true;ACCT.err=null;refreshAcctCard();
   try{const row=await cloudRow(),meta=syncMeta();let merged=await bundleLocal(),changed=false;
-    if(row&&rowCode(row)){const remote=await unpackProgress(rowCode(row));const m2=mergeBundles(merged,remote);
+    if(row&&rowCode(row)){const remote=await unpackProgress(rowCode(row));const firstHere=meta.email!==ACCT.user.email;const m2=mergeBundles(merged,remote,firstHere);
       changed=JSON.stringify(m2.states[KEY])!==JSON.stringify(merged.states[KEY])||m2.fam.list.length!==merged.fam.list.length||Object.keys(m2.states).some(k=>JSON.stringify(m2.states[k])!==JSON.stringify(merged.states[k]));merged=m2}
     if(changed){for(const [k,v] of Object.entries(merged.states))if(v)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(FAM_KEY,JSON.stringify(merged.fam))}
     await cloudWrite(merged,row);syncSet({at:Date.now(),email:ACCT.user.email});
-    if(changed){toast('Progress synced from your account.');setTimeout(()=>location.reload(),700)}}
+    if(changed){ACCT.reloading=true;toast('Progress synced from your account.');setTimeout(()=>location.reload(),700)}}
   catch(e){ACCT.err=(e&&(e.message||e.code))||'Sync failed';console.warn('sync',e)}
   ACCT.busy=false;refreshAcctCard()}
 async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.stringify(bundle));
@@ -9695,7 +9698,7 @@ async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.
   const rec={updated_ms:Date.now(),format:'BRLY1'};for(let i=0;i<MAXCH;i++)rec['chunk'+(i+1)]=code.slice(i*CHUNK,(i+1)*CHUNK);
   const t=catalyst.table.tableId('Progress');if(row&&row.ROWID){rec.ROWID=row.ROWID;await t.updateRow([rec])}else await t.addRow([rec])}
 let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user||ACCT.busy)return;ACCT.busy=true;
-  try{await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
+  try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
 /* ---- account card on the profile ---- */
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':Math.round(s/86400)+' days ago'};
 function acctCardHTML(){
