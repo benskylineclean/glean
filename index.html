@@ -617,7 +617,16 @@ select.field{appearance:auto}
 .pop-in{animation:peek .5s cubic-bezier(.3,1.6,.5,1),dHop .9s .5s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-10px)}}
 @keyframes dHop{0%,100%{transform:translateY(0) scale(1.08,.92)}14%{transform:translateY(-3px) scale(.95,1.06)}50%{transform:translateY(-15px) scale(1)}86%{transform:translateY(-3px) scale(.96,1.05)}}
-.mascot.hop .d-shadow,.mascot.pop-in .d-shadow,.mascot.mini-hop .d-shadow{transform-origin:center;animation:dShadow var(--hd,.9s) ease-in-out infinite}
+.mascot.mini-hop{animation:dMiniHop 2.8s ease-in-out infinite}
+.mascot.pop-in{animation:dPopIn .52s cubic-bezier(.2,1.5,.4,1) both}
+/* Barley's ground shadow breathes during the ordinary idle loop too. */
+.mascot .d-shadow{transform-box:fill-box;transform-origin:center;animation:dShadowIdle 3s ease-in-out infinite}
+.mascot.hop .d-shadow{animation:dShadow .9s ease-in-out infinite}
+.mascot.mini-hop .d-shadow{animation:dShadowMini 2.8s ease-in-out infinite}
+.mascot.pop-in .d-shadow{animation:dShadowPop .52s ease-out both}
+/* dust puffs land with the new bounce and pop-in, not on the old 1.8s hop timer */
+.mascot.mini-hop .d-dust circle{animation:dDustMini 2.8s ease-out infinite}
+.mascot.pop-in .d-dust circle{animation:dDustPop .52s ease-out both}
 @keyframes dShadow{50%{transform:scale(.6);opacity:.06}}
 .d-dust{display:none}
 .mascot.hop .d-dust,.mascot.pop-in .d-dust,.mascot.mini-hop .d-dust{display:inline}
@@ -627,7 +636,7 @@ select.field{appearance:auto}
 .d-ear{transform-origin:50% 100%}
 .d-ear.l{animation:dEarL 4s ease-in-out infinite}
 .d-ear.r{animation:dEarR 4s 1.3s ease-in-out infinite}
-.d-eyes{transform-origin:center;animation:dBlink 4.6s infinite}
+.d-eyes{transform-origin:center;animation:dBlink 4.6s var(--bk,0s) infinite}
 .d-eye{transform-origin:center}
 .d-tail{transform-origin:0% 0%;animation:dTail 1.5s ease-in-out infinite}
 .d-mane{transform-origin:50% 100%;animation:dMane 2.4s ease-in-out infinite}
@@ -656,12 +665,17 @@ select.field{appearance:auto}
 .m-kind .d-head{animation:dTilt 3s ease-in-out infinite}
 .m-kind .d-tail{animation-duration:3s}
 .m-proud .d-head{animation:dProud 2.2s ease-in-out infinite}
+/* Dedicated question pose; use barley('ask-b', 'happy'). */
+.mascot.ask-b .d-head{animation:dAsk 1.8s ease-in-out infinite}
+.mascot.ask-b .d-ear.l{animation:dAskEarL 2.4s ease-in-out infinite}
+.mascot.ask-b .d-ear.r{animation:dAskEarR 2.4s ease-in-out infinite}
 /* tricks (random idle antics + tap) */
 .t-wink .d-eye.r{animation:dWink .9s}
 .t-kick .d-kick{animation:dKick .9s cubic-bezier(.3,1.6,.5,1)}
 .t-ears .d-ear.l{animation:dFlapL .14s 6 alternate}
 .t-ears .d-ear.r{animation:dFlapR .14s 6 alternate}
-.t-spin{animation:dSpin .95s cubic-bezier(.4,1.4,.5,1)!important}
+.t-heehaw .d-head{animation:dHeadFast .48s ease-in-out 2 alternate}
+.t-heehaw .d-kick{animation:dKick .9s cubic-bezier(.3,1.6,.5,1)}
 .t-tickle{animation:dTickle .95s cubic-bezier(.3,1.5,.5,1)!important}
 .t-tickle .d-ear.l{animation:dFlapL .12s 8 alternate}
 .t-tickle .d-ear.r{animation:dFlapR .12s 8 alternate}
@@ -777,6 +791,16 @@ select.field{appearance:auto}
 .hl-dot{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);transition:transform .1s}
 .hl-dot:active{transform:scale(.85)}
 .hl-dot.clear{background:var(--surface-2);color:var(--muted);display:grid;place-items:center}.hl-dot.clear svg{width:16px;height:16px}
+@keyframes dMiniHop{0%,84%,100%{transform:translateY(0) scale(1,1)}90%{transform:translateY(1px) scale(1.035,.965)}96%{transform:translateY(-5px) scale(.99,1.015)}}
+@keyframes dPopIn{0%{opacity:0;transform:translateY(14px) scale(.72,.72)}68%{opacity:1;transform:translateY(-3px) scale(1.045,.96)}86%{transform:translateY(1px) scale(.98,1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dShadowIdle{0%,100%{transform:scaleX(1);opacity:.13}50%{transform:scaleX(1.07);opacity:.17}}
+@keyframes dShadowMini{0%,84%,100%{transform:scaleX(1);opacity:.13}90%,96%{transform:scaleX(.82);opacity:.09}}
+@keyframes dShadowPop{0%{transform:scaleX(.55);opacity:0}70%{transform:scaleX(1.1);opacity:.17}100%{transform:scaleX(1);opacity:.13}}
+@keyframes dAsk{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-1px)}}
+@keyframes dAskEarL{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-17deg)}}
+@keyframes dAskEarR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(19deg)}}
+@keyframes dDustMini{0%{transform:scale(.5);opacity:.75}8%{transform:scale(1.25) translateY(-3px);opacity:0}9%,100%{transform:scale(.3);opacity:0}}
+@keyframes dDustPop{0%,62%{transform:scale(.3);opacity:0}70%{transform:scale(.6);opacity:.8}100%{transform:scale(1.35) translateY(-4px);opacity:0}}
 /* ===== Barley logo (top bar) ===== */
 .logo{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;min-width:0;cursor:pointer}
 .logo .mascot-mini{width:34px;height:34px;flex:none;transform-origin:50% 90%}
@@ -2060,7 +2084,10 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .wm-ch.play.meet svg.cf .cf-arm.r{animation:paWave 3.6s ease-in-out infinite!important}
 .wm-ch.play.meet.act-pace{animation:chIdle2 3.2s ease-in-out infinite var(--d,0s)}.wm-ch.play.meet.act-pace>svg{animation:none}
 .wm-ch.play.meet.act-nap svg.cf .cf-eyes{scale:1 1}
-@media (prefers-reduced-motion:reduce){.wm-ch.play *,.wm-ch.play{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .wm-ch.play *,.wm-ch.play{animation:none!important}
+  .mascot,.mascot [class*="d-"]{animation:none!important;transition:none!important}
+}
 .ag-road path{stroke-dasharray:none;fill:none!important}.ag-road path:nth-child(1){stroke:rgba(255,255,255,.14)!important;stroke-width:7px!important;opacity:1!important}.ag-road path:nth-child(2){stroke:rgba(255,255,255,.6)!important;stroke-width:3px!important;stroke-dasharray:.1 11!important;stroke-linecap:round;opacity:1!important}.ag-road path:nth-child(n+3){display:none}
 .set-prog{display:block;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.set-next{display:block;margin-top:8px;font-weight:700}
 .lsc.calm .ls-v{opacity:.92}
@@ -2534,9 +2561,9 @@ function barleyJoke(m){
 }
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.cf');if(!m)return;m.classList.remove('t-hop');void m.getBoundingClientRect();m.classList.add('t-hop');SFX.tap();setTimeout(()=>m.classList.remove('t-hop'),750)});
 /* Barley's antics: tap him for a hee-haw, and he does a random trick every few seconds */
-function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-spin','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
+function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
-setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-spin','t-ears','t-heehaw','t-wink','t-kick']))},5200);
+setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-ears','t-heehaw','t-wink','t-kick']))},5200);
 
 /* ============ CHEST ============ */
 const CHEST_COLORS = {

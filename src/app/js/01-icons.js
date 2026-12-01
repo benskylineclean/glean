@@ -157,9 +157,9 @@ function barleyJoke(m){
 }
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.cf');if(!m)return;m.classList.remove('t-hop');void m.getBoundingClientRect();m.classList.add('t-hop');SFX.tap();setTimeout(()=>m.classList.remove('t-hop'),750)});
 /* Barley's antics: tap him for a hee-haw, and he does a random trick every few seconds */
-function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-spin','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
+function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
-setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-spin','t-ears','t-heehaw','t-wink','t-kick']))},5200);
+setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-ears','t-heehaw','t-wink','t-kick']))},5200);
 
 /* ============ CHEST ============ */
 const CHEST_COLORS = {

@@ -175,7 +175,10 @@
 .wm-ch.play.meet svg.cf .cf-arm.r{animation:paWave 3.6s ease-in-out infinite!important}
 .wm-ch.play.meet.act-pace{animation:chIdle2 3.2s ease-in-out infinite var(--d,0s)}.wm-ch.play.meet.act-pace>svg{animation:none}
 .wm-ch.play.meet.act-nap svg.cf .cf-eyes{scale:1 1}
-@media (prefers-reduced-motion:reduce){.wm-ch.play *,.wm-ch.play{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .wm-ch.play *,.wm-ch.play{animation:none!important}
+  .mascot,.mascot [class*="d-"]{animation:none!important;transition:none!important}
+}
 .ag-road path{stroke-dasharray:none;fill:none!important}.ag-road path:nth-child(1){stroke:rgba(255,255,255,.14)!important;stroke-width:7px!important;opacity:1!important}.ag-road path:nth-child(2){stroke:rgba(255,255,255,.6)!important;stroke-width:3px!important;stroke-dasharray:.1 11!important;stroke-linecap:round;opacity:1!important}.ag-road path:nth-child(n+3){display:none}
 .set-prog{display:block;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.set-next{display:block;margin-top:8px;font-weight:700}
 .lsc.calm .ls-v{opacity:.92}
