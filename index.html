@@ -2136,6 +2136,27 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .act-band.in-map{position:absolute!important;left:0;right:0;z-index:4;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));color:rgba(255,255,255,.85)}
 .act-band.in-map .ad-row b{background:rgba(0,0,0,.2);padding:4px 14px;border-radius:999px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
 .usec.first-tuck{position:relative;z-index:1}
+/* ===== welcome + tips + tour ===== */
+.ob.wl{display:flex;flex-direction:column;background:var(--bg)}
+.wl-top{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0}
+.wl-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px max(24px,env(safe-area-inset-right,0px)) 10px max(24px,env(safe-area-inset-left,0px));max-width:520px;margin:0 auto;width:100%}
+.wl-body .mascot{width:150px;height:150px}
+.wl-h{margin:0;font-family:var(--f-display);font-size:30px;line-height:1.15}
+.wl-p{margin:0;font-size:17px;line-height:1.5;color:var(--muted)}.wl-p b{color:var(--ink)}
+.wl-free{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.wl-free span{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary-d);font-weight:800;font-size:14px}
+.wl-free svg{width:15px;height:15px}
+.wl-opts{width:100%;text-align:left}
+.wl-note{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.wl-foot{padding:12px max(20px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px;max-width:520px;width:100%;margin:0 auto}
+.wl-link{border:0;background:none;color:var(--primary);font:inherit;font-weight:800;font-size:15px;padding:8px;cursor:pointer}
+.coach-tip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--primary-soft);color:var(--ink);animation:lbIn .5s var(--glide) both}
+.coach-tip .mascot{width:44px;height:44px;flex:none}.coach-tip p{margin:0;font-weight:700;font-size:14.5px;line-height:1.35}
+.tour{position:fixed;inset:0;z-index:95}
+.tour-ring{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(8,14,16,.66),0 0 0 3px var(--gold) inset;transition:all .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.tour-card{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:lbIn .4s var(--glide) both;max-width:520px;margin:0 auto}
+.tour-card .mascot{width:58px;height:58px;flex:none}.tour-card b{font-family:var(--f-display);font-size:18px}.tour-card p{margin:4px 0 10px;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.tour-btns{display:flex;align-items:center;justify-content:space-between;gap:8px}.tour-n{font-size:12.5px;font-weight:800;color:var(--muted)}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -7805,7 +7826,7 @@ function openFamOverview(){
   sheet(`<h2 style="margin:0">How everyone is doing</h2><p class="sub" style="margin:0">Family streak: <b>${fs.n} day${fs.n===1?'':'s'}</b>${fs.today?' · someone played today':''}. Everything stays on this device.</p>
    <div class="fo-list">${rows}</div><p class="sub" style="margin:0;font-size:13px">To play as someone, tap their picture under “Family on this device.”</p><button class="btn block" data-close>Done</button>`);
 }
-setTimeout(onboard,60);
+setTimeout(()=>onboard(),60);
 
 // Barley · Walk Through the Bible · EXODUS module (lessons 801–812)
 // Scripture quotations: Berean Standard Bible (public domain).
@@ -12057,6 +12078,63 @@ function jumpFail(){const k=L&&L.jumpTo,got=L?L.correct:0;if(L&&L.cleanup){try{L
   if(L&&L.jumpTo&&$('#lb.is-wrong')){L.jumpFailed=true;const c=$('#cont');if(c){c.onclick=e=>{e.preventDefault();jumpFail()};const t=c.querySelector('.t');
     const lab=()=>{if(t&&/^Continue/.test(t.textContent))t.textContent=t.textContent.replace('Continue','See result')};lab();const iv=setInterval(()=>{if(!c.isConnected)return clearInterval(iv);lab()},250)}}
   return r}}
+/* ============ WELCOME: Barley's hello, one question, then straight into the first lesson ============ */
+function firstLessonId(){try{return STORY_TRACKS().flatMap(k=>trackLevels(k)).find(i=>!S.done.includes(i)&&unlocked(i))}catch(e){return null}}
+onboard=function(){
+  if(S.onboarded||$('#onboard'))return;
+  try{if(onCatalyst()&&!ACCT.ready){ACCT.obWait=true;return}}catch(e){}
+  if(S.done.length||S.lessons){S.onboarded=true;save();return}
+  const ov=document.createElement('div');ov.className='overlay ob wl';ov.id='onboard';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  let step=0,who=null;
+  const signedOut=(()=>{try{return onCatalyst()&&ACCT.ready&&!ACCT.user}catch(e){return false}})();
+  const draw=()=>{
+    if(step===0)ov.innerHTML=`<div class="wl-body">${barley('pop-in','cheer')}
+      <h1 class="wl-h">Hi, I’m Barley!</h1>
+      <p class="wl-p">Welcome to <b>Glean</b>. You don’t have to swallow the whole Bible in one sitting. We’ll glean a little of God’s Word each day, like Ruth in the barley harvest.</p>
+      <div class="wl-free"><span>${I.check}Free</span><span>${I.check}No ads</span><span>${I.check}No subscription</span></div></div>
+      <div class="wl-foot"><button class="btn block" id="wlGo">Let’s go</button>${signedOut?'<button class="wl-link" id="wlIn">I already have an account</button>':''}</div>`;
+    else ov.innerHTML=`<div class="wl-top"><button class="x" id="wlBack" aria-label="Back">‹</button></div>
+      <div class="wl-body">${barley('','happy')}<h1 class="wl-h">Who’s learning today?</h1>
+      <div class="ob-opts wl-opts"><button class="ob-o ${who==='adult'?'on':''}" data-v="adult"><b>A grown-up</b><small>Teens and adults</small></button><button class="ob-o ${who==='kid'?'on':''}" data-v="kid"><b>A kid</b><small>Ages 6 to 12, with questions read aloud</small></button></div>
+      <p class="wl-note">You can change this, your daily goal and everything else in Settings.</p></div>
+      <div class="wl-foot"><button class="btn block" id="wlStart" ${who?'':'disabled'}>Start my first lesson</button></div>`;
+    const go=$('#wlGo',ov);if(go)go.onclick=()=>{SFX.tap();step=1;draw()};
+    const si=$('#wlIn',ov);if(si)si.onclick=()=>{SFX.tap();openSignIn('in')};
+    const bk=$('#wlBack',ov);if(bk)bk.onclick=()=>{SFX.tap();step=0;draw()};
+    $$('.ob-o',ov).forEach(b=>b.onclick=()=>{SFX.tap();who=b.dataset.v;draw()});
+    const st=$('#wlStart',ov);if(st)st.onclick=()=>{SFX.tap();
+      S.learner=who||'adult';S.autoRead=S.learner==='kid';S.path='events';S.track='creation';S.onboarded=true;S.metBarley=true;S.tips={};save();
+      ov.remove();document.body.style.overflow='';learnView=null;tab='learn';render();scrollTo(0,0);
+      const id=firstLessonId();if(id)setTimeout(()=>openJourney(id),350)}};
+  draw()};
+/* first-time tips: Barley explains each new kind of question once */
+const TIP_TXT={mc:'Pick the best answer, then tap Check.',tf:'Decide if it’s true or false.',order:'Drag the cards into the right order.',map:'Tap the place on the map.',build:'Build the verse: tap the words in order.',blank:'Fill in the missing words of the verse.',step:'Step into the story: choose what you would do, then see what really happened.',read:'Read the Bible passage first. The questions come from it.',respond:'A moment to reflect and pray. There are no wrong answers.',persp:'Christians see this differently. Read each view, then continue.',match:'Match each verse to its reference.'};
+{const si0=showItem;showItem=function(){const r=si0.apply(this,arguments);try{
+  if(!S.tips||(S.lessons||0)>=3||!L)return r;const it=L.items[L.idx];if(!it)return r;const k=it.kick==='Where is Jesus in this?'?'jesus':it.t;
+  const txt=k==='jesus'?'These questions connect the story to Jesus.':TIP_TXT[k];if(!txt||S.tips[k])return r;S.tips[k]=1;save();
+  const lb=$('#lb');if(lb)lb.insertAdjacentHTML('afterbegin',`<div class="coach-tip">${barley('','happy')}<p>${esc(txt)}</p></div>`)}catch(e){}return r}}
+/* after the first lesson: a three-stop tour, then an optional free account */
+const TOUR=[
+ {sel:()=>$('#main .is-cur')||$('#main .sb-stop [data-level]'),h:'Your path',p:'This road is the whole Bible story, one lesson at a time. The next lesson is always lit up.'},
+ {sel:()=>$('.tabs [data-tab="review"]'),h:'Your verses',p:'Memory verses come back here, a little at a time, so they stick for good.'},
+ {sel:()=>$('#stStreak')||$('.top .stats'),h:'Streak and hearts',p:'Do a lesson each day to grow your streak. Hearts refill over time, so mistakes never stop you for long.'}];
+function tourStart(){if($('#tour'))return;let i=0;const ov=document.createElement('div');ov.id='tour';ov.className='tour';document.body.appendChild(ov);
+  const show=()=>{const t=TOUR[i];let el=t.sel();if(el&&el.closest('.sb'))el.scrollIntoView({block:'center'});
+    setTimeout(()=>{el=t.sel();const r=el?el.getBoundingClientRect():{left:innerWidth/2-40,top:innerHeight/2-40,width:80,height:80,bottom:innerHeight/2+40};
+      const pad=8,below=r.top<innerHeight*.55;
+      ov.innerHTML=`<div class="tour-ring" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
+        <div class="tour-card" style="${below?`top:${Math.min(innerHeight-220,r.bottom+pad+14)}px`:`bottom:${Math.max(16,innerHeight-r.top+pad+14)}px`}">${barley('','happy')}<div><b>${esc(t.h)}</b><p>${esc(t.p)}</p>
+        <div class="tour-btns"><button class="wl-link" id="tourSkip">Skip</button><span class="tour-n">${i+1} of ${TOUR.length}</span><button class="btn small" id="tourNext">${i===TOUR.length-1?'Got it':'Next'}</button></div></div></div>`;
+      $('#tourNext',ov).onclick=()=>{SFX.tap();i++;if(i<TOUR.length)show();else end()};$('#tourSkip',ov).onclick=()=>{SFX.tap();end()}},el&&el.closest('.sb')?380:30)};
+  const end=()=>{ov.remove();S.toured=true;save();scrollTo({top:0,behavior:'smooth'});setTimeout(accountNudge,500)};show()}
+function accountNudge(){try{if(!onCatalyst()||!ACCT.ready||ACCT.user||S.nudged)return}catch(e){return}S.nudged=true;save();
+  sheet(`<div class="center" style="gap:8px">${barley('pop-in','cheer')}<h2 style="margin:0">Nice work!</h2><p class="sub" style="margin:0">Want to keep your progress on every device? Make a free account. It’s optional, and Glean stays free either way.</p>
+   <div class="list" style="width:100%"><button class="btn block" id="anUp">Make a free account</button><button class="btn ghost block" data-close>Not now</button></div></div>`,
+   sc=>{$('#anUp',sc).onclick=()=>{closeSheet();openSignIn('up')}})}
+{const rpT=renderPathPage;renderPathPage=function(){const r=rpT.apply(this,arguments);try{
+  if(S.onboarded&&!S.toured&&S.done.length>=1&&curPath()==='events'&&!$('#lesson')&&!$('.scrim')&&!$('#splash')&&!$('#onboard'))setTimeout(()=>{if(!$('#lesson')&&!$('.scrim')&&tab==='learn')tourStart()},900)}catch(e){}return r}}
+/* existing players skip the tour and the nudge */
+if(S.onboarded&&S.done.length>1&&S.toured===undefined){S.toured=true}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','promise','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
