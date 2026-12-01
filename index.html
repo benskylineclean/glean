@@ -1784,12 +1784,17 @@ body.kid .q{font-size:1.12em}body.kid .opt{font-size:17.5px}body.kid .say-btn{wi
 @keyframes buddyOutL{from{opacity:1;transform:translateX(-22%) scale(1)}to{opacity:0;transform:translateX(-22%) translateY(-6px) scale(.9)}}
 .hap-host{position:relative}
 .hap-sw{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:.002;z-index:6;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}
+.buddy.trotting{transition:none}
+.buddy.trotting .buddy-fig{transition:none}
+.rs-host .rs-l,.rs-host .rs-r{will-change:transform}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="app" id="app"></div>
 <div id="layer"></div>
 
+<script src="gsap/gsap.min.js"></script>
+<script src="gsap/ScrollTrigger.min.js"></script>
 <script>
 /* ============ ICONS ============ */
 const I = {
@@ -9186,6 +9191,51 @@ const HAP=(()=>{
     setTimeout(()=>{if(host.isConnected)host.click()},0)},true);
   HAP.overlay=true;
 })();
+
+/* ============ GSAP EFFECTS: Barley trots to your next lesson; the Red Sea parts as you scroll ============ */
+const GFX={ok:()=>typeof gsap!=='undefined'&&motionOK(),trig:[]};
+if(typeof gsap!=='undefined'&&typeof ScrollTrigger!=='undefined')gsap.registerPlugin(ScrollTrigger);
+/* the Red Sea vignette, rebuilt so each wall can move on its own */
+LSV.redsea=`<g class="rs-l"><path d="M-40 120V30q10-6 20 0t20 0 20 0 20 0 14 4l6 86z" fill="#2E7AB8"/><path class="ls-wave" d="M-40 36q10-6 20 0t20 0 20 0 20 0 14 4" stroke="#CDEBFA" stroke-width="2.2" fill="none"/><path class="ls-wave d2" d="M-38 60q10-4 18 0t18 0 18 0 18 0" stroke="#9FD0F0" stroke-width="1.6" fill="none"/><g class="rs-spray" fill="#E8F6FF"><circle cx="58" cy="30" r="2.4"/><circle cx="54" cy="24" r="1.6"/><circle cx="60" cy="40" r="1.4"/></g></g>
+ <g class="rs-r"><path d="M200 120V30q-10-6-20 0t-20 0-20 0-20 0-14 4l-6 86z" fill="#2E7AB8"/><path class="ls-wave" d="M200 36q-10-6-20 0t-20 0-20 0-20 0-14 4" stroke="#CDEBFA" stroke-width="2.2" fill="none"/><path class="ls-wave d2" d="M198 60q-10-4-18 0t-18 0-18 0-18 0" stroke="#9FD0F0" stroke-width="1.6" fill="none"/><g class="rs-spray" fill="#E8F6FF"><circle cx="102" cy="30" r="2.4"/><circle cx="106" cy="24" r="1.6"/><circle cx="100" cy="40" r="1.4"/></g></g>
+ <path class="rs-path" d="M60 120l6-86h28l6 86z" fill="#D9B98A"/><g class="rs-fire"><g class="ls-flick"><path d="M80 34q-8-12 0-30 8 18 0 30z" fill="#FF8A2E"/><path d="M80 32q-4-8 0-18 4 10 0 18z" fill="#FFE38A"/></g></g>`;
+function gfxRedSea(){
+  GFX.trig.forEach(t=>t.kill());GFX.trig=[];
+  if(!GFX.ok()||typeof ScrollTrigger==='undefined')return;
+  for(const v of $$('#main .ls-v')){const L=v.querySelector('.rs-l'),R=v.querySelector('.rs-r');if(!L||!R)continue;
+    v.classList.add('rs-host');
+    const tl=gsap.timeline({scrollTrigger:{trigger:v,start:'top 88%',end:'center 42%',scrub:.8}});
+    tl.fromTo(L,{x:34},{x:-6,ease:'power2.inOut'},0)
+      .fromTo(R,{x:-34},{x:6,ease:'power2.inOut'},0)
+      .fromTo(v.querySelector('.rs-path'),{scaleX:.15,opacity:.2,transformOrigin:'50% 100%'},{scaleX:1,opacity:1,ease:'power1.out'},.1)
+      .fromTo(v.querySelector('.rs-fire'),{opacity:0,y:10},{opacity:1,y:0,ease:'back.out(2)'},.45)
+      .fromTo(v.querySelectorAll('.rs-spray circle'),{opacity:0,y:6},{opacity:1,y:-4,stagger:.05,ease:'power1.out'},.2);
+    GFX.trig.push(tl.scrollTrigger)}
+  ScrollTrigger.refresh()}
+/* Barley's trot: follow the trail from the lesson you just finished to your next one */
+function trailPoint(a,b,t){const m=(a.y+b.y)/2,u=1-t;
+  return {x:u*u*u*a.x+3*u*u*t*a.x+3*u*t*t*b.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*m+3*u*t*t*m+t*t*t*b.y}}
+function gfxTrot(fromId){
+  const b=$('.buddy'),cur=$('.is-cur');if(!b||!cur||!GFX.ok())return;
+  const fromBtn=$(`#main .sb [data-level="${fromId}"]`);if(!fromBtn)return;
+  const fs=fromBtn.closest('.sb-stop'),ts=cur.closest('.sb-stop');if(!fs||!ts||fs.closest('.sb')!==ts.closest('.sb'))return;
+  const a={x:parseFloat(fs.style.left),y:parseFloat(fs.style.top)},z={x:parseFloat(ts.style.left),y:parseFloat(ts.style.top)};
+  const end={x:parseFloat(b.style.left),y:parseFloat(b.style.top)},fig=b.querySelector('.buddy-fig'),say=b.querySelector('.buddy-say');
+  const p={t:0};b._hi=1;if(say){say.classList.remove('in');say.style.opacity='0'}
+  const place=(x,y)=>{b.style.left=x+'%';b.style.top=y+'px'};place(a.x,a.y+40);b.classList.add('trotting');
+  const tl=gsap.timeline({delay:.55});
+  tl.fromTo(b,{scale:.2,opacity:0},{scale:1,opacity:1,duration:.35,ease:'back.out(2.5)'})
+    .to(p,{t:1,duration:1.6,ease:'power1.inOut',onUpdate(){const q=trailPoint({x:a.x,y:a.y+40},{x:z.x,y:z.y+40},p.t);place(q.x,q.y)}})
+    .to(fig,{y:-9,duration:.13,repeat:11,yoyo:true,ease:'sine.inOut'},'<')
+    .to(fig,{rotation:(z.x>a.x?6:-6),duration:.2,ease:'sine.out'},'<')
+    .to(p,{t:0,duration:.01})
+    .to(b,{left:end.x+'%',top:end.y+'px',duration:.45,ease:'back.out(1.6)'})
+    .to(fig,{y:-18,rotation:0,duration:.22,ease:'power2.out'},'<')
+    .to(fig,{y:0,duration:.3,ease:'bounce.out'})
+    .add(()=>{b.classList.remove('trotting');gsap.set(fig,{clearProps:'transform'});if(say){say.style.opacity='';const L=levelOf(+cur.dataset.level);say.textContent=`Made it! Next up: “${L?L.title:'your lesson'}”.`;say.classList.remove('out');void say.offsetWidth;say.classList.add('in');setTimeout(()=>{say.classList.remove('in');say.classList.add('out')},3800)}SFX.heehaw&&SFX.heehaw()});
+}
+{const rp7=renderPathPage;renderPathPage=function(){const jd=justDone;const r=rp7.apply(this,arguments);
+  try{requestAnimationFrame(()=>{gfxRedSea();if(jd)gfxTrot(jd)})}catch(e){console.warn('gsapfx',e)}return r}}
 
 /* ============ KEYBOARD ============ */
 document.addEventListener('keydown',e=>{
