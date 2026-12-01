@@ -1962,18 +1962,18 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .spl.quick .spl-don{animation:splFade .4s ease both}
 .spl.out .spl-don .mascot{animation:none;transform:translateY(-18px)}
 @media (prefers-reduced-motion:reduce){.spl-night,.spl-stars{display:none}}
-/* ===== one story: act bands ===== */
-.act-band{position:relative;margin:26px max(14px,env(safe-area-inset-right,0px)) 6px 84px;padding:20px 18px 16px;border-radius:22px;background:var(--ab);color:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden;scroll-margin-top:120px}
-.act-band:first-of-type{margin-top:10px}
-.act-band::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
-.act-band .ab-n{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.act-band b{font-family:var(--f-display);font-size:27px;line-height:1.1}
-.act-band p{margin:2px 0 6px;font-size:14px;line-height:1.4;opacity:.92;max-width:34ch}
-.act-band small{font-weight:800;font-size:12.5px;opacity:.9}
-.ab-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.ab-prog i{display:block;height:100%;background:#fff;border-radius:4px}
-.act-band.done::before{content:"✓";position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:#13A398;display:grid;place-items:center;font-weight:900;z-index:1}
-.act-band.soon{filter:saturate(.55);opacity:.92}
-.ab-soon{display:inline-flex;align-items:center;gap:6px}.ab-soon svg{width:14px;height:14px}
+/* ===== one story: quiet act dividers inside a gradient that joins the maps ===== */
+.act-band{position:relative;padding:14px max(16px,env(safe-area-inset-right,0px)) 18px 84px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--muted);scroll-margin-top:120px}
+.ad-row{display:flex;align-items:center;gap:10px;width:100%}
+.ad-row i{flex:1;height:1.5px;border-radius:1px;background:currentColor;opacity:.35}
+.ad-row b{flex:none;max-width:78%;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-band small{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12.5px;opacity:.85}.act-band small svg{width:12px;height:12px}
+.act-gap{position:relative}
+.act-gap .act-band,.act-gap .final-wrap b,.act-gap .final-wrap small{color:rgba(255,255,255,.82);text-shadow:0 1px 3px rgba(0,0,0,.28)}
+.act-gap .final-wrap{margin:0;padding:18px 0 6px}
+.sb.join-b{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+.sb.join-t{border-top-left-radius:0!important;border-top-right-radius:0!important}
+.usec.act-first .unit{display:none}
 .act-soon{position:relative;height:150px;display:grid;place-items:center;color:var(--muted)}
 .as-road{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.5}
 .as-sign{position:relative;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--surface);border:2px dashed var(--line);font-weight:800;font-size:14px;color:var(--muted)}.as-sign svg{width:15px;height:15px}
@@ -11555,9 +11555,8 @@ Object.assign(LSV,{
 Object.assign(LSP,{palace:['#B98AD0','#8A5A3A','sparkle'],exile:['#F2C58A','#C9A06A','dust'],pentecost:['#FFB878','#8A6A4A','embers'],journey:['#A8DCF0','#C9A06A','birds'],newcreation:['#BFF0F4','#6FBF5A','sparkle']});
 /* ============ ONE STORY: all 8 acts on a single scrolling path ============ */
 const ACT_SKY=['linear-gradient(135deg,#1F6E4A,#5DBB63)','linear-gradient(135deg,#7A4A1E,#E0A04C)','linear-gradient(135deg,#1E4E8C,#3FA1D9)','linear-gradient(135deg,#5A2E8C,#B07AE0)','linear-gradient(135deg,#3A3F5C,#8A8FB5)','linear-gradient(135deg,#2B2A6B,#E98A4E)','linear-gradient(135deg,#8C2E3A,#E0645A)','linear-gradient(135deg,#0E6E73,#F3B12B)'];
-function actBand(t,ai){const lv=t.play?trackLevels(t.play):[],dn=lv.filter(i=>S.done.includes(i)).length,done=lv.length&&dn===lv.length,lk=t.play&&actLocked(t.play),pv=lk?TRACKS.find(x=>x.play===actPrev(t.play)):null;
-  if(lk)return `<div class="act-band locked" id="act-${ai+1}" data-act="${t.play}" data-ai="${ai}" style="--ab:${ACT_SKY[ai%ACT_SKY.length]}"><span class="ab-n">${esc(t.era)}</span><b>${esc(t.name)}</b><p>${esc(t.desc||'')}</p><small class="ab-soon">${I.lock} Unlocks after ${esc(pv.era)} · ${esc(pv.name)}</small><span class="ab-pad">${I.lock}</span></div>`;
-  return `<div class="act-band ${t.play?'':'soon'} ${done?'done':''}" id="act-${ai+1}" data-act="${t.play||''}" data-ai="${ai}" style="--ab:${ACT_SKY[ai%ACT_SKY.length]}"><span class="ab-n">${esc(t.era)}</span><b>${esc(t.name)}</b><p>${esc(t.desc||'')}</p>${t.play?`<span class="ab-prog"><i style="width:${lv.length?dn/lv.length*100:0}%"></i></span><small>${done?'Complete':`${dn} of ${lv.length} lessons`}</small>`:`<small class="ab-soon">${I.lock} Being written</small>`}</div>`}
+function actBand(t,ai){const lk=t.play&&actLocked(t.play),pv=lk?TRACKS.find(x=>x.play===actPrev(t.play)):null;
+  return `<div class="act-band ${t.play?'':'soon'} ${lk?'locked':''}" id="act-${ai+1}" data-act="${t.play||''}" data-ai="${ai}"><div class="ad-row"><i></i><b>${esc(t.era)} · ${esc(t.name)}</b><i></i></div>${lk?`<small>${I.lock} Unlocks after ${esc(pv.era)} · ${esc(pv.name)}</small>`:!t.play?`<small>${I.lock} Being written</small>`:''}</div>`}
 function actSoon(t,ai){return `<div class="act-soon" data-ai="${ai}"><svg class="as-road" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 50 30 60 40 100S60 140 50 160" stroke="currentColor" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/></svg><span class="as-sign">${I.lock}<span>Coming soon</span></span></div>`}
 /* the header follows the act you are scrolling through */
 let actObs=null;
@@ -11581,7 +11580,7 @@ sbnUpdate=function(){const b=$('#sbn');if(!b)return;const ms=$$('#main .usec, #m
   if(u.classList.contains('act-band')){const t=TRACKS[+u.dataset.ai]||{},soon=u.classList.contains('soon'),fu=soon?null:$(`#main .usec[data-act="${t.play}"] .unit`);lab=((t.era||'')+(soon?' · Coming soon':'')).toUpperCase();title=t.name||'';col=fu?unitColor([...fu.classList].find(c=>c!=='unit')||''):'#6F7A86'}
   else{const un=$('.unit',u),h2=$('h2',un),g=$('.u-guide',un),raw=h2?h2.textContent:'',m=raw.match(/^(Unit \d+)\s*·\s*(.+)$/);
     const t=TRACKS.find(x=>x.play===u.dataset.act),short=curPath()==='events'&&t?t.era:b.dataset.short;
-    lab=(short+(m?' · '+m[1]:'')).toUpperCase();title=m?m[2]:raw;col=unitColor([...un.classList].find(c=>c!=='unit')||'');guide=g?g.dataset.guide:'';gt=g?(g.dataset.gt||''):''}
+    lab=(short+(m?' · '+m[1]:'')).toUpperCase();title=(m?m[2]:raw).replace(/^Act \d+ · /,'');col=unitColor([...un.classList].find(c=>c!=='unit')||'');guide=g?g.dataset.guide:'';gt=g?(g.dataset.gt||''):''}
   b.style.setProperty('--sc',col);b.dataset.guide=guide;b.dataset.gt=gt;const gb=$('#sbnGuide');if(gb)gb.style.visibility=guide?'':'hidden';
   const key=lab+'|'+title;if(SBN.cur!==key){const first=SBN.cur===null;SBN.cur=key;const L=$('.sbn-l',b),T=$('.sbn-t',b);
     if(first||!motionOK()){L.textContent=lab;T.textContent=title}else{b.classList.add('swap');setTimeout(()=>{L.textContent=lab;T.textContent=title;b.classList.remove('swap')},150)}}};
@@ -11595,6 +11594,17 @@ sbnUpdate=function(){const b=$('#sbn');if(!b)return;const ms=$$('#main .usec, #m
    <div class="list"><button class="btn block" id="alGo">Go to ${esc(tp.name)}</button><button class="btn ghost block" data-close>OK</button></div>`,
    sc=>{$('#alGo',sc).onclick=()=>{SFX.tap();closeSheet();S.track=pv;save();render()}})}
   return ls0.apply(this,arguments)}}
+/* join each act's map to the next with a gradient strip that holds the Final Journey and the next act's name */
+function firstColor(el){const m=(el&&el.style.background||'').match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/);return m?m[0]:null}
+function joinActs(){const m=$('#main');if(!m||curPath()!=='events')return;
+  $$('#main .act-band').forEach((band,i)=>{const nx=band.nextElementSibling;if(nx&&nx.classList.contains('usec'))nx.classList.add('act-first');
+    const fw=band.previousElementSibling;if(!fw||!fw.classList.contains('final-wrap'))return;
+    let gap=band.parentElement.classList.contains('act-gap')?band.parentElement:null;
+    if(!gap){gap=document.createElement('div');gap.className='act-gap';fw.before(gap);gap.append(fw,band)}
+    const pu=gap.previousElementSibling,psb=pu&&$('.sb',pu)?[...pu.querySelectorAll('.sb')].pop():null,nsb=nx&&nx.classList.contains('usec')?$('.sb',nx):null;
+    const top=(psb&&(psb.style.getPropertyValue('--g')||getComputedStyle(psb).getPropertyValue('--g')))||'var(--bg)',bot=(nsb&&firstColor(nsb))||top;
+    gap.style.background=`linear-gradient(to bottom,${top},${bot})`;if(psb)psb.classList.add('join-b');if(nsb)nsb.classList.add('join-t')})}
+{const rpj=renderPathPage;renderPathPage=function(){const r=rpj.apply(this,arguments);joinActs();setTimeout(joinActs,80);setTimeout(joinActs,600);return r}}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','promise','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
