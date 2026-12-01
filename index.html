@@ -9392,7 +9392,7 @@ const SITE_URL='https://benskylineclean.github.io/barley/';
 /* ---- interface sounds (Kenney, CC0) ---- */
 const SND=(()=>{let ctx=null;const buf={},want=['click','select','open','close','switch','drop'];let loading=null;
   function load(){if(loading)return loading;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return Promise.resolve()}
-    loading=Promise.all(want.map(n=>fetch('sfx/'+n+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise(res=>ctx.decodeAudioData(a,b=>{buf[n]=b;res()},()=>res()))).catch(()=>{})));return loading}
+    loading=Promise.all(want.map(n=>fetch('sfx/'+n+'.mp4').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise(res=>ctx.decodeAudioData(a,b=>{buf[n]=b;res()},()=>res()))).catch(()=>{})));return loading}
   function play(n,vol=.55){if(typeof SFX!=='undefined'&&SFX.isOn&&!SFX.isOn())return false;if(!buf[n]||!ctx)return false;
     try{if(ctx.state==='suspended')ctx.resume();const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=vol;s.buffer=buf[n];s.connect(g).connect(ctx.destination);s.start()}catch(e){return false}return true}
   addEventListener('pointerdown',()=>load(),{once:true,capture:true});
