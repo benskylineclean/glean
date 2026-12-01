@@ -2133,6 +2133,9 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .rv-stop .sb-lab{background:rgba(58,38,144,.72)}
 .jump-btn{margin-top:8px;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-weight:800;font-size:13px;letter-spacing:.04em;color:#5A3A00;background:linear-gradient(#FFE08A,#F3B12B);box-shadow:0 3px 0 #B8861A;cursor:pointer;pointer-events:auto;text-shadow:none}
 .jump-req{background:var(--surface-2);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
+.act-band.in-map{position:absolute!important;left:0;right:0;z-index:4;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));color:rgba(255,255,255,.85)}
+.act-band.in-map .ad-row b{background:rgba(0,0,0,.2);padding:4px 14px;border-radius:999px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.usec.first-tuck{position:relative;z-index:1}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -7443,7 +7446,8 @@ let jumpObs=null;
 function renderPathPage(){
   const m=$('#main'),p=curPath();
   const offsets=[0,52,72,52,0,-52,-72,-52];
-  const firstOpen = trackLevels(curTrack()).map(levelOf).find(l=>l&&!S.done.includes(l.id)&&unlocked(l.id));
+  if(p==='events'&&typeof actLocked==='function'&&actLocked(S.track)){const fo=STORY_TRACKS().find(k=>!actLocked(k)&&trackLevels(k).some(i=>!S.done.includes(i)));if(fo)S.track=fo}
+  const firstOpen = (p==='events'?STORY_TRACKS().flatMap(k=>trackLevels(k)):trackLevels(curTrack())).map(levelOf).find(l=>l&&!S.done.includes(l.id)&&unlocked(l.id));
   let k=0, html=pathHeader(p)+pathChooser(p);
   let n=0;
   const H={ico:x=>x.done?(x.full?I.star:I.check):x.open?I.star:I.lock,badge:x=>x.hd?`<span class="badge">${x.hd}</span>`:'',
@@ -11893,6 +11897,14 @@ function joinLast(){const fw=$$('#main > .final-wrap').pop();if(!fw||curPath()!=
   const gT=end.getBoundingClientRect().top,fy=cy(fin)-gT,sy=psb.getBoundingClientRect().bottom-gT,ar=$('.ag-road',end);ar.setAttribute('viewBox',`0 0 100 ${H}`);
   ar.innerHTML=roadPaths(psb).map(pth=>{const c=pth.cloneNode();c.setAttribute('d',`M50 ${sy.toFixed(1)} L50 ${fy.toFixed(1)}`);return c.outerHTML}).join('');psb.classList.add('join-b')}
 {const ja0=joinActs;joinActs=function(){joinUnits();const r=ja0.apply(this,arguments);joinLast();return r}}
+/* the first act label lives on the map; the map starts right under the banner */
+const FIRST_TUCK=96;
+function joinFirst(){if(curPath()!=='events')return;const band=$('#main #act-1');if(!band)return;
+  let nu=band.classList.contains('in-map')?band.closest('.usec'):band.nextElementSibling;if(!nu||!nu.classList.contains('usec'))return;
+  const sb=$('.sb',nu);if(!sb)return;nu.classList.add('act-first');
+  if(!band.classList.contains('in-map')){band.classList.add('in-map');sb.appendChild(band)}
+  band.style.top=(FIRST_TUCK+14)+'px';nu.style.marginTop=(-FIRST_TUCK)+'px';nu.classList.add('first-tuck')}
+{const ja1=joinActs;joinActs=function(){joinFirst();return ja1.apply(this,arguments)}}
 /* dress every Final Journey node as a medallion: laurel wreath, shine and ribbon */
 const FJ_WREATH=(()=>{const leaf=(a,r)=>{const x=50+Math.cos(a)*r,y=50+Math.sin(a)*r,d=a*180/Math.PI+90;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7" transform="rotate(${d.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`};
   let l='';for(let i=0;i<9;i++){const a=Math.PI*(0.62+i*0.085);l+=leaf(a,44)+leaf(Math.PI-a,44)}
@@ -11975,7 +11987,9 @@ function livePortrait(){const fig=$('#main .ph .ph-fig');if(!fig)return;const sv
 /* close a stranded joke bubble as soon as the page scrolls */
 addEventListener('scroll',()=>{const j=$('.joke-pop');if(j&&Math.abs(scrollY-(+j.dataset.y||0))>24)j.remove()},{passive:true});
 /* challenge icons always start below the pinned header + act banner */
-function syncRail(){const t=$('.top'),w=$('.lbar-wrap'),root=document.documentElement;if(t)root.style.setProperty('--hdr',t.offsetHeight+'px');if(w)root.style.setProperty('--lbar',w.offsetHeight+'px')}
+function syncRail(){const t=$('.top'),w=$('.lbar-wrap'),root=document.documentElement;if(t)root.style.setProperty('--hdr',t.offsetHeight+'px');if(w)root.style.setProperty('--lbar',w.offsetHeight+'px');
+  const r=$('.drail');if(r&&w){const b=w.getBoundingClientRect().bottom;if(b>0)r.style.top=Math.round(b+12)+'px'}}
+addEventListener('scroll',()=>{const r=$('.drail'),w=$('.lbar-wrap');if(r&&w&&scrollY<40){const b=w.getBoundingClientRect().bottom;if(b>0)r.style.top=Math.round(b+12)+'px'}},{passive:true});
 {const rr=render;render=function(){const r=rr.apply(this,arguments);try{syncRail();setTimeout(syncRail,300);setTimeout(syncRail,1500)}catch(e){}return r}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncRail);addEventListener('resize',syncRail);
 /* ============ REVIEW LESSONS: a review after every two lessons and at the end of each unit, built from past questions ============ */
