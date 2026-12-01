@@ -10,12 +10,14 @@
     "test:update": "playwright test --update-snapshots",
     "check": "npm run build && npm run lint && npm test",
     "serve": "python3 -m http.server 8766",
-    "deploy": "bash tools/deploy.sh"
+    "deploy": "bash tools/deploy.sh",
+    "barley": "node tools/barley-puppet.mjs && node tools/barley-data.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.49",
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
+    "pngjs": "^7.0.0",
     "workbox-build": "^7.4.1"
   }
 }
