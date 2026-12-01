@@ -1824,6 +1824,22 @@ button.gl{display:inline;border:0;background:none;padding:0;margin:0;font:inheri
 .vt-rel small{color:var(--muted);font-size:13.5px;line-height:1.4;font-family:Georgia,serif}
 .top-in .stats{flex:0 0 auto;margin-left:auto;justify-content:flex-end;gap:16px}
 a.btn{text-decoration:none}
+.journey{overflow-y:auto}
+.j-scene{height:clamp(165px,30vh,250px);min-height:0}
+.j-body{flex:1;gap:10px;margin-top:-14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.j-title{font-size:clamp(26px,7.5vw,32px)}
+.j-sub{font-size:15.5px;margin-top:-4px}
+.j-meet .label{display:block;margin-bottom:6px}
+.j-meet-row{gap:10px}
+.j-who{width:62px;font-size:11.5px}
+.j-who .medal{width:48px;height:48px}
+.j-verse{padding:10px 14px}
+.j-verse .ref{font-size:15px}
+.j-verse p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 0;font-size:14px}
+.j-go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin-top:auto;z-index:4;flex:none}
+.j-tight .j-verse p{-webkit-line-clamp:2}
+.j-tight .j-who span{display:none}
+.j-tight .j-body{gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -2655,7 +2671,6 @@ function openJourney(id){
      <h1 class="j-title">${esc(Lv.title)}</h1>
      <p class="j-sub">${esc(Lv.sub||'')}</p>
      ${cast.length?`<div class="j-meet"><span class="label">You'll meet</span><div class="j-meet-row">${cast.map(c=>`<button class="j-who" data-id="${c}">${charMedal(c)}<span>${esc(charName(c))}</span></button>`).join('')}</div></div>`:''}
-     <div class="j-steps"><span class="label">On this journey</span><div class="j-step-row">${steps.map(([t,ic],i)=>`<span class="j-step" style="animation-delay:${.6+i*.08}s">${ic}${esc(t)}</span>`).join('')}</div></div>
      ${(Lv.verses||[]).length?`<div class="verse-row j-verse"><span class="label">Memory verse</span>${Lv.verses.map(r=>`<div class="ref">${r}</div><p>${esc(VERSES[r]||memText(r))}</p>`).join('')}</div>`:''}
      ${done?(()=>{const x=mastery(id);return `<div class="panel"><div class="row" style="justify-content:space-between"><span class="label">Mastery</span><b>${x.m}/${x.n}</b></div><div class="xpbar" style="margin-top:6px"><i style="width:${x.n?x.m/x.n*100:0}%;background:${x.m===x.n?'var(--gold)':'var(--primary)'}"></i></div></div>`})():''}
      ${done&&dueCount(id)?`<button class="btn gold block" id="jrev">Review ${dueCount(id)} due card${dueCount(id)>1?'s':''}</button>`:''}
@@ -9524,6 +9539,13 @@ function openVerseTools(ref,mode='letters'){
 
 /* ---- Home Screen app + offline (website only) ---- */
 if('serviceWorker' in navigator&&!inFrameNow()&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+
+/* lesson start screen always fits: shrink the scene (then the verse) until Begin is on screen */
+{const oj0=openJourney;openJourney=function(){const r=oj0.apply(this,arguments);const fit=()=>{const ov=$('#journey');if(!ov)return;const sc=$('.j-scene',ov);
+  let extra=ov.scrollHeight-ov.clientHeight;if(extra<=0)return;
+  if(sc){const h0=sc.getBoundingClientRect().height,h1=Math.max(120,h0-extra-6);sc.style.height=h1+'px';sc.style.minHeight='0';extra-=h0-h1}
+  if(ov.scrollHeight>ov.clientHeight)ov.classList.add('j-tight')};fit();requestAnimationFrame(fit);setTimeout(fit,120);return r}}
 
 /* ============ KEYBOARD ============ */
 document.addEventListener('keydown',e=>{
