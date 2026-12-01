@@ -2068,6 +2068,11 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .wm-ch.play.lside .wm-say{transform:translateX(-16%) scale(.6);transform-origin:16% 100%}
 .wm-ch.play.lside .wm-say::after{left:20%}
 .wm-ch.play.lside.act-sheep .pr-sheep{left:-28px!important}.wm-ch.play.lside.act-fire .pr-fire{left:-14px!important}
+.usec.unit-join .unit.unit-onroad{position:absolute;left:0;right:0;z-index:4;margin:0;background:none!important;box-shadow:none!important;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));color:rgba(255,255,255,.85)}
+.usec.unit-join .unit.unit-onroad h2{background:rgba(0,0,0,.22);padding:4px 14px;border-radius:999px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-shadow:0 1px 3px rgba(0,0,0,.28)}
+.usec.unit-join .unit.unit-onroad .u-txt::before,.usec.unit-join .unit.unit-onroad .u-txt::after{background:rgba(255,255,255,.45)}
+.act-gap.act-last .final-wrap{height:auto}
+.act-gap{z-index:9!important}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -7399,7 +7404,7 @@ function renderPathPage(){
   {const rd=trackDone(tk)||S.unlockAll,fj=(S.finals||{})[tk],nm=A.t?A.t.name:'';
    html+=`<div class="final-wrap" data-act="${tk}"><button class="final-node ${rd?'ready':'locked'} ${fj?'won':''}" data-final="${tk}" aria-label="Final Journey${nm?': '+esc(nm):''}">${rd?I.trophy:I.lock}</button><b>Final Journey${nm?`<span class="fw-act">${esc(nm)}</span>`:''}</b><small>${fj?`Best ${fj.best}%`:rd?'Your recap and final round':'Finish every lesson to unlock'}</small></div>`}
   }
-  if(p==='events')html+=`<div class="act-end">${barley('','happy')}<b>More acts are on the way</b><small>Barley is still gathering the harvest.</small></div>`;
+
   html+=`<button class="jump" id="jumpBtn" hidden aria-label="Jump to your lesson">${I.down}<span>My lesson</span></button>`;
   m.innerHTML=html;
   const setH=()=>{const t=$('.top'),b=$('.lbar-wrap');if(t)document.documentElement.style.setProperty('--hdr',t.offsetHeight+'px');if(b)document.documentElement.style.setProperty('--lbar',b.offsetHeight+'px')};setH();
@@ -11800,6 +11805,33 @@ function chMeetBarley(){const bd=$('#main .buddy');if(!bd)return;const by=parseF
   $$('.wm-ch.play',sb||document).forEach(el=>{const y=parseFloat(el.style.top)||0;const near=Math.abs(y-by)<260;el.classList.toggle('meet',near);if(near){el.classList.toggle('flip',bx<parseFloat(el.style.left))}})}
 
 {const rpc=renderPathPage;renderPathPage=function(){const r=rpc.apply(this,arguments);chScatter();setTimeout(chScatter,700);return r}}
+/* units inside one act join like acts do: road runs through, the unit label sits on it, even 120px steps */
+function joinUnits(){const S=ACT_STEP,cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;
+  const nudge=(el,prop,d)=>{d=Math.round(d);if(Math.abs(d)<1)return;el.style[prop]=Math.round((parseFloat(el.style[prop])||0)+d)+'px'};
+  $$('#main .usec[data-act]').forEach(nu=>{const pu=nu.previousElementSibling;if(!pu||!pu.classList.contains('usec')||pu.dataset.act!==nu.dataset.act)return;
+    const psb=[...pu.querySelectorAll('.sb')].pop(),nsb=$('.sb',nu),ps=psb&&[...psb.querySelectorAll('.sb-stop')],ns=nsb&&nsb.querySelector('.sb-stop'),lab=$('.unit',nu);if(!ps||!ps.length||!ns)return;
+    nu.classList.add('unit-join');{const sib=$$(`#main .usec[data-act="${nu.dataset.act}"]`);sib.forEach((u,i)=>{u.style.position='relative';u.style.zIndex=String(2+sib.length-i)})}
+    /* road: previous map's road reaches its bottom; this map's road starts at its very top */
+    const vb=psb.querySelector('.sb-road')&&psb.querySelector('.sb-road').getAttribute('viewBox').split(' ').map(Number);
+    if(vb&&!psb._ext){psb._ext=1;roadPaths(psb).forEach(pth=>pth.setAttribute('d',pth.getAttribute('d')+` L50 ${vb[3]}`))}
+    if(!nsb._pre){nsb._pre=1;roadPaths(nsb).forEach(pth=>pth.setAttribute('d',(pth.getAttribute('d')||'').replace(/^M\s*([\d.]+)\s+([\d.]+)/,(m,x,y)=>`M${x} 0 L${x} ${y}`)))}
+    /* spacing: unit label at chest+S, first lesson at chest+2S */
+    const chestY=cy(btn(ps[ps.length-1]));nudge(nu,'marginTop',chestY+2*S-cy(btn(ns)));
+    if(lab){lab.classList.add('unit-onroad');const top=chestY+S-nu.getBoundingClientRect().top-lab.offsetHeight/2;lab.style.top=Math.round(top)+'px'}})}
+/* the last act's Final Journey ends the road: same 120px step after its chest, road leading into it */
+function joinLast(){const fw=$$('#main > .final-wrap').pop();if(!fw||curPath()!=='events')return;const pu=fw.previousElementSibling;if(!pu||!pu.classList.contains('usec'))return;
+  let end=fw.parentElement.classList.contains('act-last')?fw.parentElement:null;
+  if(!end){end=document.createElement('div');end.className='act-gap act-last';fw.before(end);end.append(fw);end.insertAdjacentHTML('afterbegin','<svg class="ag-road" preserveAspectRatio="none" aria-hidden="true"></svg>')}
+  const S=ACT_STEP,H=S+110,cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;
+  const psb=[...pu.querySelectorAll('.sb')].pop(),ps=[...psb.querySelectorAll('.sb-stop')],fin=$('.final-node',end);if(!ps.length||!fin)return;
+  end.style.height=H+'px';const nudge=(el,prop,d)=>{d=Math.round(d);if(Math.abs(d)<1)return;el.style[prop]=Math.round((parseFloat(el.style[prop])||0)+d)+'px'};
+  let chestY=cy(btn(ps[ps.length-1]));if(!end._placed){end._placed=1;nudge(end,'marginTop',chestY+S/2-psb.getBoundingClientRect().bottom);chestY=cy(btn(ps[ps.length-1]))}
+  nudge(end,'marginTop',chestY+S-cy(fin));
+  const g=psb.style.getPropertyValue('--g')||'var(--bg)';end.style.setProperty('--gc',g.trim());end.style.setProperty('--fill',H+'px');
+  const vb=psb.querySelector('.sb-road').getAttribute('viewBox').split(' ').map(Number);if(!psb._ext){psb._ext=1;roadPaths(psb).forEach(pth=>pth.setAttribute('d',pth.getAttribute('d')+` L50 ${vb[3]}`))}
+  const gT=end.getBoundingClientRect().top,fy=cy(fin)-gT,sy=psb.getBoundingClientRect().bottom-gT,ar=$('.ag-road',end);ar.setAttribute('viewBox',`0 0 100 ${H}`);
+  ar.innerHTML=roadPaths(psb).map(pth=>{const c=pth.cloneNode();c.setAttribute('d',`M50 ${sy.toFixed(1)} L50 ${fy.toFixed(1)}`);return c.outerHTML}).join('');psb.classList.add('join-b')}
+{const ja0=joinActs;joinActs=function(){joinUnits();const r=ja0.apply(this,arguments);joinLast();return r}}
 /* dress every Final Journey node as a medallion: laurel wreath, shine and ribbon */
 const FJ_WREATH=(()=>{const leaf=(a,r)=>{const x=50+Math.cos(a)*r,y=50+Math.sin(a)*r,d=a*180/Math.PI+90;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7" transform="rotate(${d.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`};
   let l='';for(let i=0;i<9;i++){const a=Math.PI*(0.62+i*0.085);l+=leaf(a,44)+leaf(Math.PI-a,44)}
@@ -11811,7 +11843,8 @@ function actsOff(){const cy=el=>{const r=el.getBoundingClientRect();return r.top
   return $$('#main .act-gap').some(gap=>{const band=$('.act-band',gap),pu=gap.previousElementSibling,nu=gap.nextElementSibling;if(!band||!pu||!nu)return false;
     const ps=[...pu.querySelectorAll('.sb-stop')],ns=nu.querySelector('.sb-stop'),fin=$('.final-node',gap),sg=$('.ad-row b',band);if(!ps.length||!ns||!fin||!sg)return false;
     const c=cy(btn(ps[ps.length-1])),f=cy(fin),g=cy(sg),n=cy(btn(ns));return Math.abs(f-c-ACT_STEP)>4||Math.abs(g-f-ACT_STEP)>4||Math.abs(n-g-ACT_STEP)>4})}
-function settleActs(n=4){if(curPath()!=='events'||!$('#main .act-gap'))return;let k=0;while(k<n&&actsOff()){joinActs();k++}}
+function unitsOff(){const cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;return $$('#main .usec.unit-join').some(nu=>{const pu=nu.previousElementSibling,ps=[...pu.querySelectorAll('.sb-stop')],ns=nu.querySelector('.sb-stop');return ps.length&&ns&&Math.abs(cy(btn(ns))-cy(btn(ps[ps.length-1]))-2*ACT_STEP)>4})}
+function settleActs(n=4){if(curPath()!=='events'||!$('#main .act-gap'))return;let k=0;while(k<n&&(actsOff()||unitsOff())){joinActs();k++}}
 {const rpf=renderPathPage;renderPathPage=function(){const r=rpf.apply(this,arguments);dressFinals();joinActs();settleActs();setTimeout(settleActs,120);setTimeout(settleActs,700);setTimeout(settleActs,1800);return r}}
 addEventListener('load',()=>setTimeout(settleActs,50));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(settleActs,50));
 
