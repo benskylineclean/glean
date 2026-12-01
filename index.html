@@ -1961,6 +1961,25 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .spl.quick .spl-don{animation:splFade .4s ease both}
 .spl.out .spl-don .mascot{animation:none;transform:translateY(-18px)}
 @media (prefers-reduced-motion:reduce){.spl-night,.spl-stars{display:none}}
+/* ===== one story: act bands ===== */
+.act-band{position:relative;margin:26px max(14px,env(safe-area-inset-right,0px)) 6px 84px;padding:20px 18px 16px;border-radius:22px;background:var(--ab);color:#fff;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden;scroll-margin-top:120px}
+.act-band:first-of-type{margin-top:10px}
+.act-band::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
+.act-band .ab-n{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.act-band b{font-family:var(--f-display);font-size:27px;line-height:1.1}
+.act-band p{margin:2px 0 6px;font-size:14px;line-height:1.4;opacity:.92;max-width:34ch}
+.act-band small{font-weight:800;font-size:12.5px;opacity:.9}
+.ab-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.ab-prog i{display:block;height:100%;background:#fff;border-radius:4px}
+.act-band.done::before{content:"✓";position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:#13A398;display:grid;place-items:center;font-weight:900;z-index:1}
+.act-band.soon{filter:saturate(.55);opacity:.92}
+.ab-soon{display:inline-flex;align-items:center;gap:6px}.ab-soon svg{width:14px;height:14px}
+.act-soon{position:relative;height:150px;display:grid;place-items:center;color:var(--muted)}
+.as-road{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.5}
+.as-sign{position:relative;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--surface);border:2px dashed var(--line);font-weight:800;font-size:14px;color:var(--muted)}.as-sign svg{width:15px;height:15px}
+.fw-act{display:block;font-weight:700;font-size:.8em;opacity:.7}
+@media (min-width:560px){.act-band{margin-left:auto;margin-right:auto;max-width:440px}}
+.act-end{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 16px 120px;text-align:center}
+.act-end .mascot{width:90px;height:90px}.act-end b{font-family:var(--f-display);font-size:20px}.act-end small{color:var(--muted);font-weight:700}
 /* ===== path gates ===== */
 .dk-t.lk{opacity:.55;position:relative}
 .dk-lk{position:absolute;top:-4px;right:-2px;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center}
@@ -7247,9 +7266,13 @@ function renderPathPage(){
   let n=0;
   const H={ico:x=>x.done?(x.full?I.star:I.check):x.open?I.star:I.lock,badge:x=>x.hd?`<span class="badge">${x.hd}</span>`:'',
     aria:x=>`${esc(x.L.title)}${x.done?(x.hd?` (${x.hd} to review)`:' (complete)'):x.open?'':' (locked)'}`};
-  for(const u of trackUnits()){
+  const ACTS=p==='events'?TRACKS.map((t,ai)=>({t,ai,tk:t.play||null})):[{t:null,ai:0,tk:curTrack()}];
+  for(const A of ACTS){const tk=A.tk;
+  if(A.t)html+=actBand(A.t,A.ai);
+  if(!tk){html+=actSoon(A.t,A.ai);continue}
+  for(const u of trackUnits(tk)){
     const dn=u.levels.filter(i=>S.done.includes(i)).length;
-    html+=`<section class="usec p-${p}"><div class="unit ${u.cls}"><div class="u-txt"><h2>${esc(u.title)}</h2><p>${esc(u.sub)}</p><div class="u-prog"><i style="width:${dn/u.levels.length*100}%"></i></div></div><button class="u-guide" data-guide="${u.n}" aria-label="Unit guide">${I.book}<small>Guide</small></button></div>`;
+    html+=`<section class="usec p-${p}" data-act="${tk}"><div class="unit ${u.cls}"><div class="u-txt"><h2>${esc(u.title)}</h2><p>${esc(u.sub)}</p><div class="u-prog"><i style="width:${dn/u.levels.length*100}%"></i></div></div><button class="u-guide" data-guide="${u.n}" data-gt="${tk}" aria-label="Unit guide">${I.book}<small>Guide</small></button></div>`;
     const items=u.levels.map(id=>{const L=levelOf(id),done=S.done.includes(id),open=unlocked(id),cur=!!(firstOpen&&firstOpen.id===id);n++;
       const hd=done?dueCount(id):0,ms=done?mastery(id):null,full=!!(ms&&ms.n&&ms.m===ms.n);return {id,L,done,open,cur,n,hd,full,state:done?'done':open?'current':'locked'}});
     const last=u.levels[u.levels.length-1], ready=S.done.includes(last)||S.unlockAll, opened=S.chests.includes(u.chest.id);
@@ -7257,16 +7280,18 @@ function renderPathPage(){
     const chLabel=opened?'Opened':CHEST_COLORS[u.chest.tier].name;
     html+=(p==='events'?storyMap:p==='books'?bookTimeline:caseBoard)(u,items,chest,H,chLabel)+`</section>`;
   }
-  {const tk=curTrack(),rd=trackDone(tk)||S.unlockAll,fj=(S.finals||{})[tk];
-   html+=`<div class="final-wrap"><button class="final-node ${rd?'ready':'locked'} ${fj?'won':''}" id="finalNode" aria-label="Final Journey">${rd?I.trophy:I.lock}</button><b>Final Journey</b><small>${fj?`Best ${fj.best}%`:rd?'Your recap and final round':'Finish every lesson to unlock'}</small></div>`}
+  {const rd=trackDone(tk)||S.unlockAll,fj=(S.finals||{})[tk],nm=A.t?A.t.name:'';
+   html+=`<div class="final-wrap" data-act="${tk}"><button class="final-node ${rd?'ready':'locked'} ${fj?'won':''}" data-final="${tk}" aria-label="Final Journey${nm?': '+esc(nm):''}">${rd?I.trophy:I.lock}</button><b>Final Journey${nm?`<span class="fw-act">${esc(nm)}</span>`:''}</b><small>${fj?`Best ${fj.best}%`:rd?'Your recap and final round':'Finish every lesson to unlock'}</small></div>`}
+  }
+  if(p==='events')html+=`<div class="act-end">${barley('','happy')}<b>More acts are on the way</b><small>Barley is still gathering the harvest.</small></div>`;
   html+=`<button class="jump" id="jumpBtn" hidden aria-label="Jump to your lesson">${I.down}<span>My lesson</span></button>`;
   m.innerHTML=html;
   const setH=()=>{const t=$('.top'),b=$('.lbar-wrap');if(t)document.documentElement.style.setProperty('--hdr',t.offsetHeight+'px');if(b)document.documentElement.style.setProperty('--lbar',b.offsetHeight+'px')};setH();
   bindPathPage(p);
-  $('#finalNode').onclick=()=>{SFX.tap();openFinale(curTrack())};
+  $$('.final-node[data-final]').forEach(b=>b.onclick=()=>{SFX.tap();openFinale(b.dataset.final)});
   $$('#main .lp[data-level]').forEach(b=>b.onclick=()=>{SFX.tap();levelSheet(+b.dataset.level)});
   {const cc=$('#closeCase');if(cc)cc.onclick=()=>{SFX.tap();closeCase(cc.dataset.case)}}
-  $$('.u-guide').forEach(b=>b.onclick=()=>{SFX.tap();unitGuide(trackUnits().find(u=>u.n===+b.dataset.guide))});
+  $$('.u-guide').forEach(b=>b.onclick=()=>{SFX.tap();unitGuide(trackUnits(b.dataset.gt||curTrack()).find(u=>u.n===+b.dataset.guide))});
   if(justDone){const nd=$(`[data-level="${justDone}"]`);if(nd)nd.classList.add('just');const cur=$('.is-cur')||nd;justDone=null;
     if(cur)setTimeout(()=>cur.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),400)}
   $$('.chest-node').forEach(b=>b.onclick=()=>{
@@ -9911,6 +9936,40 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/barley/audio/':'audio/'}
 /* lessons opened from inside a sheet (Advent candle, Lent, quests) must not hide behind it */
 {const oj0=openJourney;openJourney=function(){try{closeSheet()}catch(e){}return oj0.apply(this,arguments)}}
+/* ============ ONE STORY: all 8 acts on a single scrolling path ============ */
+const ACT_SKY=['linear-gradient(135deg,#1F6E4A,#5DBB63)','linear-gradient(135deg,#7A4A1E,#E0A04C)','linear-gradient(135deg,#1E4E8C,#3FA1D9)','linear-gradient(135deg,#5A2E8C,#B07AE0)','linear-gradient(135deg,#3A3F5C,#8A8FB5)','linear-gradient(135deg,#2B2A6B,#E98A4E)','linear-gradient(135deg,#8C2E3A,#E0645A)','linear-gradient(135deg,#0E6E73,#F3B12B)'];
+function actBand(t,ai){const lv=t.play?trackLevels(t.play):[],dn=lv.filter(i=>S.done.includes(i)).length,done=lv.length&&dn===lv.length;
+  return `<div class="act-band ${t.play?'':'soon'} ${done?'done':''}" id="act-${ai+1}" data-act="${t.play||''}" data-ai="${ai}" style="--ab:${ACT_SKY[ai%ACT_SKY.length]}"><span class="ab-n">${esc(t.era)}</span><b>${esc(t.name)}</b><p>${esc(t.desc||'')}</p>${t.play?`<span class="ab-prog"><i style="width:${lv.length?dn/lv.length*100:0}%"></i></span><small>${done?'Complete':`${dn} of ${lv.length} lessons`}</small>`:`<small class="ab-soon">${I.lock} Being written</small>`}</div>`}
+function actSoon(t,ai){return `<div class="act-soon" data-ai="${ai}"><svg class="as-road" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 50 30 60 40 100S60 140 50 160" stroke="currentColor" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/></svg><span class="as-sign">${I.lock}<span>Coming soon</span></span></div>`}
+/* the header follows the act you are scrolling through */
+let actObs=null;
+function watchActs(){if(actObs){actObs.disconnect();actObs=null}if(curPath()!=='events'||!('IntersectionObserver' in window))return;
+  const lbl=$('#trackBtn .dk-tt'),cnt=$('#trackBtn .dk-tp');if(!lbl)return;
+  actObs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const t=TRACKS[+e.target.dataset.ai];if(!t)continue;
+    const lv=t.play?trackLevels(t.play):[],dn=lv.filter(i=>S.done.includes(i)).length;lbl.textContent=`${t.era}: ${t.name}`;if(cnt)cnt.textContent=t.play?`${dn}/${lv.length}`:'Soon'}},{rootMargin:'-45% 0px -50% 0px'});
+  $$('#main .act-band, #main .usec[data-act], #main .act-soon').forEach(el=>{if(el.dataset.ai==null){const b=el.previousElementSibling&&$$('#main .act-band').filter(x=>x.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING).pop();if(b)el.dataset.ai=b.dataset.ai}actObs.observe(el)})}
+function scrollToAct(tk,smooth){const el=tk?$(`#main .act-band[data-act="${tk}"]`):null,cur=$('#main .is-cur');const tgt=(cur&&cur.closest('[data-act]')&&cur.closest('[data-act]').dataset.act===tk)?cur:el;
+  if(!tgt)return;const top=tgt.getBoundingClientRect().top+scrollY-(tgt===cur?innerHeight*.45:((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr'))||60)+70));
+  scrollTo({top:Math.max(0,top),behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+let storyShown=null;
+{const rp1=renderPathPage;renderPathPage=function(){const before=scrollY,wasStory=storyShown,r=rp1.apply(this,arguments);
+  if(curPath()==='events'){watchActs();const tk=S.track;
+    if(wasStory===null||wasStory!==tk){storyShown=tk;const sm=wasStory!==null;setTimeout(()=>scrollToAct(tk,sm),60)}}
+  else storyShown=null;return r}}
+/* pinned banner: follow every act, labelled with that act */
+sbnUpdate=function(){const b=$('#sbn');if(!b)return;const ms=$$('#main .usec, #main .act-band');if(!ms.length)return;
+  const line=b.getBoundingClientRect().bottom+40;let u=ms[0];for(const x of ms)if(x.getBoundingClientRect().top<=line)u=x;
+  let lab,title,col,guide='',gt='';
+  if(u.classList.contains('act-band')){const t=TRACKS[+u.dataset.ai]||{},soon=u.classList.contains('soon'),fu=soon?null:$(`#main .usec[data-act="${t.play}"] .unit`);lab=((t.era||'')+(soon?' · Coming soon':'')).toUpperCase();title=t.name||'';col=fu?unitColor([...fu.classList].find(c=>c!=='unit')||''):'#6F7A86'}
+  else{const un=$('.unit',u),h2=$('h2',un),g=$('.u-guide',un),raw=h2?h2.textContent:'',m=raw.match(/^(Unit \d+)\s*·\s*(.+)$/);
+    const t=TRACKS.find(x=>x.play===u.dataset.act),short=curPath()==='events'&&t?t.era:b.dataset.short;
+    lab=(short+(m?' · '+m[1]:'')).toUpperCase();title=m?m[2]:raw;col=unitColor([...un.classList].find(c=>c!=='unit')||'');guide=g?g.dataset.guide:'';gt=g?(g.dataset.gt||''):''}
+  b.style.setProperty('--sc',col);b.dataset.guide=guide;b.dataset.gt=gt;const gb=$('#sbnGuide');if(gb)gb.style.visibility=guide?'':'hidden';
+  const key=lab+'|'+title;if(SBN.cur!==key){const first=SBN.cur===null;SBN.cur=key;const L=$('.sbn-l',b),T=$('.sbn-t',b);
+    if(first||!motionOK()){L.textContent=lab;T.textContent=title}else{b.classList.add('swap');setTimeout(()=>{L.textContent=lab;T.textContent=title;b.classList.remove('swap')},150)}}};
+{const rp4=renderPathPage;renderPathPage=function(){const r=rp4.apply(this,arguments);
+  const gd=$('#sbnGuide');if(gd)gd.onclick=()=>{SFX.tap();const b=$('#sbn'),n=+b.dataset.guide,u=trackUnits(b.dataset.gt||curTrack()).find(x=>x.n===n);if(u)unitGuide(u)};
+  SBN.cur=null;requestAnimationFrame(sbnUpdate);return r}}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
