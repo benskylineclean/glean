@@ -11356,7 +11356,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ============ HELPERS: progress transfer, reminders, verse tools, word explainer, readability, sounds, offline ============ */
 const inFrameNow=()=>{try{return window.top!==window.self}catch(e){return true}};
-const SITE_URL='https://benskylineclean.github.io/barley/';
+const SITE_URL='https://benskylineclean.github.io/glean/';
 
 /* ---- interface sounds (Kenney, CC0) ---- */
 const SND=(()=>{let ctx=null;const buf={},want=['click','select','open','close','switch','drop'];let loading=null;
@@ -11390,7 +11390,7 @@ async function unpackProgress(code){code=(code||'').trim().replace(/\s+/g,'');co
   let u=ub64u(m[2]);if(m[1]==='1'){if(!('DecompressionStream' in window))throw new Error('This browser can’t open compressed codes.');u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
   const d=JSON.parse(new TextDecoder().decode(u));if(d.app!=='barley'||!d.fam||!d.states)throw new Error('That code isn’t from Glean.');return d}
 function transferCard(){return `<div class="panel xfer"><span class="label" style="margin:0">Move your progress</span>
-  <p class="sub" style="margin:6px 0 10px;font-size:14px">Glean saves on each device and website separately. Copy a code here, then paste it into Glean on your other phone or copy (like the website at benskylineclean.github.io/barley).</p>
+  <p class="sub" style="margin:6px 0 10px;font-size:14px">Glean saves on each device and website separately. Copy a code here, then paste it into Glean on your other phone or copy (like the website at benskylineclean.github.io/glean).</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small" id="xfCopy">Copy my progress code</button><button class="btn ghost small" id="xfPaste">Paste a code</button></div></div>`}
 function bindTransfer(){
   const c=$('#xfCopy');if(c)c.onclick=async()=>{SFX.tap();let code;try{code=await packProgress()}catch(e){return toast('Couldn’t make a code on this device.')}
@@ -11670,7 +11670,7 @@ addEventListener('load',()=>{cloudInit()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACCT.user&&Date.now()-(syncMeta().at||0)>60000)cloudSync()});
 {const fs0=famSave;famSave=function(){const r=fs0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
 
-function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/barley/audio/':'audio/'}
+function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/glean/audio/':'audio/'}
 /* lessons opened from inside a sheet (Advent candle, Lent, quests) must not hide behind it */
 {const oj0=openJourney;openJourney=function(){try{closeSheet()}catch(e){}return oj0.apply(this,arguments)}}
 /* ============ NEW STORY SCENES: palace, exile, pentecost, journey, newcreation ============ */
