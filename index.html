@@ -2173,6 +2173,42 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .rv-stop .sb-lab.rv-rib::before,.rv-stop .sb-lab.rv-rib::after{content:"";position:absolute;top:5px;width:10px;height:16px;background:#D9961E;z-index:-1}
 .rv-stop .sb-lab.rv-rib::before{left:-7px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.rv-stop .sb-lab.rv-rib::after{right:-7px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 @media (prefers-reduced-motion:reduce){.node.rv-node.rv-unit::after{animation:none}}
+/* ===== card levels: frames, golden max level, companion ===== */
+.medal.lvf-2{outline:3px solid #C98A4B;outline-offset:2px}
+.medal.lvf-3{outline:3px solid #C9D2DA;outline-offset:2px}
+.medal.lvf-4{outline:3px solid #F3B12B;outline-offset:2px}
+.medal.lvf-5{outline:3px solid #FFD54A;outline-offset:2px;box-shadow:0 0 14px 3px rgba(255,205,70,.75);animation:lvGlow 2.6s ease-in-out infinite}
+.medal.lvf-5 .portrait{filter:sepia(.45) saturate(1.5) brightness(1.06) hue-rotate(-8deg)}
+.medal.lvf-5{position:relative}
+.medal.lvf-5::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:lvShine 3.4s linear infinite}
+@keyframes lvGlow{50%{box-shadow:0 0 22px 6px rgba(255,205,70,.9)}}
+@keyframes lvShine{from{background-position:150% 0}to{background-position:-100% 0}}
+.pw-panel{width:100%;text-align:left;margin-top:10px}
+.pw-panel .pw-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.pw-name{font-family:var(--f-display);font-size:18px}
+.pw-fam{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:rgba(243,177,43,.2);color:#C98A10}
+.pw-dots{display:flex;gap:5px;margin-top:8px}.pw-dots i{flex:1;height:7px;border-radius:9px;background:var(--line,#E7E1D3)}.pw-dots i.on{background:#F3B12B}
+.comp-banner{display:flex;align-items:center;gap:12px}
+.comp-banner .medal{width:56px;height:56px;border-width:4px}
+.pw-btn{margin-top:12px;display:flex;align-items:center;gap:8px;border:2px solid #F3B12B;background:#FFF6DB;color:#6A4A00;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;width:100%;justify-content:center}
+.pw-btn .medal{width:28px;height:28px;border-width:2px}
+.pw-btn[disabled]{opacity:.45}
+.opt.parted{opacity:.25;pointer-events:none;text-decoration:line-through}
+.comp{position:absolute;z-index:3;width:58px;height:58px;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer}
+.comp .medal{width:58px;height:58px;border-width:4px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));transition:transform .4s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+.comp.hop .medal{animation:compHop .6s var(--spring,ease)}
+.comp .wm-say{--tx:-50%;bottom:calc(100% + 4px);left:50%;transform:translateX(var(--tx)) scale(.6);transform-origin:50% 100%}
+.comp.r .wm-say{--tx:-86%;transform-origin:86% 100%}.comp.l .wm-say{--tx:-14%;transform-origin:14% 100%}
+.comp .wm-say.in{animation:compIn .45s var(--spring,ease) forwards}
+@keyframes compIn{from{opacity:0;transform:translateX(var(--tx)) scale(.6)}to{opacity:1;transform:translateX(var(--tx)) scale(1)}}
+.comp-lv{position:absolute;right:-4px;bottom:-2px;background:#F3B12B;color:#5A3A00;font-weight:900;font-size:10px;border-radius:99px;padding:1px 5px;border:2px solid #fff}
+@keyframes compHop{40%{transform:translateY(-16px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+.ph-title{display:table;margin:4px auto 0;text-align:center;font-size:12.5px;font-weight:800;color:#5A3A00;background:rgba(255,236,170,.92);border:2px solid #F3B12B;border-radius:99px;padding:2px 12px;position:relative;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.lb-title{display:block;font-size:11px;font-weight:700;opacity:.7;margin-top:1px}
+.set-badge{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE9A8,#F3B12B 60%,#B97A0C);color:#5A3A00;box-shadow:0 2px 0 #9A6406}
+.set-badge.off{background:var(--line,#E7E1D3);color:#9A9384;box-shadow:none}
+.set-badge svg{width:17px;height:17px}
+@media (prefers-reduced-motion:reduce){.medal.lvf-5,.medal.lvf-5::after,.comp.hop .medal{animation:none}}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -2844,7 +2880,7 @@ const CHARS = [
  {id:'mary',n:"Mary, Mother of Jesus",ini:"MY",r:'legendary',fact:"Answered the angel, “I am the Lord's servant” (Luke 1:38)."},
 ];
 // XP bonus per card at Level 1. Each level above 1 adds half the base again (Level 5 = 3× base).
-const PERK = {common:.005, rare:.01, epic:.03, legendary:.05};
+const PERK = {common:.01, rare:.015, epic:.02, legendary:.025};
 // Cost to go from Level N to N+1: duplicate copies + talents. Level 5 is max.
 const CARD_COST = {1:{copies:2,gems:20},2:{copies:4,gems:50},3:{copies:8,gems:120},4:{copies:15,gems:250}};
 const cardLv=id=>(S.cardLv||{})[id]||1;
@@ -4954,10 +4990,17 @@ function renderLeague(){
 
 /* ---- Card set bonuses ---- */
 const CARD_SETS=[
- {id:'twelve',name:'Fishers of Men',cards:['andrew','peter','matthew','thomas','japost'],bonus:.03},
- {id:'nativity',name:'The Nativity',cards:['shep','magi','joseph','mary','gabriel'],bonus:.03},
- {id:'witness',name:'Witnesses of the Resurrection',cards:['magd','thomas','peter','japost'],bonus:.03},
- {id:'advent',name:'Advent Promise (event)',cards:['simeon','elizabeth','anna','gabriel'],bonus:.05},
+ {id:'begin',title:'First Fruits',name:'In the Beginning',cards:['adam','eve','noah'],bonus:.03},
+ {id:'patri',title:'Child of Abraham',name:'The Patriarchs',cards:['abraham','isaac','jacob','josephg'],bonus:.03},
+ {id:'matri',title:'Heir of the Promise',name:'Mothers of the Promise',cards:['sarah','rebekah','ruth','mary'],bonus:.03},
+ {id:'exodus',title:'Pilgrim of the Exodus',name:'Out of Egypt',cards:['moses','aaron','miriam','joshua'],bonus:.03},
+ {id:'kings',title:'Royal Steward',name:'The Kingdom',cards:['samuel','david','solomon'],bonus:.03},
+ {id:'prophets',title:'Voice in the Wilderness',name:'The Prophets',cards:['elijah','isaiah','jeremiah','daniel','nehemiah'],bonus:.03},
+ {id:'twelve',title:'Fisher of Men',name:'Fishers of Men',cards:['andrew','peter','matthew','thomas','japost'],bonus:.03},
+ {id:'nativity',title:'Star Follower',name:'The Nativity',cards:['shep','magi','joseph','mary','gabriel'],bonus:.03},
+ {id:'witness',title:'Resurrection Witness',name:'Witnesses of the Resurrection',cards:['magd','thomas','peter','japost'],bonus:.03},
+ {id:'church',title:'Pillar of the Church',name:'The Early Church',cards:['paul','stephen','philip','barnabas','lydia'],bonus:.03},
+ {id:'advent',title:'Advent Keeper',name:'Advent Promise (event)',cards:['simeon','elizabeth','anna','gabriel'],bonus:.05},
 ];
 const setDone=s=>s.cards.every(id=>S.cards[id]);
 function setsHTML(){return `<h3 class="label" style="margin:18px 0 8px">Card sets</h3><div class="list">${CARD_SETS.map(s=>{const have=s.cards.filter(id=>S.cards[id]).length,done=have===s.cards.length,claimed=S.setsClaimed.includes(s.id);
@@ -12165,6 +12208,103 @@ if(S.onboarded&&!S.tourDue&&!S.toured){S.toured=true}
 {const rTour=render;render=function(){const r=rTour.apply(this,arguments);try{if(tab==='collection'&&SUB.collection==='settings'&&!$('#main .tour-again')){
   $('#main').insertAdjacentHTML('beforeend',`<div class="panel tour-again"><span class="label" style="margin:0">New here?</span><p class="sub" style="margin:6px 0 10px;font-size:14px">Barley can show you around: the path, verses, levels, your character, cards and more.</p><button class="btn block" id="tourAgain">Show me around</button></div>`);
   $('#tourAgain').onclick=()=>{SFX.tap();tab='learn';render();scrollTo(0,0);setTimeout(tourStart,700)}}}catch(e){}return r}}
+/* ============ COMPANION POWERS (balanced) ============
+   Every card has one power from four families. Every power runs on the same scale:
+   uses per day = card level (1..5). Each use is worth about the same, whatever the rarity.
+   Rarity only changes how hard a card is to level up. */
+const PW_FAM={
+  part:{label:'Answer help',desc:'Remove one wrong choice on a multiple-choice question'},
+  shield:{label:'Heart shield',desc:'A wrong answer costs no heart'},
+  glean:{label:'Talents',desc:'+5 talents when you finish a lesson'},
+  bonus:{label:'XP',desc:'+5 XP when you finish a lesson'}};
+const POWER={
+ moses:['part','Part the Sea'],joshua:['part','Walls Fall'],elijah:['part','Fire from Heaven'],gabriel:['part','Sent from God'],solomon:['part','Wisdom'],samuel:['part','Speak, Lord'],isaiah:['part','Here Am I'],jbapt:['part','Prepare the Way'],magi:['part','Follow the Star'],nico:['part','Night Questions'],bart:['part','Now I See'],japost:['part','Beloved Witness'],
+ peter:['shield','Restored'],daniel:['shield','Lions’ Mouths Shut'],noah:['shield','Ark of Safety'],josephg:['shield','Meant for Good'],mary:['shield','Treasured in Her Heart'],lazarus:['shield','Come Out'],stephen:['shield','Steadfast'],jeremiah:['shield','New Covenant'],nehemiah:['shield','Rebuild the Wall'],simon:['shield','Carry the Load'],thomas:['shield','My Lord and My God'],adam:['shield','Second Chance'],
+ ruth:['glean','Gleaner'],lydia:['glean','Seller of Purple'],barnabas:['glean','Son of Encouragement'],zacc:['glean','Fourfold Return'],martha:['glean','Ready Table'],joseph:['glean','Faithful Carpenter'],rebekah:['glean','Water for the Camels'],isaac:['glean','Wells of Plenty'],sarah:['glean','Laughter'],elizabeth:['glean','Joy Leaps'],matthew:['glean','Counted Treasure'],anna:['glean','Temple Faithful'],
+ david:['bonus','Giant-slayer'],abraham:['bonus','Father of Many'],paul:['bonus','Run the Race'],jacob:['bonus','Wrestle for a Blessing'],aaron:['bonus','Priestly Blessing'],miriam:['bonus','Song of the Sea'],eve:['bonus','Mother of All Living'],philip:['bonus','Run to the Chariot'],andrew:['bonus','Brings a Friend'],magd:['bonus','First Witness'],shep:['bonus','Good News'],simeon:['bonus','Saw Salvation']};
+const powerOf=id=>{const p=POWER[id]||['bonus','Faithful'];return {fam:p[0],name:p[1],...PW_FAM[p[0]]}};
+const pwMax=id=>cardLv(id);                       // uses per day = level, same for every card
+function pwState(){const d=dayNum(now());if(!S.pw||S.pw.day!==d)S.pw={day:d,used:0};return S.pw}
+const comp=()=>S.companion&&S.cards&&S.cards[S.companion]?S.companion:null;
+const pwLeft=()=>{const c=comp();return c?Math.max(0,pwMax(c)-pwState().used):0};
+function pwUse(){pwState().used++;save()}
+const compName=id=>{const c=CHARS.find(x=>x.id===id);return c?c.n:''};
+
+/* frames by level */
+{const cm0=charMedal;charMedal=function(id,cls='',sil=false){if(!sil&&S.cards&&S.cards[id]){const lv=cardLv(id);if(lv>=2)cls=(cls||'')+' lvf-'+lv}return cm0(id,cls,sil)}}
+
+/* card sheet: power, uses by level, set as companion */
+{const cs0=cardSheet;cardSheet=function(id){const r=cs0.apply(this,arguments);try{if(!S.cards[id])return r;const bm=$('#bm');if(!bm)return r;
+  const col=bm.parentElement,pw=powerOf(id),lv=cardLv(id),isC=comp()===id;
+  col.insertAdjacentHTML('beforeend',`<div class="panel pw-panel"><div class="pw-h"><span class="pw-name">${esc(pw.name)}</span><span class="pw-fam">${pw.label}</span></div>
+    <p class="sub" style="margin:6px 0 0;font-size:14px">${pw.desc}. Works <b>${lv}×</b> a day at Level ${lv}${lv<5?`, ${lv+1}× at Level ${lv+1}`:' (max)'}.</p>
+    <div class="pw-dots">${[1,2,3,4,5].map(n=>`<i class="${n<=lv?'on':''}"></i>`).join('')}</div>
+    <button class="btn ${isC?'ghost':''} block small" id="setComp" style="margin-top:12px" ${isC?'disabled':''}>${isC?'Walking with you':'Set as companion'}</button></div>`);
+  $('#setComp').onclick=()=>{S.companion=id;save();SFX.tap();toast(`${compName(id)} now walks with you and Barley`);render();cardSheet(id)};
+ }catch(e){}return r}}
+
+/* Moses-style: remove one wrong choice */
+{const si0=showItem;showItem=function(){const r=si0.apply(this,arguments);try{const it=L.items[L.idx],c=comp();
+  if(c&&it&&it.t==='mc'&&powerOf(c).fam==='part'&&!L.rescue){const o=$('#lb .opts');if(o){const left=pwLeft(),pw=powerOf(c);
+    o.insertAdjacentHTML('afterend',`<button class="pw-btn" id="pwPart" ${left&&!it.parted?'':'disabled'}>${charMedal(c)}${esc(pw.name)} · remove a wrong choice <small>(${left} left today)</small></button>`);
+    $('#pwPart').onclick=()=>{if(!pwLeft()||it.parted)return;const wr=$$('#lb .opt:not(.parted)').filter(b=>b.dataset.i!=='0'&&!b.classList.contains('sel'));if(!wr.length)return;
+      wr[Math.floor(Math.random()*wr.length)].classList.add('parted');it.parted=true;pwUse();SFX.tap();$('#pwPart').disabled=true;$('#pwPart small').textContent=`(${pwLeft()} left today)`}}}}catch(e){}return r}}
+
+/* Peter-style: a wrong answer costs no heart */
+{const dc0=doCheck;doCheck=function(it){const h0=S.hearts;const r=dc0.apply(this,arguments);try{const c=comp();
+  if(c&&powerOf(c).fam==='shield'&&!L.review&&S.hearts<h0&&pwLeft()){S.hearts=h0;pwUse();save();const h=$('.lesson-top .c-heart span');if(h)h.textContent=S.hearts;
+    toast(`${powerOf(c).name}: ${compName(c)} saved your heart (${pwLeft()} left today)`)}}catch(e){}return r}}
+
+/* Ruth / David-style: rewards when a lesson is finished */
+{const f0=finish;finish=function(){let fam=null;try{const c=comp();if(c&&!L.rescue&&!L._pw&&pwLeft()){fam=powerOf(c).fam;if(fam==='bonus'){L.xp+=5;L._pw=1;pwUse()}else if(fam!=='glean')fam=null}}catch(e){}
+  const r=f0.apply(this,arguments);
+  try{const c=comp();if(fam==='glean'&&!L._pw){L._pw=1;S.gems+=5;pwUse();save();setTimeout(()=>toast(`${powerOf(c).name}: ${compName(c)} gleaned +5 talents`),900)}
+    else if(fam==='bonus')setTimeout(()=>toast(`${powerOf(c).name}: ${compName(c)} added +5 XP`),900)}catch(e){}return r}}
+
+/* sets: badges */
+const SET_BADGE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 16.8 6.1 20.1l1.3-6.6L2.5 8.9l6.6-.8z"/></svg>';
+setsHTML=function(){return `<h3 class="label" style="margin:18px 0 8px">Card sets</h3><p class="sub" style="margin:-4px 0 10px;font-size:13px">Every set is worth the same: a badge, a title, 100 talents and a lasting +3% XP.</p><div class="list">${CARD_SETS.map(s=>{const have=s.cards.filter(id=>S.cards[id]).length,done=have===s.cards.length,claimed=S.setsClaimed.includes(s.id);
+  return `<div class="set-row ${done?'done':''}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><span class="set-badge ${done?'':'off'}">${SET_BADGE}</span><b style="flex:1;min-width:0">${esc(s.name)}</b><small>${have}/${s.cards.length} · ${done?`+${Math.round(s.bonus*100)}% XP active`:`+${Math.round(s.bonus*100)}% XP`}</small></div>
+   <div class="mini-medals">${s.cards.map(id=>{const c=CHARS.find(x=>x.id===id);if(!c)return '';return `<span class="mm r-${c.r} ${S.cards[id]?'':'off'}" title="${esc(c.n)}">${portrait(id,{sil:!S.cards[id]})}</span>`}).join('')}</div>
+   ${done&&!claimed?`<button class="btn gold small" data-claim="${s.id}">Claim 100 talents</button>`:''}</div>`}).join('')}</div>`};
+
+/* titles: Friend of X at Lv3, Walks with X at Lv5, and one per finished set */
+function titlesEarned(){const t=[];for(const c of CHARS){const lv=S.cards[c.id]?cardLv(c.id):0;const nm=c.n.replace(/\s*\(.*\)$/,'').replace(/,.*$/,'');if(lv>=5)t.push('Walks with '+nm);else if(lv>=3)t.push('Friend of '+nm)}
+  for(const st of CARD_SETS)if(setDone(st))t.push(st.title||st.name);return t}
+const myTitle=()=>S.title&&titlesEarned().includes(S.title)?S.title:'';
+
+/* Cards tab: companion banner */
+{const rc0=renderCollection;renderCollection=function(){const r=rc0.apply(this,arguments);try{const c=comp(),h=$('#main .h-sec');if(h){const pw=c?powerOf(c):null;
+  h.nextElementSibling.insertAdjacentHTML('afterend',c?`<div class="banner comp-banner" id="compBan">${charMedal(c)}<div style="min-width:0"><b>${esc(compName(c))} · ${esc(pw.name)}</b><p>${pw.desc}. ${pwLeft()} of ${pwMax(c)} left today. Level up ${esc(compName(c).split(' ')[0])} to use it more often.</p></div></div>`
+    :`<div class="banner comp-banner"><span class="c-gold" style="width:34px;flex:none">${I.star}</span><div><b>Choose a companion</b><p>Tap a card and pick “Set as companion”. They walk the path with Barley and use their power for you. Every power gets one use a day per card level.</p></div></div>`);
+  const b=$('#compBan');if(b)b.onclick=()=>{SFX.tap();cardSheet(c)}}}catch(e){}return r}}
+
+/* profile hero + League: show the chosen title */
+{const ph0=profileHero;profileHero=function(){let h=ph0.apply(this,arguments);try{const t=myTitle();if(t){const i=h.indexOf('class="ph-bar"'),j=i<0?-1:h.indexOf('</button></div>',i);if(j>0)h=h.slice(0,j+15)+`<span class="ph-title">${esc(t)}</span>`+h.slice(j+15)}}catch(e){}return h}}
+{const rd0=render;render=function(){const r=rd0.apply(this,arguments);try{
+  if(tab==='collection'&&SUB.collection==='settings'&&!$('#main .title-pick')){const ts=titlesEarned();
+    $('#main').insertAdjacentHTML('beforeend',`<div class="panel title-pick"><span class="label" style="margin:0">Your title</span><p class="sub" style="margin:6px 0 10px;font-size:14px">${ts.length?'Shown under your name and in the League.':'Earn titles by leveling a card to Level 3 (“Friend of …”) or Level 5 (“Walks with …”), or by finishing a card set.'}</p>
+      ${ts.length?`<select id="titleSel" style="width:100%;padding:10px;border-radius:12px;font:inherit"><option value="">No title</option>${ts.map(x=>`<option ${x===myTitle()?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}</div>`);
+    const sel=$('#titleSel');if(sel)sel.onchange=()=>{S.title=sel.value;save();SFX.tap();toast(sel.value?`Title set: ${sel.value}`:'Title cleared')}}}catch(e){}return r}}
+{const lt0=renderLeagueTable;renderLeagueTable=function(){const r=lt0.apply(this,arguments);try{const t=myTitle(),me=$('.lb-row.me b');if(t&&me)me.insertAdjacentHTML('beforeend',`<span class="lb-title">${esc(t)}</span>`)}catch(e){}return r}}
+
+/* the companion walks the path beside Barley; more to say (and more moves) at higher levels */
+function compLines(id){const lv=cardLv(id),pw=powerOf(id),c=CHARS.find(x=>x.id===id)||{},P=(typeof PROFILES!=='undefined'&&PROFILES[id])||{};
+  const out=[`I’m walking with you!`];
+  if(lv>=2)out.push(`${pw.name}: ${pwLeft()} left today.`);
+  if(lv>=2&&c.fact)out.push(c.fact.replace(/\s*\([^)]*\)\.?$/,'.'));
+  if(lv>=3)out.push(`Barley and I make a good team.`);
+  if(lv>=4&&P.title)out.push(`They call me ${P.title.replace(/^the /i,'the ')}.`);
+  if(lv>=5)out.push(`We’ve come so far together. Keep going!`);
+  return out}
+{const bs0=buddySetup;buddySetup=function(){const r=bs0.apply(this,arguments);try{const id=comp(),b=$('.buddy');if(!id||!b)return r;const sb=b.parentElement;$$('.comp',sb).forEach(x=>x.remove());
+  const bx=parseFloat(b.style.left),by=parseFloat(b.style.top),cx=Math.min(86,Math.max(14,bx+(bx>50?4:-4))),lv=cardLv(id),lines=compLines(id);
+  const el=document.createElement('button');el.className='comp '+(cx>62?'r':cx<38?'l':'');el.setAttribute('aria-label',compName(id));el.style.left=cx+'%';el.style.top=(by+44)+'px';
+  el.innerHTML=`${charMedal(id)}<span class="comp-lv">Lv${lv}</span><span class="wm-say">${esc(lines[0])}</span>`;sb.appendChild(el);
+  let i=0;el.onclick=()=>{SFX.tap();const s=el.querySelector('.wm-say');s.textContent=lines[i++%lines.length];s.classList.remove('in');void s.offsetWidth;s.classList.add('in');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('in'),3600);
+    if(lv>=3){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}};
+  b.addEventListener('click',()=>{if(lv>=2)setTimeout(()=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')},250)});
+ }catch(e){}return r}}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','promise','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
