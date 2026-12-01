@@ -1980,6 +1980,8 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 @media (min-width:560px){.act-band{margin-left:auto;margin-right:auto;max-width:440px}}
 .act-end{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 16px 120px;text-align:center}
 .act-end .mascot{width:90px;height:90px}.act-end b{font-family:var(--f-display);font-size:20px}.act-end small{color:var(--muted);font-weight:700}
+.act-band.locked{filter:saturate(.45) brightness(.92)}
+.ab-pad{position:absolute;right:14px;top:14px;width:32px;height:32px;padding:7px;border-radius:50%;background:rgba(0,0,0,.28);display:grid;place-items:center;z-index:1}.ab-pad svg{width:100%;height:100%}
 /* ===== path gates ===== */
 .dk-t.lk{opacity:.55;position:relative}
 .dk-lk{position:absolute;top:-4px;right:-2px;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center}
@@ -2706,7 +2708,12 @@ function chunks(v){const w=v.split(' ');const size=w.length>20?3:w.length>11?2:1
 const snippet=v=>v.split(' ').slice(0,7).join(' ')+'…';
 const owned=()=>CHARS.filter(c=>S.cards[c.id]);
 const xpMult=()=>1+owned().reduce((s,c)=>s+cardPerk(c),0)+CARD_SETS.filter(setDone).reduce((s,x)=>s+x.bonus,0);
-const unlocked=id=>S.unlockAll||(id>=500?(trackFirst(id)||S.done.includes(id-1)):id>300?lentUnlocked(id):id>200?(id===201?genesisOpen():S.done.includes(id-1)):id>100?advUnlocked(id):(id===1||S.done.includes(id-1)));
+/* Story acts open in order: a built act unlocks once the previous built act is finished (or once you've started it) */
+let ACT_OF=null;
+function actOfLevel(id){if(!ACT_OF){ACT_OF={};try{TRACKS.filter(t=>t.play).forEach(t=>trackLevels(t.play).forEach(i=>{ACT_OF[i]=t.play}))}catch(e){ACT_OF=null;return null}}return ACT_OF[id]||null}
+function actPrev(k){const seq=TRACKS.filter(t=>t.play).map(t=>t.play),i=seq.indexOf(k);return i>0?seq[i-1]:null}
+function actLocked(k){if(!k||S.unlockAll)return false;const pv=actPrev(k);if(!pv)return false;try{return !trackDone(pv)&&!trackLevels(k).some(x=>S.done.includes(x))}catch(e){return false}}
+const unlocked=id=>S.unlockAll||(!actLocked(actOfLevel(id))&&(id>=500?(trackFirst(id)||S.done.includes(id-1)):id>300?lentUnlocked(id):id>200?(id===201?genesisOpen():S.done.includes(id-1)):id>100?advUnlocked(id):(id===1||S.done.includes(id-1))));
 /* Advent unlocks one lesson per day. Day 1 is the day you start “Hope”; each later lesson opens the next calendar day.
    Finishing a lesson on its own day keeps your Advent streak. All four on their day wins the grand prize. */
 const ADV_IDS=Array.from({length:25},(_,i)=>101+i);
@@ -9938,7 +9945,8 @@ function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/bar
 {const oj0=openJourney;openJourney=function(){try{closeSheet()}catch(e){}return oj0.apply(this,arguments)}}
 /* ============ ONE STORY: all 8 acts on a single scrolling path ============ */
 const ACT_SKY=['linear-gradient(135deg,#1F6E4A,#5DBB63)','linear-gradient(135deg,#7A4A1E,#E0A04C)','linear-gradient(135deg,#1E4E8C,#3FA1D9)','linear-gradient(135deg,#5A2E8C,#B07AE0)','linear-gradient(135deg,#3A3F5C,#8A8FB5)','linear-gradient(135deg,#2B2A6B,#E98A4E)','linear-gradient(135deg,#8C2E3A,#E0645A)','linear-gradient(135deg,#0E6E73,#F3B12B)'];
-function actBand(t,ai){const lv=t.play?trackLevels(t.play):[],dn=lv.filter(i=>S.done.includes(i)).length,done=lv.length&&dn===lv.length;
+function actBand(t,ai){const lv=t.play?trackLevels(t.play):[],dn=lv.filter(i=>S.done.includes(i)).length,done=lv.length&&dn===lv.length,lk=t.play&&actLocked(t.play),pv=lk?TRACKS.find(x=>x.play===actPrev(t.play)):null;
+  if(lk)return `<div class="act-band locked" id="act-${ai+1}" data-act="${t.play}" data-ai="${ai}" style="--ab:${ACT_SKY[ai%ACT_SKY.length]}"><span class="ab-n">${esc(t.era)}</span><b>${esc(t.name)}</b><p>${esc(t.desc||'')}</p><small class="ab-soon">${I.lock} Unlocks after ${esc(pv.era)} · ${esc(pv.name)}</small><span class="ab-pad">${I.lock}</span></div>`;
   return `<div class="act-band ${t.play?'':'soon'} ${done?'done':''}" id="act-${ai+1}" data-act="${t.play||''}" data-ai="${ai}" style="--ab:${ACT_SKY[ai%ACT_SKY.length]}"><span class="ab-n">${esc(t.era)}</span><b>${esc(t.name)}</b><p>${esc(t.desc||'')}</p>${t.play?`<span class="ab-prog"><i style="width:${lv.length?dn/lv.length*100:0}%"></i></span><small>${done?'Complete':`${dn} of ${lv.length} lessons`}</small>`:`<small class="ab-soon">${I.lock} Being written</small>`}</div>`}
 function actSoon(t,ai){return `<div class="act-soon" data-ai="${ai}"><svg class="as-road" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 50 30 60 40 100S60 140 50 160" stroke="currentColor" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/></svg><span class="as-sign">${I.lock}<span>Coming soon</span></span></div>`}
 /* the header follows the act you are scrolling through */
@@ -9970,6 +9978,13 @@ sbnUpdate=function(){const b=$('#sbn');if(!b)return;const ms=$$('#main .usec, #m
 {const rp4=renderPathPage;renderPathPage=function(){const r=rp4.apply(this,arguments);
   const gd=$('#sbnGuide');if(gd)gd.onclick=()=>{SFX.tap();const b=$('#sbn'),n=+b.dataset.guide,u=trackUnits(b.dataset.gt||curTrack()).find(x=>x.n===n);if(u)unitGuide(u)};
   SBN.cur=null;requestAnimationFrame(sbnUpdate);return r}}
+/* locked acts: explain, and point back to the act to finish */
+{const ls0=levelSheet;levelSheet=function(id){const k=actOfLevel(id);if(k&&actLocked(k)){const pv=actPrev(k),tp=TRACKS.find(t=>t.play===pv)||{},tk=TRACKS.find(t=>t.play===k)||{},lv=trackLevels(pv),dn=lv.filter(i=>S.done.includes(i)).length;
+  return sheet(`<span class="label">Locked</span><h2 style="margin:4px 0">${esc(tk.era)} · ${esc(tk.name)}</h2><p class="sub">Finish ${esc(tp.era)} · ${esc(tp.name)} to open this act. The story goes in order.</p>
+   <div class="gt-list" style="margin:12px 0"><div class="gt-row"><span class="gt-ic">${I.lock}</span><span class="gt-t"><b>${esc(tp.era)} · ${esc(tp.name)}</b><span class="gt-bar"><i style="width:${dn/lv.length*100}%"></i></span></span><em>${dn}/${lv.length}</em></div></div>
+   <div class="list"><button class="btn block" id="alGo">Go to ${esc(tp.name)}</button><button class="btn ghost block" data-close>OK</button></div>`,
+   sc=>{$('#alGo',sc).onclick=()=>{SFX.tap();closeSheet();S.track=pv;save();render()}})}
+  return ls0.apply(this,arguments)}}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
