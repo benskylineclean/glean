@@ -1883,7 +1883,7 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .si-frame{min-height:520px;border-radius:16px;overflow:hidden;background:#fff}
 .si-frame iframe{width:100%!important;min-height:520px;border:0}
 /* ===== loading screen: sunrise over a barley field ===== */
-:root{--spl-top:#BFE7E2;--spl-mid:#FCEFD0;--spl-low:#FBE3B2;--spl-hill2:#9FD3B4;--spl-hill1:#6FBF8E;--spl-cloud:rgba(255,255,255,.85);--spl-ink:#18292C}
+:root{--spl-night:#0B1B2E;--spl-top:#BFE7E2;--spl-mid:#FCEFD0;--spl-low:#FBE3B2;--spl-hill2:#9FD3B4;--spl-hill1:#6FBF8E;--spl-cloud:rgba(255,255,255,.85);--spl-ink:#18292C}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--spl-top:#0E2A33;--spl-mid:#2A3B3A;--spl-low:#4A3E26;--spl-hill2:#1F4A3C;--spl-hill1:#173A2F;--spl-cloud:rgba(255,255,255,.14);--spl-ink:#F3EBDD}}
 :root[data-theme="dark"]{--spl-top:#0E2A33;--spl-mid:#2A3B3A;--spl-low:#4A3E26;--spl-hill2:#1F4A3C;--spl-hill1:#173A2F;--spl-cloud:rgba(255,255,255,.14);--spl-ink:#F3EBDD}
 .spl{position:fixed;inset:0;z-index:999;overflow:hidden;background:var(--spl-mid);color:var(--spl-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .7s cubic-bezier(.6,0,.25,1),opacity .5s ease .25s;will-change:transform}
@@ -1927,6 +1927,63 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 @keyframes splHop{0%{transform:translateY(0)}40%{transform:translateY(-34px) rotate(-4deg)}100%{transform:translateY(-18px)}}
 @keyframes splShout{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.spl{transition:opacity .3s}.spl.out{transform:none}}
+/* ---- the scene: night to dawn, walk-in, verse, cheer ---- */
+.spl-night{animation:splDawn 2.2s ease-in .2s both}
+@keyframes splDawn{from{opacity:1}to{opacity:0}}
+.spl-stars circle{animation:splTwinkle 1.4s ease-in-out infinite alternate}
+.spl-stars circle:nth-child(3n){animation-delay:-.5s}.spl-stars circle:nth-child(3n+1){animation-delay:-1s}
+.spl-stars{animation:splDawn 2s ease-in .6s both}
+@keyframes splTwinkle{from{opacity:.35}to{opacity:1}}
+.spl-sun{animation:splRise 2.8s cubic-bezier(.2,.8,.2,1) .5s both,splGlow 3s ease-in-out 3.3s infinite alternate}
+.spl-word{animation:splDrop .9s cubic-bezier(.3,1.6,.5,1) .7s both}
+.spl-tag{animation:splFade .6s ease 1.2s both}
+.spl-don{animation:splWalk 1.5s cubic-bezier(.25,.8,.35,1) 1s both}
+@keyframes splWalk{from{transform:translateX(-75vw)}to{transform:none}}
+.spl-bar,.spl-msg{animation:splFade .5s ease .4s both}
+.spl-verse{margin:6px 0 10px;min-height:4.6em;max-width:300px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:16.5px;line-height:1.45;color:var(--spl-ink);opacity:0;transition:opacity .4s}
+.spl.v-on .spl-verse{opacity:1}
+.spl-verse cite{display:block;margin-top:6px;font-family:var(--f-body);font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}
+.spl.v-done .spl-verse cite,.spl.quick .spl-verse cite,.spl.cheer .spl-verse cite{opacity:.7;transform:none}
+.spl-verse span::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:splCaret .7s steps(1) infinite}
+.spl.v-done .spl-verse span::after,.spl.quick .spl-verse span::after{display:none}
+@keyframes splCaret{50%{opacity:0}}
+.spl-burst{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
+.spl-burst i{position:absolute;width:9px;height:15px;margin:-7px 0 0 -4px;border-radius:50%;background:#F3B12B;border:1.5px solid #BF8409;opacity:0;transform:rotate(var(--a)) translateY(0)}
+.spl.cheer .spl-burst i{animation:splBurst .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes splBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(1)}}
+.spl.cheer .spl-don .mascot{animation:splHop .55s cubic-bezier(.3,1.6,.5,1) both}
+.spl.cheer .spl-bray{opacity:1}.spl.cheer .spl-smile{opacity:0}
+.spl.cheer .spl-shout{animation:splShout .45s cubic-bezier(.3,1.8,.5,1) both}
+.spl.cheer .spl-word{animation:splPulse .5s ease both}
+@keyframes splPulse{50%{transform:scale(1.08)}}
+.spl.quick .spl-night,.spl.quick .spl-stars{display:none}
+.spl.quick .spl-don,.spl.quick .spl-word,.spl.quick .spl-tag,.spl.quick .spl-sun{animation-delay:0s;animation-duration:.5s}
+.spl.quick .spl-don{animation:splFade .4s ease both}
+.spl.out .spl-don .mascot{animation:none;transform:translateY(-18px)}
+@media (prefers-reduced-motion:reduce){.spl-night,.spl-stars{display:none}}
+/* ===== path gates ===== */
+.dk-t.lk{opacity:.55;position:relative}
+.dk-lk{position:absolute;top:-4px;right:-2px;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center}
+.dk-lk svg{width:100%;height:100%}
+.pk-lock .pk-in{filter:saturate(.5)}
+.pk-lk{width:34px;height:34px;padding:7px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;margin-bottom:6px}.pk-lk svg{width:100%;height:100%}
+.gt-hero,.gt-card{position:relative;border-radius:20px;color:#fff;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;overflow:hidden}
+.gt-hero b,.gt-card b{font-family:var(--f-display);font-size:26px}.gt-hero small,.gt-card small{opacity:.85;font-weight:700}
+.gt-pi{width:46px;height:46px;display:grid;place-items:center}.gt-pi svg{width:100%;height:100%}
+.gt-pad{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(0,0,0,.28);display:grid;place-items:center}.gt-pad svg{width:100%;height:100%}
+.gt-hero .gt-pi{filter:grayscale(.4);opacity:.85}
+.gt-list{display:flex;flex-direction:column;gap:8px}
+.gt-row{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px}
+.gt-ic{width:26px;height:26px;flex:none;padding:5px;border-radius:50%;background:var(--surface-2);color:var(--muted);display:grid;place-items:center}.gt-ic svg{width:100%;height:100%}
+.gt-row.ok .gt-ic{background:var(--primary);color:#fff}
+.gt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.gt-t b{font-size:14.5px}
+.gt-bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden}.gt-bar i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.gt-row em{font-style:normal;font-weight:800;color:var(--muted);font-size:13px}
+.gt-un{gap:10px}.gt-un .mascot{width:110px;height:110px}
+.gt-card{width:100%;margin:4px 0 6px;animation:gtFlip .9s cubic-bezier(.3,1.4,.5,1) .25s both}
+.gt-card .gt-pad.open{animation:gtPop .5s ease 1s both}
+@keyframes gtFlip{from{transform:perspective(600px) rotateY(90deg) scale(.8);opacity:0}}
+@keyframes gtPop{to{transform:translateY(-30px) rotate(30deg) scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -1942,6 +1999,8 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
         <path d="M0-92l-3-16M0-92l3-16M-5-84l-8-12M5-86l8-12" stroke="#D8A23A" stroke-width="1" stroke-linecap="round"/></g>
     </defs>
     <rect width="400" height="800" fill="url(#splSky)"/>
+    <rect class="spl-night" width="400" height="800" fill="var(--spl-night)"/>
+    <g class="spl-stars" fill="#FFF7DA"><circle cx="40" cy="80" r="1.6"/><circle cx="96" cy="40" r="1.2"/><circle cx="150" cy="110" r="1.8"/><circle cx="212" cy="60" r="1.3"/><circle cx="268" cy="30" r="1.6"/><circle cx="330" cy="90" r="1.2"/><circle cx="372" cy="48" r="1.7"/><circle cx="60" cy="210" r="1.1"/><circle cx="120" cy="260" r="1.4"/><circle cx="250" cy="180" r="1.2"/><circle cx="300" cy="280" r="1.5"/><circle cx="360" cy="200" r="1.1"/><circle cx="185" cy="240" r="1"/><circle cx="20" cy="320" r="1.3"/><circle cx="380" cy="340" r="1.2"/></g>
     <circle class="spl-sun" cx="200" cy="500" r="130" fill="url(#splSun)"/>
     <g class="spl-cloud c1" fill="var(--spl-cloud)"><ellipse cx="70" cy="150" rx="38" ry="13"/><ellipse cx="92" cy="140" rx="24" ry="14"/></g>
     <g class="spl-cloud c2" fill="var(--spl-cloud)"><ellipse cx="310" cy="230" rx="44" ry="14"/><ellipse cx="334" cy="219" rx="26" ry="15"/></g>
@@ -1958,8 +2017,9 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
     <div class="spl-tag">Hide God’s Word in your heart</div>
     <div class="spl-don">
       <svg class="mascot m-happy" viewBox="0 0 140 140" aria-hidden="true"><ellipse class="d-shadow" cx="70" cy="133" rx="38" ry="5.5" fill="currentColor" opacity=".13"/><g class="d-tail"><path d="M99 99q15 1 17 17" stroke="var(--d-hide)" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="119" rx="4.5" ry="7.5" fill="var(--d-mane)"/></g><g class="spl-leg a"><rect x="44" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="44" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg b"><rect x="57" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="57" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg b"><rect x="73" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="73" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg a"><rect x="86" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="86" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><ellipse cx="70" cy="106" rx="33" ry="21" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="70" cy="113" rx="19" ry="10" fill="var(--d-muzzle)"/><g class="spl-head"><g class="spl-ear l"><g transform="rotate(-17 50 24)"><ellipse cx="50" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="50" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/><ellipse cx="50" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g><g class="spl-ear r"><g transform="rotate(17 90 24)"><ellipse cx="90" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="90" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/><ellipse cx="90" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g><ellipse cx="70" cy="58" rx="29" ry="27" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="70" cy="79" rx="23" ry="15" fill="var(--d-muzzle)" stroke="var(--d-line)" stroke-width="2"/><g><ellipse cx="62" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(-24 62 35)"/><ellipse cx="78" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(24 78 35)"/><ellipse cx="70" cy="32" rx="6" ry="10.5" fill="var(--d-mane)"/><path d="M66 30q12 3 10 16q-3-8-12-10z" fill="var(--d-mane)"/></g><g class="spl-eyes"><circle cx="58" cy="54" r="9.4" fill="#fff" stroke="var(--d-line)" stroke-width="1.5"/><circle cx="59" cy="55.2" r="6" fill="#2A2420"/><circle cx="60.8" cy="52.4" r="2.52" fill="#fff"/><circle cx="82" cy="54" r="9.4" fill="#fff" stroke="var(--d-line)" stroke-width="1.5"/><circle cx="83" cy="55.2" r="6" fill="#2A2420"/><circle cx="84.8" cy="52.4" r="2.52" fill="#fff"/></g><ellipse cx="46" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/><ellipse cx="94" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/><ellipse cx="62" cy="74" rx="2.6" ry="1.9" fill="#2A2420" opacity=".7"/><ellipse cx="78" cy="74" rx="2.6" ry="1.9" fill="#2A2420" opacity=".7"/><path class="spl-smile" d="M61 83q9 8 18 0" stroke="#2A2420" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="spl-bray" cx="70" cy="86" rx="7" ry="6" fill="#2A2420"/><g><path d="M80 84L106 72" stroke="#D9A43A" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="104" cy="71" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 104 71)"/><ellipse cx="108" cy="68" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 108 68)"/></g></g><g class="spl-shout"><rect x="78" y="0" width="62" height="21" rx="10.5" fill="#F3B12B" stroke="#BF8409" stroke-width="2"/><text x="109" y="15" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="12" fill="#5A3A00">HEE-HAW!</text></g></svg>
-      <i class="spl-puff p1"></i><i class="spl-puff p2"></i><i class="spl-puff p3"></i>
+      <span class="spl-burst"><i style="--a:0deg;--d:90px"></i><i style="--a:26deg;--d:70px"></i><i style="--a:52deg;--d:96px"></i><i style="--a:78deg;--d:74px"></i><i style="--a:104deg;--d:92px"></i><i style="--a:130deg;--d:70px"></i><i style="--a:156deg;--d:98px"></i><i style="--a:182deg;--d:76px"></i><i style="--a:208deg;--d:94px"></i><i style="--a:234deg;--d:72px"></i><i style="--a:260deg;--d:96px"></i><i style="--a:286deg;--d:74px"></i><i style="--a:312deg;--d:92px"></i><i style="--a:338deg;--d:70px"></i></span><i class="spl-puff p1"></i><i class="spl-puff p2"></i><i class="spl-puff p3"></i>
     </div>
+    <blockquote class="spl-verse" id="splVerse"><span id="splVT"></span><cite id="splVR"></cite></blockquote>
     <div class="spl-bar" aria-hidden="true"><i id="splFill"></i><span class="spl-grain" id="splGrain"></span></div>
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
@@ -1967,23 +2027,28 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 <script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
-  var lines=['Saddling up…','Gathering the harvest…','Polishing your streak…','Unrolling the scrolls…','Feeding Barley a snack…','Opening the Word…'];
-  var i=0,p=6,t0=Date.now(),done=false,fill=document.getElementById('splFill'),grain=document.getElementById('splGrain'),msg=document.getElementById('splMsg');
-  function setP(v){p=v;fill.style.width=v+'%';grain.style.left=v+'%'}
-  setP(6);
-  var mt=setInterval(function(){i=(i+1)%lines.length;msg.classList.remove('in');void msg.offsetWidth;msg.textContent=lines[i];msg.classList.add('in')},1200);
-  var pt=setInterval(function(){if(p<88)setP(p+(88-p)*.12)},120);
-  function ready(){try{if(typeof onCatalyst==='function'&&onCatalyst()&&typeof ACCT!=='undefined'&&!ACCT.ready)return false}catch(e){}return true}
-  function finish(){if(done)return;done=true;clearInterval(pt);clearInterval(mt);setP(100);msg.textContent='Here we go!';
+  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
+  var V=[["Your word is a lamp to my feet and a light to my path.","Psalm 119:105"],["I have hidden Your word in my heart that I might not sin against You.","Psalm 119:11"],["The grass withers and the flowers fall, but the word of our God stands forever.","Isaiah 40:8"],["Man shall not live on bread alone, but on every word that comes from the mouth of God.","Matthew 4:4"],["Taste and see that the LORD is good.","Psalm 34:8"],["Be still, and know that I am God.","Psalm 46:10"],["Trust in the LORD with all your heart, and lean not on your own understanding.","Proverbs 3:5"]];
+  var v=V[Math.floor(Date.now()/864e5)%V.length],vt=document.getElementById('splVT'),vr=document.getElementById('splVR');vr.textContent=v[1];
+  var lines=['Waking the rooster…','Saddling up…','Gathering the harvest…','Unrolling the scrolls…','Feeding Barley a snack…','Opening the Word…'];
+  var T=quick?2600:6200,t0=Date.now(),done=false,fill=document.getElementById('splFill'),grain=document.getElementById('splGrain'),msg=document.getElementById('splMsg'),i=0;
+  function setP(x){fill.style.width=x+'%';grain.style.left=x+'%'}
+  /* verse types itself out */
+  var tStart=quick||rm?0:2100,tDur=quick||rm?0:2400;
+  if(!tDur){vt.textContent=v[0];sp.classList.add('v-on')}
+  else setTimeout(function(){sp.classList.add('v-on');var n=0,len=v[0].length,step=tDur/len;var ti=setInterval(function(){n++;vt.textContent=v[0].slice(0,n);if(n>=len){clearInterval(ti);sp.classList.add('v-done')}},step)},tStart);
+  var mt=setInterval(function(){i=(i+1)%lines.length;msg.classList.remove('in');void msg.offsetWidth;msg.textContent=lines[i];msg.classList.add('in')},quick?900:1100);
+  var pt=setInterval(function(){var el=(Date.now()-t0)/T;setP(Math.min(96,6+el*90))},90);
+  function ready(){try{if(typeof onCatalyst==='function'&&onCatalyst()&&typeof ACCT!=='undefined'&&!ACCT.ready)return false}catch(e){}return document.readyState==='complete'}
+  function finish(){if(done)return;done=true;clearInterval(pt);clearInterval(mt);setP(100);vt.textContent=v[0];msg.textContent='Here we go!';
     try{sessionStorage.setItem('barley-splash','1')}catch(e){}
-    try{if(window.SFX&&SFX.tap)SFX.tap()}catch(e){}
-    setTimeout(function(){sp.classList.add('out')},quick?0:260);
-    setTimeout(function(){sp.remove()},quick?420:1150)}
+    sp.classList.add('cheer');try{if(window.SFX&&SFX.heehaw)SFX.heehaw()}catch(e){}
+    setTimeout(function(){sp.classList.add('out')},quick?350:900);
+    setTimeout(function(){sp.remove()},quick?1250:1900)}
   window.splashFinish=finish;
-  var min=quick?250:1500,max=6000;
-  function check(){if(done)return;var el=Date.now()-t0;if((el>=min&&ready())||el>=max)finish();else setTimeout(check,120)}
-  if(document.readyState==='complete')check();else addEventListener('load',check);
-  sp.addEventListener('click',function(){if(Date.now()-t0>400)finish()});
+  function check(){if(done)return;var el=Date.now()-t0;if((el>=T&&ready())||el>=T+6000)finish();else setTimeout(check,120)}
+  check();
+  sp.addEventListener('click',function(){if(Date.now()-t0>1200)finish()});
 })();
 </script>
 
@@ -7478,7 +7543,6 @@ function onboard(){
   const A={who:null,path:null,goal:null};let step=0;
   const steps=[
    {k:'who',q:'Hi, I’m Barley! Who’s learning today?',sub:'Barley adjusts to you. You can change this any time on the Me tab.',opts:[['adult','A grown-up','Teens and adults'],['kid','A kid','Ages 6 to 12, with questions read aloud']]},
-   {k:'path',q:'Where would you like to start?',sub:'All three paths share your progress, so you can switch whenever you like.',opts:[['events','Story','The Bible’s big story in 8 acts'],['books','Books','Walk through all 66 books, starting with Genesis'],['beliefs','Beliefs','What Christians believe, and why it’s true']]},
    {k:'goal',q:'How much time each day?',sub:'A small daily habit beats a big weekly push.',opts:[['10','5 minutes','Casual · 10 XP a day'],['20','10 minutes','Regular · 20 XP a day'],['30','15 minutes','Serious · 30 XP a day'],['50','20 minutes','Intense · 50 XP a day']]}];
   const finish=()=>{S.learner=A.who||'adult';S.autoRead=S.learner==='kid';S.path=A.path||'events';if(S.path==='books'&&!S.book)S.book='Genesis';
     if(A.goal)S.goal=+A.goal;S.onboarded=true;save();ov.remove();document.body.style.overflow='';learnView=null;tab='learn';render();scrollTo(0,0);SFX.fanfare();
@@ -9845,6 +9909,43 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 {const fs0=famSave;famSave=function(){const r=fs0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
 
 function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/barley/audio/':'audio/'}
+/* lessons opened from inside a sheet (Advent candle, Lent, quests) must not hide behind it */
+{const oj0=openJourney;openJourney=function(){try{closeSheet()}catch(e){}return oj0.apply(this,arguments)}}
+/* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
+const PATH_GATE={
+ beliefs:{need:['creation','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
+ books:{need:['creation','rescue','jesus'],after:'The King Arrives',why:'Once you’ve walked the big story to Jesus, you’re ready to go book by book.'}};
+const gateWorld=k=>TRACKS.find(t=>t.play===k)||{name:k};
+function pathStarted(q){try{return q==='books'?trackLevels('genesis').some(i=>S.done.includes(i)):BELIEF_KEYS.some(k=>trackLevels(k).some(i=>S.done.includes(i)))}catch(e){return false}}
+function gateMet(q){const g=PATH_GATE[q];return !g||g.need.every(k=>{try{return trackDone(k)}catch(e){return false}})}
+function pathOpen(q){if(!PATH_GATE[q]||S.unlockAll)return true;S.pathOpen=S.pathOpen||{};if(S.pathOpen[q])return true;
+  if(pathStarted(q)){S.pathOpen[q]=1;save();return true}return false}
+function gateRows(q){return PATH_GATE[q].need.map(k=>{const w=gateWorld(k),lv=trackLevels(k),dn=lv.filter(i=>S.done.includes(i)).length,ok=dn===lv.length;
+  return `<div class="gt-row ${ok?'ok':''}"><span class="gt-ic">${ok?I.check:I.lock}</span><span class="gt-t"><b>${esc(w.era?w.era+' · ':'')}${esc(w.name)}</b><span class="gt-bar"><i style="width:${dn/lv.length*100}%"></i></span></span><em>${dn}/${lv.length}</em></div>`}).join('')}
+function lockedPathSheet(q){const g=PATH_GATE[q],T=PATH_THEME[q],next=g.need.find(k=>!trackDone(k));
+  sheet(`<div class="gt-hero" style="background:${T.bg}"><span class="gt-pad">${I.lock}</span><span class="gt-pi">${T.ico}</span><b>${PATH_META[q].t}</b><small>${esc(PATH_META[q].d)}</small></div>
+   <h2 style="margin:14px 0 4px">Unlocks after ${esc(g.after)}</h2><p class="sub" style="margin:0 0 12px">${esc(g.why)}</p>
+   <div class="gt-list">${gateRows(q)}</div>
+   <div class="list" style="margin-top:14px">${next?`<button class="btn block" id="gtGo">Continue ${esc(gateWorld(next).name)}</button>`:''}<button class="btn ghost block" data-close>OK</button></div>`,
+   sc=>{const b=$('#gtGo',sc);if(b)b.onclick=()=>{SFX.tap();S.path='events';S.track=next;save();closeSheet();learnView='events';tab='learn';render();scrollTo(0,0)}})}
+function unlockPathSheet(q){const T=PATH_THEME[q];SFX.fanfare();try{confetti(undefined,{n:140,star:true})}catch(e){}
+  sheet(`<div class="center gt-un">${barley('pop-in','cheer')}<div class="gt-card" style="background:${T.bg}"><span class="gt-pad open">${I.lock}</span><span class="gt-pi">${T.ico}</span><b>${PATH_META[q].t}</b><small>${esc(PATH_META[q].d)}</small></div>
+   <span class="label">New path unlocked</span><h2 style="margin:2px 0 4px">${PATH_META[q].t} is open!</h2><p class="sub" style="margin:0 0 14px">You finished ${esc(PATH_GATE[q].after)}. ${q==='beliefs'?'Now dig into what Christians believe and why.':'Now walk through the Bible one book at a time.'}</p>
+   <div class="list" style="width:100%"><button class="btn gold block" id="gtTry">Explore ${PATH_META[q].t}</button><button class="btn ghost block" data-close>Later</button></div></div>`,
+   sc=>{$('#gtTry',sc).onclick=()=>{closeSheet();switchPath(q)}})}
+/* any route into a locked path falls back to the Story and explains why */
+{const rl0=renderLearn;renderLearn=function(){const q=learnView||S.path;if(PATH_GATE[q]&&!pathOpen(q)){S.path='events';learnView='events';setTimeout(()=>lockedPathSheet(q),60)}return rl0.apply(this,arguments)}}
+{const sw0=switchPath;switchPath=function(q){if(!pathOpen(q))return lockedPathSheet(q);return sw0.apply(this,arguments)}}
+{const gp0=goPath;goPath=function(q,fromDx){if(pathOpen(q))return gp0.apply(this,arguments);SFX.tap();
+  const m=$('#main');if(m){m.style.transition='transform .45s var(--spring),opacity .3s';m.style.transform='';m.style.opacity=''}
+  $$('.pk').forEach(p=>{p.style.transition='transform .35s var(--glide)';p.style.transform=`translateX(${(fromDx||-1)<0?100:-100}%)`;setTimeout(()=>p.parentNode&&p.parentNode.removeChild(p),360)});
+  lockedPathSheet(q)}}
+{const pe0=peekEl;peekEl=function(q,dir){const e=pe0(q,dir);if(!pathOpen(q)){e.classList.add('pk-lock');const em=$('em',e);if(em)em.textContent='Unlocks after '+PATH_GATE[q].after;const pin=$('.pk-in',e);if(pin)pin.insertAdjacentHTML('afterbegin',`<span class="pk-lk">${I.lock}</span>`)}return e}}
+/* locked tabs in the deck + the unlock moment */
+{const rp0=renderPathPage;renderPathPage=function(){const r=rp0.apply(this,arguments);
+  try{$$('.dk-t').forEach(b=>{const q=b.dataset.path;if(PATH_GATE[q]&&!pathOpen(q)){b.classList.add('lk');b.setAttribute('aria-label',PATH_META[q].t+', locked until '+PATH_GATE[q].after);b.insertAdjacentHTML('beforeend',`<i class="dk-lk">${I.lock}</i>`)}})}catch(e){}
+  try{for(const q of ['beliefs','books']){S.pathOpen=S.pathOpen||{};if(!S.pathOpen[q]&&!pathStarted(q)&&gateMet(q)&&!$('.scrim')&&!$('#onboard')&&!$('#splash')){S.pathOpen[q]=1;save();setTimeout(()=>unlockPathSheet(q),500);break}}}catch(e){}
+  return r}}
 /* ============ KEYBOARD ============ */
 document.addEventListener('keydown',e=>{
   if(!$('#lesson'))return;
