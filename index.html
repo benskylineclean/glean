@@ -2638,11 +2638,11 @@ const LEAGUE = [["Grace H.",'#E0794C',212],["Daniel O.",'#4C8BE0',188],["Ruth M.
 
 /* ============ STATE ============ */
 let KEY=(()=>{try{const f=JSON.parse(localStorage.getItem('barley-family')||'null');const c=f&&f.list&&f.list.find(x=>x.id===f.cur);return c?c.key:'manna-proto-v1'}catch(e){return 'manna-proto-v1'}})();
-function fresh(){return {xp:0,weekXp:0,gems:120,hearts:5,streak:0,lastDay:null,dayOffset:0,done:[],chests:[],verses:{},cards:{},scrolls:0,boost:0,unlockAll:false,lessons:0,dayXp:0,dayXpDay:null,goal:30,metBarley:false,srs:{},cardLv:{},mem:{},memSets:[],starSets:[],lib:{},drillDaily:null,q:null,freezes:0,restDay:null,lostStreak:null,journal:[],group:null,setsClaimed:[],drillBest:0,seenBook:{},memCustom:{},memNew:{d:null,n:0},days:[],graceDays:[],best:0,hl:{},bibleAt:null,track:'jesus',stamps:{},fold:{},gifts:{sent:{},gotDemo:false},cq:{}}}
+function fresh(){return {xp:0,weekXp:0,gems:120,hearts:5,streak:0,lastDay:null,dayOffset:0,done:[],chests:[],verses:{},cards:{},scrolls:0,boost:0,unlockAll:false,lessons:0,dayXp:0,dayXpDay:null,goal:30,metBarley:false,srs:{},cardLv:{},mem:{},memSets:[],starSets:[],lib:{},drillDaily:null,q:null,freezes:0,restDay:null,lostStreak:null,journal:[],group:null,setsClaimed:[],drillBest:0,seenBook:{},memCustom:{},memNew:{d:null,n:0},days:[],graceDays:[],best:0,hl:{},bibleAt:null,track:'creation',stamps:{},fold:{},gifts:{sent:{},gotDemo:false},cq:{}}}
 let S=load(); let tab='learn';
 if(!S.days.length&&S.streak&&S.lastDay!=null)for(let k=0;k<S.streak;k++)S.days.push(S.lastDay-k);
 S.best=Math.max(S.best||0,S.streak||0);
-function load(){try{const r=localStorage.getItem(KEY);if(r)return Object.assign(fresh(),JSON.parse(r))}catch(e){}return fresh()}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&!('track' in o))o.track='jesus';return Object.assign(fresh(),o)}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const DAY=864e5;
 const now=()=>Date.now()+S.dayOffset*DAY;
@@ -5122,7 +5122,7 @@ const GEN_UNITS=[
 ];
 const TRACK_UNITS={jesus:()=>UNITS,genesis:()=>GEN_UNITS};
 const TRACK_NAMES={jesus:'Life of Jesus',genesis:'Genesis'};
-const curTrack=()=>S.path==='books'?(BOOK_TRACK[curBook()]||'genesis'):S.path==='beliefs'?curBelief():(STORY_TRACKS().includes(S.track)?S.track:'jesus');
+const curTrack=()=>S.path==='books'?(BOOK_TRACK[curBook()]||'genesis'):S.path==='beliefs'?curBelief():(STORY_TRACKS().includes(S.track)?S.track:'creation');
 const trackUnits=(k=curTrack())=>TRACK_UNITS[k]();
 const trackLevels=k=>trackUnits(k).flatMap(u=>u.levels);
 const genesisOpen=()=>true;
@@ -7436,7 +7436,7 @@ const PATH_META={
  events:{t:'Story',d:'The Bible’s big story in 8 acts'},
  books:{t:'Books',d:'All 66 books, in order'},
  beliefs:{t:'Beliefs',d:'What we believe, and why it’s true'}};
-function pathKey(p){return p==='books'?(BOOK_TRACK[curBook()]||'genesis'):p==='beliefs'?curBelief():(STORY_TRACKS().includes(S.track)?S.track:'jesus')}
+function pathKey(p){return p==='books'?(BOOK_TRACK[curBook()]||'genesis'):p==='beliefs'?curBelief():(STORY_TRACKS().includes(S.track)?S.track:'creation')}
 function pathNow(p,k){return p==='books'?`${appName(curBook())} · Book ${bookIdx(curBook())+1} of 66`:p==='beliefs'?`${TRACK_NAMES[k]}${caseClosed(k)?' · case closed':''}`:(()=>{const t=TRACKS.find(x=>x.play===k);return t?`${t.era}: ${t.name}`:TRACK_NAMES[k]})()}
 function pathArt(p,k){
   if(p==='events'){const f=trackLevels(k).find(i=>!S.done.includes(i))||trackLevels(k)[0];return sceneSVG(SCENE_OF(f))}
