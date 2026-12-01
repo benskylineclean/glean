@@ -1784,6 +1784,7 @@ body.kid .q{font-size:1.12em}body.kid .opt{font-size:17.5px}body.kid .say-btn{wi
 @keyframes buddyOutL{from{opacity:1;transform:translateX(-22%) scale(1)}to{opacity:0;transform:translateX(-22%) translateY(-6px) scale(.9)}}
 .hap-host{position:relative}
 .hap-ov{position:absolute;inset:0;z-index:6;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hap-sw{position:absolute;left:0;top:0;margin:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -9179,16 +9180,17 @@ const HAP=(()=>{
    switch label. The tap lands on the label (the tick plays), and the control's own action runs right after. */
 (function(){
   if((HAP.canVib||!HAP.iosSwitch)&&!/haptest/.test(location.search))return;
-  const sw=document.createElement('input');sw.type='checkbox';sw.setAttribute('switch','');sw.id='hapSw';sw.tabIndex=-1;sw.setAttribute('aria-hidden','true');
-  sw.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(sw);
   const SEL='.opt,.btn,.node,.tab,.dk-t,.chest-node,.evb-go,.dr-i,.stat,.me-av,.wm-ch,.buddy,.mi,.av-op,.av-sw,.av-cats button,.subtabs button,.seg button,.sbn-main,.sbn-guide,.lp,.cb-close,.final-node,.u-guide,.ph-edit,.ph-fig,.x,.jump';
   const arm=root=>{const list=root.matches&&root.matches(SEL)?[root]:[];if(root.querySelectorAll)list.push(...root.querySelectorAll(SEL));
     for(const el of list){if(el.querySelector(':scope>.hap-ov')||el.closest('.answer-line,.bank'))continue;
       if(getComputedStyle(el).position==='static')el.classList.add('hap-host');
-      const l=document.createElement('label');l.className='hap-ov';l.htmlFor='hapSw';l.setAttribute('aria-hidden','true');el.appendChild(l)}};
+      const l=document.createElement('label');l.className='hap-ov';l.setAttribute('aria-hidden','true');
+      const s=document.createElement('input');s.type='checkbox';s.setAttribute('switch','');s.className='hap-sw';l.appendChild(s);el.appendChild(l)}};
   new MutationObserver(ms=>{if(S.haptics===false)return;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)arm(n)}).observe(document.body,{childList:true,subtree:true});
   arm(document.body);
-  document.addEventListener('click',e=>{const l=e.target;if(!(l instanceof HTMLLabelElement)||!l.classList.contains('hap-ov'))return;
+  document.addEventListener('click',e=>{const t=e.target;
+    if(t instanceof HTMLInputElement&&t.classList.contains('hap-sw')){e.stopImmediatePropagation();e.stopPropagation();return}
+    const l=t;if(!(l instanceof HTMLLabelElement)||!l.classList.contains('hap-ov'))return;
     const host=l.parentElement;e.stopImmediatePropagation();e.stopPropagation();
     if(S.haptics===false||!host||host.disabled){e.preventDefault();if(host&&!host.disabled)setTimeout(()=>host.click(),0);return}
     setTimeout(()=>{if(host.isConnected)host.click()},0)},true);
