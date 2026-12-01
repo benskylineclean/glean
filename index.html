@@ -1882,11 +1882,111 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .si-frame[hidden]{display:none}
 .si-frame{min-height:520px;border-radius:16px;overflow:hidden;background:#fff}
 .si-frame iframe{width:100%!important;min-height:520px;border:0}
+/* ===== loading screen: sunrise over a barley field ===== */
+:root{--spl-top:#BFE7E2;--spl-mid:#FCEFD0;--spl-low:#FBE3B2;--spl-hill2:#9FD3B4;--spl-hill1:#6FBF8E;--spl-cloud:rgba(255,255,255,.85);--spl-ink:#18292C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--spl-top:#0E2A33;--spl-mid:#2A3B3A;--spl-low:#4A3E26;--spl-hill2:#1F4A3C;--spl-hill1:#173A2F;--spl-cloud:rgba(255,255,255,.14);--spl-ink:#F3EBDD}}
+:root[data-theme="dark"]{--spl-top:#0E2A33;--spl-mid:#2A3B3A;--spl-low:#4A3E26;--spl-hill2:#1F4A3C;--spl-hill1:#173A2F;--spl-cloud:rgba(255,255,255,.14);--spl-ink:#F3EBDD}
+.spl{position:fixed;inset:0;z-index:999;overflow:hidden;background:var(--spl-mid);color:var(--spl-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .7s cubic-bezier(.6,0,.25,1),opacity .5s ease .25s;will-change:transform}
+.spl-sky{position:absolute;inset:0;width:100%;height:100%}
+.spl-sun{transform-origin:200px 500px;animation:splRise 2.4s cubic-bezier(.2,.8,.2,1) both,splGlow 3s ease-in-out 2.4s infinite alternate}
+@keyframes splRise{from{transform:translateY(110px) scale(.8);opacity:.3}to{transform:none;opacity:1}}
+@keyframes splGlow{to{transform:scale(1.06)}}
+.spl-cloud{animation:splDrift 9s ease-in-out infinite alternate}.spl-cloud.c2{animation-duration:12s;animation-direction:alternate-reverse}
+@keyframes splDrift{to{transform:translateX(26px)}}
+.spl-field .st{transform-box:fill-box;transform-origin:50% 100%;animation:splSway 2.6s ease-in-out infinite alternate}
+.spl-field .st.b{animation-duration:3.1s;animation-delay:-.8s}.spl-field .st.c{animation-duration:2.2s;animation-delay:-1.4s}
+@keyframes splSway{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+.spl-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 max(24px,env(safe-area-inset-left,0px));margin-top:-6vh;width:100%;max-width:360px}
+.spl-word{font-family:var(--f-display);font-weight:700;font-size:clamp(46px,14vw,64px);line-height:1;letter-spacing:-.01em;color:var(--spl-ink);animation:splDrop .8s cubic-bezier(.3,1.6,.5,1) both}
+.spl-tag{font-family:var(--f-body);font-weight:700;font-size:14.5px;opacity:.72;animation:splFade .6s ease .35s both}
+@keyframes splDrop{from{transform:translateY(-30px) scale(.9);opacity:0}}
+@keyframes splFade{from{opacity:0;transform:translateY(6px)}}
+.spl-don{position:relative;width:150px;height:150px;margin:18px 0 6px;animation:splFade .5s ease .2s both}
+.spl-don .mascot{width:100%;height:100%;overflow:visible;animation:splTrot .42s ease-in-out infinite alternate}
+@keyframes splTrot{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-7px) rotate(1.5deg)}}
+.spl-leg{transform-box:fill-box;transform-origin:50% 0;animation:splLeg .42s ease-in-out infinite alternate}.spl-leg.b{animation-direction:alternate-reverse}
+@keyframes splLeg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.spl-ear{transform-box:fill-box;transform-origin:50% 100%;animation:splEar .84s ease-in-out infinite alternate}.spl-ear.r{animation-delay:-.42s}
+@keyframes splEar{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+.spl-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:splBlink 3.6s infinite}
+@keyframes splBlink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+.spl-bray,.spl-shout{opacity:0}
+.spl-shout{transform-box:fill-box;transform-origin:0 100%}
+.spl-puff{position:absolute;bottom:8px;width:14px;height:14px;border-radius:50%;background:var(--d-muzzle);opacity:0;animation:splPuff 1.26s ease-out infinite}
+.spl-puff.p1{left:18px}.spl-puff.p2{left:6px;animation-delay:.42s;width:10px;height:10px}.spl-puff.p3{left:28px;animation-delay:.84s;width:8px;height:8px}
+@keyframes splPuff{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-26px,-14px) scale(1.4)}}
+.spl-bar{position:relative;width:min(240px,70vw);height:12px;border-radius:999px;background:color-mix(in srgb,var(--spl-ink) 12%,transparent);margin-top:4px}
+.spl-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#E8B547,#F3B12B);transition:width .25s ease}
+.spl-grain{position:absolute;top:50%;left:0;width:14px;height:20px;margin:-10px 0 0 -7px;border-radius:50%;background:#F3B12B;border:2px solid #BF8409;transform:rotate(25deg);transition:left .25s ease;box-shadow:0 0 10px rgba(243,177,43,.7)}
+.spl-msg{margin:10px 0 0;font-family:var(--f-body);font-weight:800;font-size:15px;min-height:1.4em;opacity:.85}
+.spl-msg.in{animation:splFade .35s ease both}
+.spl.out{transform:translateY(-104%);opacity:0;pointer-events:none}
+.spl.out .spl-don .mascot{animation:splHop .5s cubic-bezier(.3,1.6,.5,1) both}
+.spl.out .spl-bray{opacity:1}.spl.out .spl-smile{opacity:0}
+.spl.out .spl-shout{animation:splShout .45s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes splHop{0%{transform:translateY(0)}40%{transform:translateY(-34px) rotate(-4deg)}100%{transform:translateY(-18px)}}
+@keyframes splShout{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.spl{transition:opacity .3s}.spl.out{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="app" id="app"></div>
 <div id="layer"></div>
+<div class="spl" id="splash" role="status" aria-live="polite" aria-label="Barley is loading">
+  <svg class="spl-sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="splSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--spl-top)"/><stop offset=".62" stop-color="var(--spl-mid)"/><stop offset="1" stop-color="var(--spl-low)"/></linearGradient>
+      <radialGradient id="splSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#F8C64F"/><stop offset="1" stop-color="#F8C64F" stop-opacity="0"/></radialGradient>
+      <g id="splStalk"><path d="M0 0Q2-40 0-82" stroke="#C9952E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <g fill="#E8B547" stroke="#B98424" stroke-width=".8"><ellipse cx="-4" cy="-78" rx="3" ry="6.5" transform="rotate(-22 -4 -78)"/><ellipse cx="4" cy="-80" rx="3" ry="6.5" transform="rotate(22 4 -80)"/><ellipse cx="-4" cy="-68" rx="3" ry="6.5" transform="rotate(-22 -4 -68)"/><ellipse cx="4" cy="-70" rx="3" ry="6.5" transform="rotate(22 4 -70)"/><ellipse cx="-4" cy="-58" rx="3" ry="6.5" transform="rotate(-22 -4 -58)"/><ellipse cx="4" cy="-60" rx="3" ry="6.5" transform="rotate(22 4 -60)"/><ellipse cx="0" cy="-90" rx="2.6" ry="6"/></g>
+        <path d="M0-92l-3-16M0-92l3-16M-5-84l-8-12M5-86l8-12" stroke="#D8A23A" stroke-width="1" stroke-linecap="round"/></g>
+    </defs>
+    <rect width="400" height="800" fill="url(#splSky)"/>
+    <circle class="spl-sun" cx="200" cy="500" r="130" fill="url(#splSun)"/>
+    <g class="spl-cloud c1" fill="var(--spl-cloud)"><ellipse cx="70" cy="150" rx="38" ry="13"/><ellipse cx="92" cy="140" rx="24" ry="14"/></g>
+    <g class="spl-cloud c2" fill="var(--spl-cloud)"><ellipse cx="310" cy="230" rx="44" ry="14"/><ellipse cx="334" cy="219" rx="26" ry="15"/></g>
+    <path d="M-20 600Q110 520 220 575T430 560V800H-20Z" fill="var(--spl-hill2)"/>
+    <path d="M-20 640Q140 585 260 628T430 615V800H-20Z" fill="var(--spl-hill1)"/>
+    <g class="spl-field">
+      <use href="#splStalk" class="st" x="18" y="700"/><use href="#splStalk" class="st b" x="48" y="716"/><use href="#splStalk" class="st" x="80" y="706"/><use href="#splStalk" class="st c" x="112" y="722"/>
+      <use href="#splStalk" class="st b" x="290" y="718"/><use href="#splStalk" class="st" x="320" y="704"/><use href="#splStalk" class="st c" x="350" y="720"/><use href="#splStalk" class="st b" x="382" y="708"/>
+      <use href="#splStalk" class="st c" x="150" y="760"/><use href="#splStalk" class="st" x="252" y="764"/>
+    </g>
+  </svg>
+  <div class="spl-in">
+    <div class="spl-word">Barley</div>
+    <div class="spl-tag">Hide God’s Word in your heart</div>
+    <div class="spl-don">
+      <svg class="mascot m-happy" viewBox="0 0 140 140" aria-hidden="true"><ellipse class="d-shadow" cx="70" cy="133" rx="38" ry="5.5" fill="currentColor" opacity=".13"/><g class="d-tail"><path d="M99 99q15 1 17 17" stroke="var(--d-hide)" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="119" rx="4.5" ry="7.5" fill="var(--d-mane)"/></g><g class="spl-leg a"><rect x="44" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="44" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg b"><rect x="57" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="57" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg b"><rect x="73" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="73" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><g class="spl-leg a"><rect x="86" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="86" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g><ellipse cx="70" cy="106" rx="33" ry="21" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="70" cy="113" rx="19" ry="10" fill="var(--d-muzzle)"/><g class="spl-head"><g class="spl-ear l"><g transform="rotate(-17 50 24)"><ellipse cx="50" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="50" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/><ellipse cx="50" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g><g class="spl-ear r"><g transform="rotate(17 90 24)"><ellipse cx="90" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="90" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/><ellipse cx="90" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g><ellipse cx="70" cy="58" rx="29" ry="27" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/><ellipse cx="70" cy="79" rx="23" ry="15" fill="var(--d-muzzle)" stroke="var(--d-line)" stroke-width="2"/><g><ellipse cx="62" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(-24 62 35)"/><ellipse cx="78" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(24 78 35)"/><ellipse cx="70" cy="32" rx="6" ry="10.5" fill="var(--d-mane)"/><path d="M66 30q12 3 10 16q-3-8-12-10z" fill="var(--d-mane)"/></g><g class="spl-eyes"><circle cx="58" cy="54" r="9.4" fill="#fff" stroke="var(--d-line)" stroke-width="1.5"/><circle cx="59" cy="55.2" r="6" fill="#2A2420"/><circle cx="60.8" cy="52.4" r="2.52" fill="#fff"/><circle cx="82" cy="54" r="9.4" fill="#fff" stroke="var(--d-line)" stroke-width="1.5"/><circle cx="83" cy="55.2" r="6" fill="#2A2420"/><circle cx="84.8" cy="52.4" r="2.52" fill="#fff"/></g><ellipse cx="46" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/><ellipse cx="94" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/><ellipse cx="62" cy="74" rx="2.6" ry="1.9" fill="#2A2420" opacity=".7"/><ellipse cx="78" cy="74" rx="2.6" ry="1.9" fill="#2A2420" opacity=".7"/><path class="spl-smile" d="M61 83q9 8 18 0" stroke="#2A2420" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="spl-bray" cx="70" cy="86" rx="7" ry="6" fill="#2A2420"/><g><path d="M80 84L106 72" stroke="#D9A43A" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="104" cy="71" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 104 71)"/><ellipse cx="108" cy="68" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 108 68)"/></g></g><g class="spl-shout"><rect x="78" y="0" width="62" height="21" rx="10.5" fill="#F3B12B" stroke="#BF8409" stroke-width="2"/><text x="109" y="15" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="12" fill="#5A3A00">HEE-HAW!</text></g></svg>
+      <i class="spl-puff p1"></i><i class="spl-puff p2"></i><i class="spl-puff p3"></i>
+    </div>
+    <div class="spl-bar" aria-hidden="true"><i id="splFill"></i><span class="spl-grain" id="splGrain"></span></div>
+    <p class="spl-msg" id="splMsg">Saddling up…</p>
+  </div>
+</div>
+<script>
+(function(){var sp=document.getElementById('splash');if(!sp)return;
+  var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
+  var lines=['Saddling up…','Gathering the harvest…','Polishing your streak…','Unrolling the scrolls…','Feeding Barley a snack…','Opening the Word…'];
+  var i=0,p=6,t0=Date.now(),done=false,fill=document.getElementById('splFill'),grain=document.getElementById('splGrain'),msg=document.getElementById('splMsg');
+  function setP(v){p=v;fill.style.width=v+'%';grain.style.left=v+'%'}
+  setP(6);
+  var mt=setInterval(function(){i=(i+1)%lines.length;msg.classList.remove('in');void msg.offsetWidth;msg.textContent=lines[i];msg.classList.add('in')},1200);
+  var pt=setInterval(function(){if(p<88)setP(p+(88-p)*.12)},120);
+  function ready(){try{if(typeof onCatalyst==='function'&&onCatalyst()&&typeof ACCT!=='undefined'&&!ACCT.ready)return false}catch(e){}return true}
+  function finish(){if(done)return;done=true;clearInterval(pt);clearInterval(mt);setP(100);msg.textContent='Here we go!';
+    try{sessionStorage.setItem('barley-splash','1')}catch(e){}
+    try{if(window.SFX&&SFX.tap)SFX.tap()}catch(e){}
+    setTimeout(function(){sp.classList.add('out')},quick?0:260);
+    setTimeout(function(){sp.remove()},quick?420:1150)}
+  window.splashFinish=finish;
+  var min=quick?250:1500,max=6000;
+  function check(){if(done)return;var el=Date.now()-t0;if((el>=min&&ready())||el>=max)finish();else setTimeout(check,120)}
+  if(document.readyState==='complete')check();else addEventListener('load',check);
+  sp.addEventListener('click',function(){if(Date.now()-t0>400)finish()});
+})();
+</script>
+
 
 <script src="gsap/gsap.min.js"></script>
 <script src="gsap/ScrollTrigger.min.js"></script>
