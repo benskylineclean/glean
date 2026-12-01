@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barley</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1857,6 +1858,30 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .orig-w span{font-size:14px;line-height:1.4}.orig-w i{font-weight:700}
 .orig-w small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .stamp-cell[data-pid]{cursor:pointer}
+/* ===== account + sign-in ===== */
+.acct{margin-top:4px}
+.acct.on{border-color:color-mix(in srgb,var(--primary) 55%,var(--line))}
+.ac-mail{display:block;font-family:var(--f-display);font-size:18px;margin-top:8px;word-break:break-all}
+.ac-dot{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--good-bg);color:var(--good-ink)}
+.ac-dot.busy{background:color-mix(in srgb,var(--sky) 18%,transparent);color:var(--sky-d)}.ac-dot.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.signin{z-index:80}
+.si-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 6px}
+.si-top b{text-align:center;font-family:var(--f-display);font-size:20px}
+.si-body{flex:1;overflow:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.si-hero{display:flex;align-items:center;gap:12px}.si-hero .mascot{width:76px;height:76px;flex:none}.si-hero p{margin:0;font-weight:700;font-size:14.5px;color:var(--muted)}
+.si-tabs{display:flex;gap:6px;background:var(--surface-2);border-radius:999px;padding:4px;margin:0 0 12px}
+.si-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:800;font-size:15px;padding:9px 10px;border-radius:999px;cursor:pointer}
+.si-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.si-up,.si-sent{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px}
+.si-up label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:14px;color:var(--muted)}
+.si-up input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px}
+.si-up input:focus{outline:none;border-color:var(--primary)}
+.si-err{margin:0;color:var(--coral);font-weight:700;font-size:14px}
+.si-note{margin:0;font-size:13px}
+.si-sent b:first-child{font-family:var(--f-display);font-size:20px}
+.si-frame[hidden]{display:none}
+.si-frame{min-height:520px;border-radius:16px;overflow:hidden;background:#fff}
+.si-frame iframe{width:100%!important;min-height:520px;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -4690,7 +4715,7 @@ function narrPlay(segs,cb){
     if(i>=segs.length){const c=NP.cb;narrStop();if(c.onEnd)c.onEnd();return}
     const s=segs[i],n=narrFor(s.book,s.c);NP.n=n;NP.s=s;NP.v=0;
     const go=()=>{if(!NP||NP.a!==a)return;a.currentTime=Math.max(0,n.t[s.from-1]-0.15);a.playbackRate=cb.rate||1;a.play().catch(()=>{if(cb.onError)cb.onError()})};
-    if(a.dataset.f!==n.f){a.dataset.f=n.f;a.src='audio/'+n.f;a.addEventListener('loadedmetadata',go,{once:true})}else go()};
+    if(a.dataset.f!==n.f){a.dataset.f=n.f;a.src=(typeof AUDIO_BASE==='function'?AUDIO_BASE():'audio/')+n.f;a.addEventListener('loadedmetadata',go,{once:true})}else go()};
   a.addEventListener('timeupdate',()=>{if(!NP||NP.a!==a||!NP.n)return;const {n,s}=NP,t=a.currentTime;
     let v=s.from;while(v<s.to&&n.t[v]<=t+0.05)v++;
     if(v!==NP.v){NP.v=v;if(cb.onVerse)cb.onVerse(s.c,v)}
@@ -9555,7 +9580,7 @@ function openVerseTools(ref,mode='letters'){
     $$('.vt-open').forEach(b=>b.onclick=()=>{SFX.tap();openVerseTools(b.dataset.ref)})}}catch(e){console.warn('verse tools',e)}return r}}
 
 /* ---- Home Screen app + offline (website only) ---- */
-if('serviceWorker' in navigator&&!inFrameNow()&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!inFrameNow()&&/github\.io$|catalystserverless\.com$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 
 /* lesson start screen always fits: shrink the scene (then the verse) until Begin is on screen */
@@ -9631,6 +9656,92 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
   if(!(S.stamps||{})[c.dataset.pid])return toast('Get a map question about this place right to earn its stamp.');placeSheet(c.dataset.pn)});
 geoLoad().catch(()=>{});
 
+/* ============ ACCOUNTS + CLOUD SYNC (Zoho Catalyst): one sign-in per family, progress follows you to any device ============ */
+const HOME_URL='https://barley-887588084.development.catalystserverless.com/app/index.html';
+const onCatalyst=()=>/catalystserverless\.(com|in|eu)$|zohocatalyst/.test(location.hostname);
+const SYNC_KEY='barley-sync',CHUNK=9500,MAXCH=6;
+const syncMeta=()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){return {}}};
+const syncSet=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(Object.assign(syncMeta(),o)))}catch(e){}};
+const ACCT={user:null,ready:false,busy:false,err:null};
+/* every save stamps the profile so the newest copy of each profile wins */
+{const sv0=save;save=function(){try{S._t=Date.now()}catch(e){}const r=sv0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
+const waitCatalyst=()=>new Promise(res=>{let n=0;const t=setInterval(()=>{if(window.catalyst&&catalyst.auth){clearInterval(t);res(true)}else if(++n>40){clearInterval(t);res(false)}},100)});
+async function cloudInit(){
+  if(!onCatalyst())return;if(!await waitCatalyst())return;
+  try{const r=await catalyst.auth.isUserAuthenticated();const u=(r&&r.content)||r||{};ACCT.user={email:u.email_id||u.email||'',name:[u.first_name,u.last_name].filter(Boolean).join(' '),id:u.user_id};}
+  catch(e){ACCT.user=null}
+  ACCT.ready=true;if(ACCT.user)await cloudSync(true);refreshAcctCard()}
+async function cloudRow(){const q=await catalyst.ZCatalystQL.executeQuery('SELECT ROWID,updated_ms,format,chunk1,chunk2,chunk3,chunk4,chunk5,chunk6 FROM Progress');
+  const rows=((q&&q.content)||q||[]).map(r=>r.Progress||r);rows.sort((a,b)=>(+b.updated_ms||0)-(+a.updated_ms||0));return rows[0]||null}
+const rowCode=r=>[1,2,3,4,5,6].map(i=>r['chunk'+i]||'').join('');
+/* merge two progress bundles: family list union, newest state per profile */
+function mergeBundles(local,remote){const fam={list:[],cur:local.fam.cur||remote.fam.cur};const seen=new Map();
+  for(const m of [...remote.fam.list,...local.fam.list])if(!seen.has(m.key)){seen.set(m.key,m);fam.list.push(m)}
+  const states={};for(const k of seen.keys()){const a=local.states[k],b=remote.states[k];states[k]=!a?b:!b?a:((+a._t||0)>=(+b._t||0)?a:b)}
+  if(!fam.list.some(m=>m.id===fam.cur))fam.cur=fam.list[0].id;return {app:'barley',v:1,at:Date.now(),fam,states}}
+async function bundleLocal(){return unpackProgress(await packProgress())}
+async function cloudSync(first){if(ACCT.busy||!ACCT.user)return;ACCT.busy=true;ACCT.err=null;refreshAcctCard();
+  try{const row=await cloudRow(),meta=syncMeta();let merged=await bundleLocal(),changed=false;
+    if(row&&rowCode(row)){const remote=await unpackProgress(rowCode(row));const m2=mergeBundles(merged,remote);
+      changed=JSON.stringify(m2.states[KEY])!==JSON.stringify(merged.states[KEY])||m2.fam.list.length!==merged.fam.list.length||Object.keys(m2.states).some(k=>JSON.stringify(m2.states[k])!==JSON.stringify(merged.states[k]));merged=m2}
+    if(changed){for(const [k,v] of Object.entries(merged.states))if(v)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(FAM_KEY,JSON.stringify(merged.fam))}
+    await cloudWrite(merged,row);syncSet({at:Date.now(),email:ACCT.user.email});
+    if(changed){toast('Progress synced from your account.');setTimeout(()=>location.reload(),700)}}
+  catch(e){ACCT.err=(e&&(e.message||e.code))||'Sync failed';console.warn('sync',e)}
+  ACCT.busy=false;refreshAcctCard()}
+async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.stringify(bundle));
+  const z=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),code='BRLY1.'+b64u(z);
+  if(code.length>CHUNK*MAXCH)throw new Error('Progress is too large to sync.');
+  const rec={updated_ms:Date.now(),format:'BRLY1'};for(let i=0;i<MAXCH;i++)rec['chunk'+(i+1)]=code.slice(i*CHUNK,(i+1)*CHUNK);
+  const t=catalyst.table.tableId('Progress');if(row&&row.ROWID){rec.ROWID=row.ROWID;await t.updateRow([rec])}else await t.addRow([rec])}
+let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user||ACCT.busy)return;ACCT.busy=true;
+  try{await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
+/* ---- account card on the profile ---- */
+const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':Math.round(s/86400)+' days ago'};
+function acctCardHTML(){
+  if(!onCatalyst())return `<div class="panel acct"><span class="label" style="margin:0">Barley account</span><p class="sub" style="margin:6px 0 10px;font-size:14px">Sign in to keep your family’s progress safe and use it on any device. Accounts live at Barley’s home:</p><a class="btn small" href="${HOME_URL}" target="_blank" rel="noopener">Open Barley’s home</a><p class="sub" style="margin:8px 0 0;font-size:12.5px">Bring your progress along with “Copy my progress code” below.</p></div>`;
+  if(!ACCT.ready)return `<div class="panel acct"><span class="label" style="margin:0">Barley account</span><p class="sub" style="margin:6px 0 0">Checking your sign-in…</p></div>`;
+  if(!ACCT.user)return `<div class="panel acct"><span class="label" style="margin:0">Barley account</span><p class="sub" style="margin:6px 0 10px;font-size:14px">Create a free account (or sign in) to save your family’s progress and pick up on any phone, tablet or computer.</p><div class="list" style="gap:8px"><button class="btn block" id="acUp">Create a free account</button><button class="btn ghost block" id="acIn">I already have an account</button></div></div>`;
+  const m=syncMeta();return `<div class="panel acct on"><div class="row" style="justify-content:space-between;gap:8px"><span class="label" style="margin:0">Barley account</span><span class="ac-dot ${ACCT.err?'bad':ACCT.busy?'busy':'ok'}">${ACCT.err?'Sync problem':ACCT.busy?'Syncing…':'Synced'}</span></div>
+    <b class="ac-mail">${esc(ACCT.user.email||ACCT.user.name||'Signed in')}</b><p class="sub" style="margin:2px 0 10px;font-size:13.5px">${ACCT.err?esc(ACCT.err):'Last synced '+ago(m.at)+'. Progress saves to your account automatically.'}</p>
+    <div class="row" style="gap:8px"><button class="btn small" id="acSync">Sync now</button><button class="btn ghost small" id="acOut">Sign out</button></div></div>`}
+function bindAcct(){const i=$('#acIn');if(i)i.onclick=()=>{SFX.tap();openSignIn('in')};const u=$('#acUp');if(u)u.onclick=()=>{SFX.tap();openSignIn('up')};const s=$('#acSync');if(s)s.onclick=()=>{SFX.tap();cloudSync()};
+  const o=$('#acOut');if(o)o.onclick=()=>{SFX.tap();sheet(`<h2 style="margin:0 0 6px">Sign out?</h2><p class="sub">Your progress stays saved in your account. This device keeps its copy too.</p><div class="list"><button class="btn coral block" id="acOutGo">Sign out</button><button class="btn ghost block" data-close>Cancel</button></div>`,
+    sc=>{$('#acOutGo',sc).onclick=()=>{syncSet({at:0});try{catalyst.auth.signOut(location.pathname)}catch(e){location.reload()}}})}}
+function refreshAcctCard(){const c=$('#main .acct');if(c){c.outerHTML=acctCardHTML();bindAcct()}}
+function openSignIn(mode){const ov=document.createElement('div');ov.className='overlay signin';ov.id='signin';document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.innerHTML=`<div class="si-top"><button class="x" id="siX" aria-label="Close">${I.x}</button><b>Barley account</b><span></span></div>
+   <div class="si-body"><div class="si-hero">${barley('','happy')}<p>One account for your whole family. Your streaks, verses and characters will follow you to any device.</p></div>
+   <div class="si-tabs" role="tablist"><button id="siTabIn" role="tab">Sign in</button><button id="siTabUp" role="tab">Create account</button></div>
+   <div id="catLogin" class="si-frame"></div>
+   <form id="siUp" class="si-up" hidden novalidate>
+     <label>First name<input id="suF" autocomplete="given-name" required></label>
+     <label>Last name<input id="suL" autocomplete="family-name" required></label>
+     <label>Email<input id="suE" type="email" autocomplete="email" inputmode="email" required></label>
+     <p class="si-err" id="suErr" hidden></p>
+     <button class="btn block" id="suGo" type="submit">Create my account</button>
+     <p class="sub si-note">We’ll email you a link to choose your password. Then come back here and sign in.</p>
+   </form>
+   <div id="siSent" class="si-sent" hidden></div></div>`;
+  const close=()=>{ov.remove();document.body.style.overflow=''};$('#siX',ov).onclick=close;
+  let loaded=false;const show=m=>{const up=m==='up';$('#siTabIn',ov).classList.toggle('on',!up);$('#siTabUp',ov).classList.toggle('on',up);$('#catLogin',ov).hidden=up;$('#siUp',ov).hidden=up?false:true;$('#siSent',ov).hidden=true;
+    if(!up&&!loaded){loaded=true;try{catalyst.auth.signIn('catLogin',{redirect_url:location.origin+location.pathname})}catch(e){$('#catLogin',ov).innerHTML='<p class="sub" style="padding:16px">Sign-in couldn’t load. Check your connection and try again.</p>'}}};
+  $('#siTabIn',ov).onclick=()=>{SFX.tap();show('in')};$('#siTabUp',ov).onclick=()=>{SFX.tap();show('up')};
+  $('#siUp',ov).onsubmit=async e=>{e.preventDefault();const f=$('#suF',ov).value.trim(),l=$('#suL',ov).value.trim(),m=$('#suE',ov).value.trim(),er=$('#suErr',ov),go=$('#suGo',ov);
+    const bad=t=>{er.textContent=t;er.hidden=false};er.hidden=true;
+    if(!f||!l)return bad('Please add a first and last name.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return bad('That email doesn’t look right.');
+    go.disabled=true;go.textContent='Creating…';
+    try{await catalyst.auth.signUp({first_name:f,last_name:l,email_id:m,platform_type:'web',redirect_url:location.origin+location.pathname});
+      $('#siUp',ov).hidden=true;const s=$('#siSent',ov);s.hidden=false;s.innerHTML=`<b>Check your email</b><p class="sub">We sent a link to <b>${esc(m)}</b>. Open it to choose your password, then come back and sign in.</p><button class="btn block" id="siBack">Go to sign in</button>`;$('#siBack',s).onclick=()=>{SFX.tap();show('in')}}
+    catch(x){const t=JSON.stringify(x&&(x.message||x.content||x)||'');bad(/exist|already/i.test(t)?'That email already has an account. Try signing in.':'Couldn’t create the account. Please try again.');console.warn('signup',x)}
+    go.disabled=false;go.textContent='Create my account'};
+  show(mode==='up'?'up':'in')}
+{const rp=renderProfile;renderProfile=function(){const r=rp.apply(this,arguments);try{const anchor=$('#main .ph-meta');if(anchor){anchor.insertAdjacentHTML('beforeend',acctCardHTML());bindAcct()}}catch(e){console.warn('acct',e)}return r}}
+addEventListener('load',()=>{cloudInit()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACCT.user&&Date.now()-(syncMeta().at||0)>60000)cloudSync()});
+{const fs0=famSave;famSave=function(){const r=fs0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
+
+function AUDIO_BASE(){return onCatalyst()?'https://benskylineclean.github.io/barley/audio/':'audio/'}
 /* ============ KEYBOARD ============ */
 document.addEventListener('keydown',e=>{
   if(!$('#lesson'))return;
