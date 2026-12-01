@@ -1968,7 +1968,13 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .ad-row i{flex:1;height:1.5px;border-radius:1px;background:currentColor;opacity:.35}
 .ad-row b{flex:none;max-width:78%;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act-band small{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12.5px;opacity:.85}.act-band small svg{width:12px;height:12px}
-.act-gap{position:relative}
+.act-gap{position:relative;z-index:3;display:block}
+.act-gap::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--fill,0px);background:linear-gradient(to bottom,transparent,var(--gc,var(--bg)) 34%);z-index:-1}
+.ag-road{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+.act-gap .final-wrap{position:absolute;left:0;right:0;top:0;height:120px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.act-gap .final-wrap .final-node{margin-top:8px}
+.act-gap .act-band{position:absolute;left:0;right:0;top:162px}
+.act-gap .act-band .ad-row b{background:rgba(0,0,0,.22);padding:4px 14px;border-radius:999px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .act-gap .act-band,.act-gap .final-wrap b,.act-gap .final-wrap small{color:rgba(255,255,255,.82);text-shadow:0 1px 3px rgba(0,0,0,.28)}
 .act-gap .final-wrap{margin:0;padding:18px 0 6px}
 .sb.join-b{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
@@ -1983,6 +1989,99 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .act-end .mascot{width:90px;height:90px}.act-end b{font-family:var(--f-display);font-size:20px}.act-end small{color:var(--muted);font-weight:700}
 .act-band.locked{filter:saturate(.45) brightness(.92)}
 .ab-pad{position:absolute;right:14px;top:14px;width:32px;height:32px;padding:7px;border-radius:50%;background:rgba(0,0,0,.28);display:grid;place-items:center;z-index:1}.ab-pad svg{width:100%;height:100%}
+/* ===== characters at play ===== */
+.wm-ch.play{scale:var(--chs,1)}
+.wm-ch.play.flip>svg{scale:-1 1}
+.wm-prop{position:absolute;pointer-events:none;z-index:1;display:block}.wm-prop svg{width:100%;height:auto;display:block;overflow:visible}
+.wm-ch.play svg.cf .cf-arm,.wm-ch.play svg.cf .cf-head,.wm-ch.play svg.cf .cf-eyes,.wm-ch.play svg.cf .cf-mouth,.wm-ch.play svg.cf .cf-all{transform-box:fill-box}
+.wm-ch.play svg.cf .cf-arm{transform-origin:50% 6%}.wm-ch.play svg.cf .cf-head{transform-origin:50% 90%}.wm-ch.play svg.cf .cf-eyes,.wm-ch.play svg.cf .cf-mouth{transform-origin:50% 50%}.wm-ch.play svg.cf .cf-all{transform-origin:50% 100%}
+/* wave */
+.act-wave svg.cf .cf-arm.r{animation:paWave 3.6s ease-in-out infinite var(--ad)}
+@keyframes paWave{0%,55%,100%{rotate:0deg}62%,72%,82%{rotate:-150deg}67%,77%{rotate:-115deg}}
+/* read */
+.act-read svg.cf .cf-head{animation:paNod 3s ease-in-out infinite var(--ad)}.act-read svg.cf .cf-arm{rotate:-28deg}.act-read svg.cf .cf-arm.l{rotate:28deg}
+.act-read .pr-read{animation:paBob 3s ease-in-out infinite var(--ad)}
+@keyframes paNod{0%,100%{rotate:4deg}50%{rotate:9deg}}
+/* pace */
+.wm-ch.act-pace{animation:chIdle2 3.2s ease-in-out infinite var(--d,0s),paPace 9s ease-in-out infinite var(--ad)}
+.act-pace>svg{animation:paTurn 9s steps(1) infinite var(--ad)}
+.act-pace svg.cf .cf-all{animation:paStep .45s ease-in-out infinite alternate}
+@keyframes paPace{0%,8%{translate:0}42%,58%{translate:-38px}92%,100%{translate:0}}
+@keyframes paTurn{0%{scale:-1 1}50%{scale:1 1}}
+@keyframes paStep{from{translate:0 0;rotate:-2deg}to{translate:0 -3px;rotate:2deg}}
+/* nap */
+.act-nap svg.cf .cf-eyes{scale:1 .12}.act-nap svg.cf .cf-head{rotate:12deg}
+.act-nap svg.cf .cf-all{animation:paBreath 3.4s ease-in-out infinite}
+.act-nap .pr-nap .z1{animation:paZ 3s ease-in-out infinite}.act-nap .pr-nap .z2{animation:paZ 3s ease-in-out .7s infinite}.act-nap .pr-nap .z3{animation:paZ 3s ease-in-out 1.4s infinite}
+@keyframes paBreath{0%,100%{scale:1 1}50%{scale:1.03 .97}}
+@keyframes paZ{0%{opacity:0;translate:0 6px}30%,70%{opacity:1}100%{opacity:0;translate:4px -8px}}
+/* pray */
+.act-pray svg.cf .cf-head{rotate:14deg}.act-pray svg.cf .cf-eyes{scale:1 .15}
+.act-pray svg.cf .cf-arm.r{rotate:-42deg}.act-pray svg.cf .cf-arm.l{rotate:42deg}
+.act-pray .pr-pray .tw1,.act-star .pr-star .tw1,.act-jump .pr-jump .tw1{animation:paTw 2.2s ease-in-out infinite}.act-pray .pr-pray .tw2,.act-jump .pr-jump .tw2{animation:paTw 2.2s ease-in-out .7s infinite}.act-pray .pr-pray .tw3{animation:paTw 2.2s ease-in-out 1.4s infinite}
+.wm-prop path[class^="tw"]{transform-box:fill-box;transform-origin:center}
+@keyframes paTw{0%,100%{opacity:.2;scale:.6}50%{opacity:1;scale:1.1}}
+/* sing */
+.act-sing svg.cf .cf-all{animation:paSway 1.6s ease-in-out infinite alternate}.act-sing svg.cf .cf-mouth{animation:paSing .4s ease-in-out infinite alternate}
+.act-sing .pr-sing .n1{animation:paNote 2.4s ease-out infinite}.act-sing .pr-sing .n2{animation:paNote 2.4s ease-out 1.2s infinite}
+@keyframes paSway{from{rotate:-4deg}to{rotate:4deg}}
+@keyframes paSing{from{scale:1 1}to{scale:1.3 1.7}}
+@keyframes paNote{0%{opacity:0;translate:0 8px}20%{opacity:1}100%{opacity:0;translate:8px -16px}}
+/* jump for joy */
+.act-jump svg.cf .cf-all{animation:paJump 2.8s ease-in-out infinite var(--ad)}
+.act-jump svg.cf .cf-arm.r{animation:paArmsUp 2.8s ease-in-out infinite var(--ad)}.act-jump svg.cf .cf-arm.l{animation:paArmsUpL 2.8s ease-in-out infinite var(--ad)}
+@keyframes paJump{0%,60%,100%{translate:0 0;scale:1 1}66%{translate:0 2px;scale:1.06 .92}76%{translate:0 -22px;scale:.96 1.05}86%{translate:0 0;scale:1.04 .96}}
+@keyframes paArmsUp{0%,62%,92%,100%{rotate:0deg}72%,84%{rotate:-155deg}}
+@keyframes paArmsUpL{0%,62%,92%,100%{rotate:0deg}72%,84%{rotate:155deg}}
+/* sheep */
+.act-sheep svg.cf .cf-head{rotate:-10deg}.act-sheep .pr-sheep .sh-h{transform-box:fill-box;transform-origin:100% 20%;animation:paGraze 3.2s ease-in-out infinite var(--ad)}
+.act-sheep .pr-sheep{animation:paBob 4s ease-in-out infinite}
+@keyframes paGraze{0%,40%,100%{rotate:0deg}55%,85%{rotate:-38deg}}
+.act-sheep:not(.flip) .pr-sheep svg{scale:-1 1}
+/* campfire */
+.act-fire svg.cf .cf-arm.r{rotate:-55deg}.act-fire svg.cf .cf-all{animation:paSway 3s ease-in-out infinite alternate}
+.act-fire .pr-fire .fl1,.act-fire .pr-fire .fl2{transform-box:fill-box;transform-origin:50% 100%;animation:paFlick .35s ease-in-out infinite alternate}.act-fire .pr-fire .fl2{animation-duration:.27s}
+.act-fire.flip .pr-fire{left:-14px!important}
+@keyframes paFlick{from{scale:1 1;rotate:-3deg}to{scale:.92 1.12;rotate:3deg}}
+/* bird on the head */
+.act-bird .pr-bird{animation:paBird 7s ease-in-out infinite var(--ad)}.act-bird .pr-bird .wg{transform-box:fill-box;transform-origin:20% 100%;animation:paFlap .18s ease-in-out infinite alternate}
+.act-bird svg.cf .cf-eyes{translate:0 -1.6px}
+@keyframes paBird{0%{translate:-60px -40px;opacity:0}12%{opacity:1}30%,70%{translate:0 0}88%{translate:70px -50px;opacity:1}100%{translate:70px -50px;opacity:0}}
+@keyframes paFlap{from{scale:1 1}to{scale:1 -.6}}
+/* stargazing */
+.act-star svg.cf .cf-head{rotate:-12deg}.act-star svg.cf .cf-eyes{translate:0 -2px}.act-star svg.cf .cf-arm.r{animation:paPoint 5s ease-in-out infinite var(--ad)}
+@keyframes paPoint{0%,30%,100%{rotate:0deg}40%,85%{rotate:-140deg}}
+/* dance */
+.act-dance svg.cf .cf-all{animation:paDance 1.2s ease-in-out infinite}
+.act-dance svg.cf .cf-arm.r{animation:paArm 1.2s ease-in-out infinite}.act-dance svg.cf .cf-arm.l{animation:paArm 1.2s ease-in-out .6s infinite}
+@keyframes paDance{0%,100%{rotate:-6deg;translate:0 0}25%{translate:0 -6px}50%{rotate:6deg;translate:0 0}75%{translate:0 -6px}}
+@keyframes paArm{0%,100%{rotate:0deg}50%{rotate:-120deg}}
+@keyframes paBob{0%,100%{translate:0 0}50%{translate:0 -2px}}
+.wm-ch.play.meet svg.cf .cf-arm.r{animation:paWave 3.6s ease-in-out infinite!important}
+.wm-ch.play.meet.act-pace{animation:chIdle2 3.2s ease-in-out infinite var(--d,0s)}.wm-ch.play.meet.act-pace>svg{animation:none}
+.wm-ch.play.meet.act-nap svg.cf .cf-eyes{scale:1 1}
+@media (prefers-reduced-motion:reduce){.wm-ch.play *,.wm-ch.play{animation:none!important}}
+/* ===== Final Journey medallion ===== */
+.final-wrap{position:relative}
+.final-node.fj{position:relative;flex:none;width:104px;height:104px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 50% 38%,#7A5CF0,#3A2490 70%);box-shadow:0 0 0 5px #F3C24A,0 0 0 8px #B8861A,0 8px 0 8px #7A5410,0 12px 22px 8px rgba(0,0,0,.28)}
+.final-node.fj>svg:not(.fj-wreath){width:40px;height:40px;position:relative;z-index:2;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.fj-wreath{position:absolute;inset:-26px;width:calc(100% + 52px);height:calc(100% + 52px);z-index:1;pointer-events:none}
+.fj-rib{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);z-index:3;white-space:nowrap;font-family:var(--f-display);font-weight:700;font-size:12px;letter-spacing:.12em;color:#5A3A00;background:linear-gradient(#FFE08A,#F3B12B);padding:5px 14px;border-radius:6px;box-shadow:0 3px 0 #B8861A}
+.fj-rib::before,.fj-rib::after{content:"";position:absolute;top:6px;width:12px;height:18px;background:#D9961E;z-index:-1}
+.fj-rib::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.fj-rib::after{right:-8px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.final-node.fj .fj-shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;z-index:2;pointer-events:none}
+.final-node.fj .fj-shine::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(20deg);animation:fjShine 3.6s ease-in-out infinite}
+@keyframes fjShine{0%,60%{left:-60%}100%{left:130%}}
+.final-node.fj.locked{background:radial-gradient(circle at 50% 38%,#5E6A7A,#2E3644 70%);box-shadow:0 0 0 5px #A8A08A,0 0 0 8px #6E6656,0 8px 0 8px #4A4436,0 12px 22px 8px rgba(0,0,0,.25)}
+.final-node.fj.locked .fj-shine{display:none}.final-node.fj.locked .fj-wreath{filter:grayscale(1) brightness(.85);opacity:.75}.final-node.fj.locked .fj-rib{background:linear-gradient(#E6E0D0,#BDB59E);color:#4A4436;box-shadow:0 3px 0 #8A826E}
+.final-node.fj.locked .fj-rib::before,.final-node.fj.locked .fj-rib::after{background:#A39A82}
+.final-node.fj.ready{animation:fjPulse 2.4s ease-in-out infinite}
+@keyframes fjPulse{0%,100%{box-shadow:0 0 0 5px #F3C24A,0 0 0 8px #B8861A,0 8px 0 8px #7A5410,0 12px 22px 8px rgba(0,0,0,.28),0 0 0 0 rgba(255,214,90,.6)}50%{box-shadow:0 0 0 5px #F3C24A,0 0 0 8px #B8861A,0 8px 0 8px #7A5410,0 12px 22px 8px rgba(0,0,0,.28),0 0 0 22px rgba(255,214,90,0)}}
+.final-node.fj.won{background:radial-gradient(circle at 50% 38%,#FFE08A,#E0901A 70%)}
+.final-wrap.fjw>b{font-size:0;margin-top:26px}.final-wrap.fjw>b .fw-act{font-size:12.5px;opacity:.85;letter-spacing:.02em}
+.final-wrap.fjw>small{display:none}.final-wrap.fjw.won>small{display:block;font-size:12px}
+@media (prefers-reduced-motion:reduce){.final-node.fj .fj-shine::after,.final-node.fj.ready{animation:none}}
 /* ===== path gates ===== */
 .dk-t.lk{opacity:.55;position:relative}
 .dk-lk{position:absolute;top:-4px;right:-2px;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--surface);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.2);display:grid;place-items:center}
@@ -11596,15 +11695,88 @@ sbnUpdate=function(){const b=$('#sbn');if(!b)return;const ms=$$('#main .usec, #m
   return ls0.apply(this,arguments)}}
 /* join each act's map to the next with a gradient strip that holds the Final Journey and the next act's name */
 function firstColor(el){const m=(el&&el.style.background||'').match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/);return m?m[0]:null}
+const ACT_STEP=120;
+function roadPaths(sb){return sb?[...sb.querySelectorAll('.sb-road path')].filter(p=>!p.classList.contains('trail-gold')):[]}
 function joinActs(){const m=$('#main');if(!m||curPath()!=='events')return;
-  $$('#main .act-band').forEach((band,i)=>{const nx=band.nextElementSibling;if(nx&&nx.classList.contains('usec'))nx.classList.add('act-first');
+  $$('#main .act-band').forEach((band,key)=>{const nx0=band.nextElementSibling;if(nx0&&nx0.classList.contains('usec'))nx0.classList.add('act-first');
     const fw=band.previousElementSibling;if(!fw||!fw.classList.contains('final-wrap'))return;
     let gap=band.parentElement.classList.contains('act-gap')?band.parentElement:null;
-    if(!gap){gap=document.createElement('div');gap.className='act-gap';fw.before(gap);gap.append(fw,band)}
-    const pu=gap.previousElementSibling,psb=pu&&$('.sb',pu)?[...pu.querySelectorAll('.sb')].pop():null,nsb=nx&&nx.classList.contains('usec')?$('.sb',nx):null;
-    const top=(psb&&(psb.style.getPropertyValue('--g')||getComputedStyle(psb).getPropertyValue('--g')))||'var(--bg)',bot=(nsb&&firstColor(nsb))||top;
-    gap.style.background=`linear-gradient(to bottom,${top},${bot})`;if(psb)psb.classList.add('join-b');if(nsb)nsb.classList.add('join-t')})}
+    if(!gap){gap=document.createElement('div');gap.className='act-gap';fw.before(gap);gap.append(fw,band);
+      gap.insertAdjacentHTML('afterbegin','<svg class="ag-road" preserveAspectRatio="none" aria-hidden="true"></svg>')}
+    const pu=gap.previousElementSibling,nu=gap.nextElementSibling;if(!pu||!nu||!pu.classList.contains('usec')||!nu.classList.contains('usec'))return;
+    const psb=[...pu.querySelectorAll('.sb')].pop(),nsb=$('.sb',nu),stopsP=$$('.sb-stop',psb),stopN=$('.sb-stop',nsb);if(!psb||!nsb||!stopsP.length||!stopN)return;
+    const S=ACT_STEP,H=2*S,cy=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2},btn=st=>st.querySelector('button,.chest-node,[data-level]')||st;
+    const chestB=btn(stopsP[stopsP.length-1]),firstB=btn(stopN),fin=$('.final-node',gap),sign=$('.ad-row b',band);
+    /* reset, then place: final medallion at chest+S, act sign at chest+2S, first lesson of the next act at chest+3S */
+    gap.style.marginTop='0px';nu.style.marginTop='0px';band.style.top='';gap.style.height=H+'px';
+    const chestY=cy(chestB),pBot=psb.getBoundingClientRect().bottom;
+    gap.style.marginTop=Math.round(chestY+S/2-pBot)+'px';
+    gap.style.marginTop=Math.round(parseFloat(gap.style.marginTop)+(chestY+S-cy(fin)))+'px';
+    band.style.top=Math.round(band.offsetTop+(chestY+2*S-cy(sign)))+'px';
+    const gTop=gap.getBoundingClientRect().top;
+    nu.style.marginTop=Math.round(chestY+3*S-cy(firstB))+'px';
+    const nTop=nsb.getBoundingClientRect().top;
+    gap.style.setProperty('--fill',Math.max(0,Math.round(nTop-gTop))+'px');
+    const g=psb.style.getPropertyValue('--g')||getComputedStyle(psb).getPropertyValue('--g')||'var(--bg)';gap.style.setProperty('--gc',g.trim());
+    /* road: extend the previous map's road to its bottom, then draw the gap's segment the same way */
+    const vb=(psb.querySelector('.sb-road')||{}).getAttribute?psb.querySelector('.sb-road').getAttribute('viewBox').split(' ').map(Number):null;
+    if(vb&&!psb._ext){psb._ext=1;roadPaths(psb).forEach(pth=>{pth.setAttribute('d',pth.getAttribute('d')+` L50 ${vb[3]}`)})}
+    const ar=$('.ag-road',gap),src=roadPaths(psb);ar.setAttribute('viewBox',`0 0 100 ${H}`);
+    /* same winding curve the maps use: through the medallion, a gentle swing under the act sign, into the next act's road */
+    const gT=gap.getBoundingClientRect().top,fy=cy(fin)-gT,sy=cy(sign)-gT,startY=psb.getBoundingClientRect().bottom-gT;
+    const nr=roadPaths(nsb)[0],m0=nr&&(nr.getAttribute('d')||'').match(/^M\s*([\d.]+)\s+([\d.]+)/),endX=m0?+m0[1]:50,endY=nsb.getBoundingClientRect().top-gT+(m0?+m0[2]:0);
+    const swing=(key%2?-1:1)*12,pts=[[50,startY],[50,fy],[50+swing,sy],[endX,endY]];let d=`M50 ${startY.toFixed(1)}`;
+    for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x,y]=pts[k],mm=((y0+y)/2).toFixed(1);d+=` C${x0} ${mm} ${x} ${mm} ${x} ${y.toFixed(1)}`}
+    ar.innerHTML=src.map(pth=>{const c=pth.cloneNode();c.setAttribute('d',d);return c.outerHTML}).join('');
+    psb.classList.add('join-b');nsb.classList.add('join-t')})}
 {const rpj=renderPathPage;renderPathPage=function(){const r=rpj.apply(this,arguments);joinActs();setTimeout(joinActs,80);setTimeout(joinActs,600);return r}}
+/* ============ CHARACTERS AT PLAY: scattered spots, random facing, and something to do ============ */
+const CH_PROPS={
+ read:`<svg viewBox="0 0 40 24"><path d="M6 4h28v16H6z" fill="#F4EBD3" stroke="#C9A86A" stroke-width="1.2"/><rect x="2" y="2" width="6" height="20" rx="3" fill="#C9A06A"/><rect x="32" y="2" width="6" height="20" rx="3" fill="#C9A06A"/><path d="M11 9h18M11 13h18M11 17h12" stroke="#8A6A3A" stroke-width="1.2"/></svg>`,
+ nap:`<svg viewBox="0 0 30 40"><text class="z1" x="4" y="36" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#fff">z</text><text class="z2" x="12" y="24" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#fff">z</text><text class="z3" x="20" y="12" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">Z</text></svg>`,
+ pray:`<svg viewBox="0 0 40 30"><g fill="#FFF1B8"><path class="tw1" d="M8 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="tw2" d="M30 4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/><path class="tw3" d="M22 20l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g></svg>`,
+ sing:`<svg viewBox="0 0 36 40"><g fill="#fff"><g class="n1"><ellipse cx="7" cy="32" rx="4" ry="3"/><path d="M10 32V18" stroke="#fff" stroke-width="2"/></g><g class="n2"><ellipse cx="22" cy="22" rx="4" ry="3"/><ellipse cx="32" cy="19" rx="4" ry="3"/><path d="M25 22V8l10-3v14" stroke="#fff" stroke-width="2" fill="none"/></g></g></svg>`,
+ sheep:`<svg viewBox="0 0 44 32"><g class="sh-b"><ellipse cx="24" cy="18" rx="15" ry="10" fill="#F6F2EA"/><circle cx="14" cy="13" r="6" fill="#F6F2EA"/><circle cx="22" cy="10" r="6" fill="#F6F2EA"/><circle cx="31" cy="12" r="6" fill="#F6F2EA"/></g><g class="sh-h"><ellipse cx="7" cy="20" rx="5" ry="6" fill="#4A423B"/><ellipse cx="3" cy="16" rx="3" ry="1.6" fill="#4A423B"/></g><path d="M16 26v5M30 26v5" stroke="#4A423B" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+ fire:`<svg viewBox="0 0 40 34"><ellipse cx="20" cy="28" rx="18" ry="5" fill="#FFB347" opacity=".35"/><path d="M8 30l24-6M8 24l24 6" stroke="#6B4226" stroke-width="3.4" stroke-linecap="round"/><path class="fl1" d="M20 26c-8-2-8-10-2-16 0 5 4 5 4 1 5 4 6 13-2 15z" fill="#FF7A2A"/><path class="fl2" d="M20 26c-4-1-4-6 0-9 0 3 3 3 2 0 3 3 3 8-2 9z" fill="#FFD24A"/></svg>`,
+ bird:`<svg viewBox="0 0 30 22"><g class="bd"><path d="M4 12q6-8 14-2q6-3 10 2q-6 0-8 4q-10 2-16-4z" fill="#5A8FD6"/><circle cx="21" cy="9" r="1.4" fill="#1A1A1A"/><path d="M26 10l4 1-4 1z" fill="#F3B12B"/><path class="wg" d="M10 10q2-8 8-6q-2 5-8 6z" fill="#3E6EB8"/></g></svg>`,
+ star:`<svg viewBox="0 0 30 30"><path class="tw1" d="M15 1l3.5 9 9.5 1-7.5 6 2.5 9.5-8-5.5-8 5.5 2.5-9.5-7.5-6 9.5-1z" fill="#FFE27A"/></svg>`,
+ jump:`<svg viewBox="0 0 40 16"><g fill="#FFE27A"><path class="tw1" d="M6 8l1.5 3.5L11 13l-3.5 1.5L6 18l-1.5-3.5L1 13l3.5-1.5z"/><path class="tw2" d="M34 2l1.5 3.5L39 7l-3.5 1.5L34 12l-1.5-3.5L29 7l3.5-1.5z"/></g></svg>`
+};
+const CH_ACTS=['wave','read','pace','nap','pray','sing','jump','sheep','fire','bird','star','dance'];
+const CH_PROP_AT={read:'left:13px;top:50px;width:40px',nap:'left:44px;top:-6px;width:26px',pray:'left:12px;top:-10px;width:42px',sing:'left:46px;top:4px;width:30px',sheep:'left:50px;top:66px;width:40px',
+  fire:'left:44px;top:72px;width:36px',bird:'left:20px;top:-8px;width:26px',star:'left:48px;top:-14px;width:24px',jump:'left:4px;top:78px;width:58px'};
+function chSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000}}
+/* characters stand in the open space where the road bows away, never beside Barley's lesson or his next stop */
+function chBows(sb){const stops=[...sb.querySelectorAll('.sb-stop')].map(st=>({el:st,x:parseFloat(st.style.left)||50,y:parseFloat(st.style.top)||0}));
+  const cur=sb.querySelector('.is-cur'),ci=cur?stops.findIndex(z=>z.el.contains(cur)):-1;
+  return stops.map((z,i)=>({...z,i})).filter(z=>z.x<=56&&!(ci>=0&&(z.i===ci||z.i===ci+1)))}
+function chScatter(){const used=new Map(),taken=new Map();
+  $$('#main .wm-ch[data-ch]').forEach(el=>{if(el._play)return;const c=el.dataset.ch,top0=parseFloat(el.style.top)||0,R=chSeed(c+'|'+Math.round(top0));
+    const sb=el.closest('.sb');if(!sb)return;el._play=1;const key=[...$$('#main .sb')].indexOf(sb),list=used.get(key)||[],tk=taken.get(key)||[];
+    let act=CH_ACTS[Math.floor(R()*CH_ACTS.length)];for(let k=0;k<CH_ACTS.length&&list.includes(act);k++)act=CH_ACTS[(CH_ACTS.indexOf(act)+1)%CH_ACTS.length];list.push(act);used.set(key,list);
+    /* pick the free bow nearest to where the character used to stand */
+    const bows=chBows(sb).filter(z=>!tk.includes(z.i)).sort((u,v)=>Math.abs(u.y-top0)-Math.abs(v.y-top0));
+    let x,y;if(bows.length){const z=bows[0];tk.push(z.i);taken.set(key,tk);x=Math.min(90,Math.max(z.x+30,74)+R()*6);y=z.y+18}else{x=84+R()*5;y=top0}
+    const flip=R()<.5,sc=(.88+R()*.16).toFixed(2);
+    el.style.left=x.toFixed(1)+'%';el.style.top=y+'px';el.style.setProperty('--chs',sc);el.style.setProperty('--ad',(R()*2.4).toFixed(2)+'s');
+    el.classList.add('play','act-'+act);if(flip)el.classList.add('flip');
+    if(CH_PROPS[act]){const pr=document.createElement('span');pr.className='wm-prop pr-'+act;pr.style.cssText=CH_PROP_AT[act];pr.innerHTML=CH_PROPS[act];pr.setAttribute('aria-hidden','true');el.insertBefore(pr,el.firstChild)}
+    el.setAttribute('aria-label',`${charName(c)}, ${({wave:'waving',read:'reading a scroll',pace:'pacing',nap:'taking a nap',pray:'praying',sing:'singing',jump:'jumping for joy',sheep:'tending a sheep',fire:'by a campfire',bird:'with a bird',star:'stargazing',dance:'dancing'})[act]}`)});
+  chMeetBarley()}
+/* when Barley is close, nearby characters turn toward him and wave hello */
+function chMeetBarley(){const bd=$('#main .buddy');if(!bd)return;const by=parseFloat(bd.style.top)||0,bx=parseFloat(bd.style.left)||50,sb=bd.closest('.sb');
+  $$('.wm-ch.play',sb||document).forEach(el=>{const y=parseFloat(el.style.top)||0;const near=Math.abs(y-by)<260;el.classList.toggle('meet',near);if(near){el.classList.toggle('flip',bx<parseFloat(el.style.left))}})}
+
+{const rpc=renderPathPage;renderPathPage=function(){const r=rpc.apply(this,arguments);chScatter();setTimeout(chScatter,700);return r}}
+/* dress every Final Journey node as a medallion: laurel wreath, shine and ribbon */
+const FJ_WREATH=(()=>{const leaf=(a,r)=>{const x=50+Math.cos(a)*r,y=50+Math.sin(a)*r,d=a*180/Math.PI+90;return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="7" transform="rotate(${d.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`};
+  let l='';for(let i=0;i<9;i++){const a=Math.PI*(0.62+i*0.085);l+=leaf(a,44)+leaf(Math.PI-a,44)}
+  return `<svg class="fj-wreath" viewBox="0 0 100 100" aria-hidden="true"><g fill="#6FBF5A" stroke="#3E7A30" stroke-width=".8">${l}</g><g fill="#F3B12B"><circle cx="50" cy="96" r="3"/></g></svg>`})();
+function dressFinals(){$$('#main .final-node[data-final]').forEach(n=>{if(n.classList.contains('fj'))return;n.classList.add('fj');if(!n.classList.contains('ready')&&!n.classList.contains('won'))n.classList.add('locked');
+  n.insertAdjacentHTML('afterbegin',FJ_WREATH+'<span class="fj-shine"></span>');n.insertAdjacentHTML('beforeend','<span class="fj-rib">FINAL JOURNEY</span>');
+  const w=n.closest('.final-wrap');if(w){w.classList.add('fjw');if(n.classList.contains('won'))w.classList.add('won')}})}
+{const rpf=renderPathPage;renderPathPage=function(){const r=rpf.apply(this,arguments);dressFinals();joinActs();setTimeout(joinActs,120);setTimeout(joinActs,700);return r}}
+addEventListener('resize',()=>{if(tab==='learn')joinActs()});
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','promise','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
