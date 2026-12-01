@@ -801,6 +801,8 @@ select.field{appearance:auto}
 @keyframes dAskEarR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(19deg)}}
 @keyframes dDustMini{0%{transform:scale(.5);opacity:.75}8%{transform:scale(1.25) translateY(-3px);opacity:0}9%,100%{transform:scale(.3);opacity:0}}
 @keyframes dDustPop{0%,62%{transform:scale(.3);opacity:0}70%{transform:scale(.6);opacity:.8}100%{transform:scale(1.35) translateY(-4px);opacity:0}}
+/* the tail now hangs on Barley's left, so it swings from its right-hand end */
+.mascot .d-tail{transform-origin:100% 0%}
 /* ===== Barley logo (top bar) ===== */
 .logo{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;min-width:0;cursor:pointer}
 .logo .mascot-mini{width:34px;height:34px;flex:none;transform-origin:50% 90%}
@@ -2257,9 +2259,9 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .comp.lv5 .comp-ring::before{left:-8px;top:-10px}.comp.lv5 .comp-ring::after{right:-6px;top:-16px;animation-delay:.7s}
 @media (prefers-reduced-motion:reduce){.comp.lv5 .comp-ring,.comp.lv5 .comp-ring::before,.comp.lv5 .comp-ring::after{animation:none}}
 /* ===== character art v2: Barley's palette and shading tones ===== */
-:root{--d-hide:#ADA5AE;--d-line:#5F566A;--d-mane:#463B48;--d-muzzle:#F6EDE2;--d-shade:#8E8598;--d-muzzle-s:#E3D3C6;--d-hl:rgba(255,255,255,.42)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--d-hide:#A199A4;--d-line:#4B4356;--d-mane:#3A3040;--d-muzzle:#EDE2D4;--d-shade:#817889;--d-muzzle-s:#D6C6B8;--d-hl:rgba(255,255,255,.32)}}
-:root[data-theme="dark"]{--d-hide:#A199A4;--d-line:#4B4356;--d-mane:#3A3040;--d-muzzle:#EDE2D4;--d-shade:#817889;--d-muzzle-s:#D6C6B8;--d-hl:rgba(255,255,255,.32)}
+:root{--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}}
+:root[data-theme="dark"]{--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}
 /* ===== motion rig: no two characters breathe or blink in step; walk cycles ===== */
 .cf .cf-eyes{animation-delay:var(--bk,0s)}
 .cf:not(.m-cheer,.m-kind,.m-ask,.wm-ch.play *) :is(.cf-all,.cf-shadow,.cf-arm,.cf-robe,.cf-head){animation-delay:var(--ph,0s)}
@@ -2451,13 +2453,13 @@ const SFX=(()=>{
 const D_INK='#2A2420';
 function barleyFace(m){
   const cheeks='<ellipse cx="46" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/><ellipse cx="94" cy="68" rx="6" ry="3.5" fill="#F28B8B" opacity=".7"/>';
-  const eye=(x,r,p)=>`<circle cx="${x}" cy="54" r="${r}" fill="#fff" stroke="var(--d-line)" stroke-width="1.5"/><circle cx="${x+1}" cy="55.2" r="${p}" fill="${D_INK}"/><circle cx="${x+2.8}" cy="52.4" r="${p*.42}" fill="#fff"/><circle cx="${x-1.2}" cy="57.8" r="${p*.17}" fill="#fff" opacity=".85"/>`;
+  const eye=(x,r,p)=>`<circle cx="${x}" cy="53" r="${r}" fill="#fff" stroke="#3A3440" stroke-width="1.6"/><circle cx="${x+.6}" cy="54.4" r="${p}" fill="#1F1B24"/><circle cx="${x-p*.35}" cy="${54.4-p*.42}" r="${p*.42}" fill="#fff"/><circle cx="${x+p*.45}" cy="${54.4+p*.4}" r="${p*.16}" fill="#fff" opacity=".9"/>`;
   const shut=x=>`<path d="M${x-7} 56q7-9 14 0" stroke="${D_INK}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
   const eyes={
-    happy:[eye(58,9.4,6),eye(82,9.4,6)],
+    happy:[eye(57,10.2,7.4),eye(83,10.2,7.4)],
     closed:[shut(58),shut(82)],
-    big:[eye(58,11.2,7),eye(82,11.2,7)],
-    soft:[eye(58,8.6,5.4)+`<path d="M49 46l12 -4" stroke="${D_INK}" stroke-width="2.6" stroke-linecap="round"/>`,eye(82,8.6,5.4)+`<path d="M91 46l-12 -4" stroke="${D_INK}" stroke-width="2.6" stroke-linecap="round"/>`]
+    big:[eye(57,11.6,8.4),eye(83,11.6,8.4)],
+    soft:[eye(57,9.4,6.6)+`<path d="M49 46l12 -4" stroke="${D_INK}" stroke-width="2.6" stroke-linecap="round"/>`,eye(83,9.4,6.6)+`<path d="M91 46l-12 -4" stroke="${D_INK}" stroke-width="2.6" stroke-linecap="round"/>`]
   };
   const teeth='<rect x="65" y="83" width="4.6" height="5" rx="1" fill="#fff"/><rect x="70.4" y="83" width="4.6" height="5" rx="1" fill="#fff"/>';
   const mouth={
@@ -2503,26 +2505,28 @@ function homeCard(){
    <div class="home-r"><div class="lvl"><span class="label">Level ${lv+1} · ${LEVEL_N[lv]} · ${LEVEL_STAGE(lv)}</span><div class="xpbar"><i style="width:${pct}%"></i></div><small>${hi>lo?`${S.xp-lo} / ${hi-lo} XP to Level ${lv+2}`:'Top level reached'}</small></div>
    <div class="goal">${ring(gp)}<div><b>${g}/${S.goal}</b><small>Daily XP</small></div></div></div></div>`;
 }
-const dEars=(inner=true)=>`<g class="d-ear l"><g transform="rotate(-17 50 24)"><ellipse cx="50" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/>${inner?'<ellipse cx="50" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/>':''}<ellipse cx="50" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g>
-  <g class="d-ear r"><g transform="rotate(17 90 24)"><ellipse cx="90" cy="24" rx="9.5" ry="22" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2.5"/>${inner?'<ellipse cx="90" cy="27" rx="4.6" ry="15" fill="#F4B8C6"/>':''}<ellipse cx="90" cy="5" rx="5" ry="3.4" fill="var(--d-mane)"/></g></g>`;
+const dEars=(inner=true)=>`<g class="d-ear l"><g transform="rotate(-12 52 27)"><ellipse cx="52" cy="27" rx="10.5" ry="24" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/>${inner?'<ellipse cx="52" cy="29" rx="5.4" ry="16.5" fill="#F2A9B8"/>':''}</g></g>
+  <g class="d-ear r"><g transform="rotate(12 88 27)"><ellipse cx="88" cy="27" rx="10.5" ry="24" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/>${inner?'<ellipse cx="88" cy="29" rx="5.4" ry="16.5" fill="#F2A9B8"/>':''}</g></g>`;
 const dMane=`<g class="d-mane"><ellipse cx="62" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(-24 62 35)"/><ellipse cx="78" cy="35" rx="5.5" ry="9" fill="var(--d-mane)" transform="rotate(24 78 35)"/><ellipse cx="70" cy="32" rx="6" ry="10.5" fill="var(--d-mane)"/><path d="M66 30q12 3 10 16q-3-8-12-10z" fill="var(--d-mane)"/></g>`;
 let lastBray=0;
 function barley(cls='',mood='happy'){
   const c=cls.split(' ');
   if(mood==='cheer'&&(c.includes('pop-in')||c.includes('hop'))&&Date.now()-lastBray>4000){lastBray=Date.now();setTimeout(()=>SFX.heehaw(),350)}
-  const straw=(mood==='happy'||mood==='proud')?`<g class="d-straw"><path d="M80 84L106 72" stroke="#D9A43A" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="104" cy="71" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 104 71)"/><ellipse cx="108" cy="68" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-25 108 68)"/><ellipse cx="105" cy="66" rx="3.2" ry="1.6" fill="#F3B12B" transform="rotate(-60 105 66)"/></g>`:'';
-  const leg=(x,k)=>`<g class="${k?'d-kick':'d-leg'} lg${x}"><rect x="${x}" y="114" width="10" height="18" rx="4.5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="${x+5.5}" y="115.5" width="3.2" height="10" rx="1.6" fill="var(--d-shade)"/><rect x="${x}" y="126" width="10" height="6" rx="2.5" fill="var(--d-mane)"/></g>`;
-  return `<svg class="mascot m-${mood} ${cls}" viewBox="0 0 140 140" aria-hidden="true" style="--bk:${(-Math.random()*4.6).toFixed(2)}s">
+  const straw=(mood==='happy'||mood==='proud')?`<g class="d-straw"><path d="M80 84Q94 79 110 70" stroke="#D9A43A" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="70" rx="3.8" ry="1.9" fill="#F3B12B" transform="rotate(-28 108 70)"/><ellipse cx="103" cy="73.5" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-48 103 73.5)"/><ellipse cx="103" cy="69" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-8 103 69)"/><ellipse cx="112" cy="66.5" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-50 112 66.5)"/></g>`:'';
+  const hind=(x,k,side)=>`<g class="${k?'d-kick':'d-leg'} lg${x}"><ellipse cx="${side<0?47:93}" cy="117" rx="13" ry="12" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><ellipse cx="${side<0?41:99}" cy="130" rx="8.5" ry="4.6" fill="var(--d-mane)"/></g>`;
+  const front=x=>`<g class="d-leg lg${x}"><rect x="${x}" y="110" width="10" height="21" rx="5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="${x}" y="125" width="10" height="7" rx="3.2" fill="var(--d-mane)"/></g>`;
+  return `<svg class="mascot m-${mood} ${cls}" viewBox="0 0 140 140" aria-hidden="true" style="--bk:${(-Math.random()*4.6).toFixed(2)}s;--d-hide:#9E9AA8;--d-shade:#8A8695;--d-muzzle:#F7EFE3;--d-muzzle-s:#E8DCCD;--d-mane:#4A4652;--d-line:#6E6979;--d-hl:rgba(255,255,255,.32)">
     <ellipse class="d-shadow" cx="70" cy="133" rx="38" ry="5.5" fill="currentColor" opacity=".13"/>
     <g class="d-dust" fill="var(--d-muzzle)" stroke="var(--d-line)" stroke-width="1.2"><circle cx="34" cy="129" r="5"/><circle cx="26" cy="124" r="3"/><circle cx="106" cy="129" r="5"/><circle cx="114" cy="124" r="3"/></g>
-    <g class="d-tail"><path d="M99 99q15 1 17 17" stroke="var(--d-hide)" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="119" rx="4.5" ry="7.5" fill="var(--d-mane)"/></g>
-    ${leg(44,0)}${leg(57,0)}${leg(73,0)}${leg(86,1)}
-    <ellipse cx="70" cy="106" rx="33" ry="21" fill="var(--d-hide)"/><path d="M38.4 112A33 21 0 0 0 101.6 112A31.6 11 0 0 1 38.4 112Z" fill="var(--d-shade)"/><ellipse cx="70" cy="106" rx="33" ry="21" fill="none" stroke="var(--d-line)" stroke-width="2.5"/><path d="M45 97Q53 88.5 65 86.5" stroke="var(--d-hl)" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="70" cy="113" rx="19" ry="10" fill="var(--d-muzzle)"/>
+    <g class="d-tail"><path d="M48 116q-17 2-20 13" stroke="var(--d-hide)" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="129" rx="4.6" ry="7" fill="var(--d-mane)" transform="rotate(24 26 129)"/></g>
+    ${hind(44,0,-1)}${hind(86,1,1)}
+    <ellipse cx="70" cy="106" rx="27" ry="23" fill="var(--d-hide)"/><path d="M84 86A27 23 0 0 1 70 129A22 23 0 0 0 84 86Z" fill="var(--d-shade)"/><ellipse cx="70" cy="106" rx="27" ry="23" fill="none" stroke="var(--d-line)" stroke-width="2"/>
+    <ellipse cx="70" cy="109" rx="17" ry="17.5" fill="var(--d-muzzle)"/><path d="M80 95A17 17.5 0 0 1 70 126.5A13 16 0 0 0 80 95Z" fill="var(--d-muzzle-s)"/>
+    ${front(57)}${front(73)}
     <g class="d-head">
       ${dEars()}
-      <ellipse cx="70" cy="58" rx="29" ry="27" fill="var(--d-hide)"/><path d="M70 31A29 27 0 0 1 70 85A20 27 0 0 0 70 31Z" fill="var(--d-shade)" opacity=".75"/><ellipse cx="70" cy="58" rx="29" ry="27" fill="none" stroke="var(--d-line)" stroke-width="2.5"/><path d="M46.5 52Q47.5 39 60 33.5" stroke="var(--d-hl)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <ellipse cx="70" cy="79" rx="23" ry="15" fill="var(--d-muzzle)" stroke="var(--d-line)" stroke-width="2"/><path d="M87 72A23 15 0 0 1 70 94A19 13 0 0 0 87 72Z" fill="var(--d-muzzle-s)"/>
+      <ellipse cx="70" cy="57" rx="35" ry="31" fill="var(--d-hide)"/><path d="M70 26A35 31 0 0 1 70 88A25 31 0 0 0 70 26Z" fill="var(--d-shade)" opacity=".6"/><ellipse cx="70" cy="57" rx="35" ry="31" fill="none" stroke="var(--d-line)" stroke-width="2"/><path d="M42 54Q43 39 56 32" stroke="var(--d-hl)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="70" cy="77" rx="27" ry="15.5" fill="var(--d-muzzle)" stroke="var(--d-line)" stroke-width="1.8"/><path d="M93 69A27 15.5 0 0 1 70 92.5A22 13 0 0 0 93 69Z" fill="var(--d-muzzle-s)"/>
       ${dMane}${barleyFace(mood)}${straw}
     </g>
     ${barleyExtras(mood)}

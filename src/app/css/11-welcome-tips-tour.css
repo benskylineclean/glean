@@ -92,9 +92,9 @@
 .comp.lv5 .comp-ring::before{left:-8px;top:-10px}.comp.lv5 .comp-ring::after{right:-6px;top:-16px;animation-delay:.7s}
 @media (prefers-reduced-motion:reduce){.comp.lv5 .comp-ring,.comp.lv5 .comp-ring::before,.comp.lv5 .comp-ring::after{animation:none}}
 /* ===== character art v2: Barley's palette and shading tones ===== */
-:root{--d-hide:#ADA5AE;--d-line:#5F566A;--d-mane:#463B48;--d-muzzle:#F6EDE2;--d-shade:#8E8598;--d-muzzle-s:#E3D3C6;--d-hl:rgba(255,255,255,.42)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--d-hide:#A199A4;--d-line:#4B4356;--d-mane:#3A3040;--d-muzzle:#EDE2D4;--d-shade:#817889;--d-muzzle-s:#D6C6B8;--d-hl:rgba(255,255,255,.32)}}
-:root[data-theme="dark"]{--d-hide:#A199A4;--d-line:#4B4356;--d-mane:#3A3040;--d-muzzle:#EDE2D4;--d-shade:#817889;--d-muzzle-s:#D6C6B8;--d-hl:rgba(255,255,255,.32)}
+:root{--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}}
+:root[data-theme="dark"]{--d-hide:#9E9AA8;--d-line:#6E6979;--d-mane:#4A4652;--d-muzzle:#F7EFE3;--d-shade:#8A8695;--d-muzzle-s:#E8DCCD;--d-hl:rgba(255,255,255,.32)}
 /* ===== motion rig: no two characters breathe or blink in step; walk cycles ===== */
 .cf .cf-eyes{animation-delay:var(--bk,0s)}
 .cf:not(.m-cheer,.m-kind,.m-ask,.wm-ch.play *) :is(.cf-all,.cf-shadow,.cf-arm,.cf-robe,.cf-head){animation-delay:var(--ph,0s)}

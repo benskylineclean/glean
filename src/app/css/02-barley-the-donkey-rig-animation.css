@@ -190,3 +190,5 @@
 @keyframes dAskEarR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(19deg)}}
 @keyframes dDustMini{0%{transform:scale(.5);opacity:.75}8%{transform:scale(1.25) translateY(-3px);opacity:0}9%,100%{transform:scale(.3);opacity:0}}
 @keyframes dDustPop{0%,62%{transform:scale(.3);opacity:0}70%{transform:scale(.6);opacity:.8}100%{transform:scale(1.35) translateY(-4px);opacity:0}}
+/* the tail now hangs on Barley's left, so it swings from its right-hand end */
+.mascot .d-tail{transform-origin:100% 0%}

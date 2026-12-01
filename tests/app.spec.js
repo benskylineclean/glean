@@ -111,6 +111,19 @@ test('the cast and Barley look right', async ({ page }) => {
   await expect(page.locator('#gallery')).toHaveScreenshot('cast.png');
 });
 
+test('Barley looks right in every mood', async ({ page }) => {
+  await boot(page);
+  await expect(page.locator('.is-cur')).toBeVisible();
+  await page.evaluate(() => {
+    const g = document.createElement('div'); g.id = 'barleys';
+    g.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#CFE8C9;display:flex;flex-wrap:wrap;align-content:flex-start;padding:6px';
+    g.innerHTML = ['happy', 'cheer', 'wow', 'kind', 'proud'].map(m => `<div style="width:120px">${barley('', m)}</div>`).join('');
+    g.querySelectorAll('svg').forEach(s => { s.style.width = '100%'; s.style.height = 'auto' });
+    document.body.appendChild(g);
+  });
+  await expect(page.locator('#barleys')).toHaveScreenshot('barley.png');
+});
+
 test('works offline after one visit, and clears the old hand-versioned caches', async ({ page, context, browserName }) => {
   test.skip(browserName === 'webkit', 'Playwright WebKit does not run service workers');
   await boot(page);
