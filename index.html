@@ -2063,6 +2063,11 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 @media (prefers-reduced-motion:reduce){.wm-ch.play *,.wm-ch.play{animation:none!important}}
 .ag-road path{stroke-dasharray:none;fill:none!important}.ag-road path:nth-child(1){stroke:rgba(255,255,255,.14)!important;stroke-width:7px!important;opacity:1!important}.ag-road path:nth-child(2){stroke:rgba(255,255,255,.6)!important;stroke-width:3px!important;stroke-dasharray:.1 11!important;stroke-linecap:round;opacity:1!important}.ag-road path:nth-child(n+3){display:none}
 .set-prog{display:block;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.set-next{display:block;margin-top:8px;font-weight:700}
+.lsc.calm .ls-v{opacity:.92}
+.lsc.calm .la{opacity:.55}
+.wm-ch.play.lside .wm-say{transform:translateX(-16%) scale(.6);transform-origin:16% 100%}
+.wm-ch.play.lside .wm-say::after{left:20%}
+.wm-ch.play.lside.act-sheep .pr-sheep{left:-28px!important}.wm-ch.play.lside.act-fire .pr-fire{left:-14px!important}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -11656,6 +11661,25 @@ Object.assign(LSV,{
  newcreation:`<circle class="ls-glow" cx="80" cy="48" r="40" fill="#FFF6D0" opacity=".7"/><path d="M0 104h160v16H0z" fill="#7FCB6A"/><g fill="#F7E6B0" stroke="#E0B85A" stroke-width="1.2"><rect x="52" y="56" width="56" height="48"/><rect x="72" y="40" width="16" height="64"/></g><path d="M72 104q4 8-6 16h28q-10-8-6-16z" fill="#7FD0F0"/><g transform="translate(26 104)"><path d="M0 0v-22" stroke="#7A4A2A" stroke-width="4"/><circle cx="0" cy="-30" r="14" fill="#4FAE5A"/><circle class="ls-tw" cx="4" cy="-32" r="2.5" fill="#F3B12B"/></g>`
 });
 Object.assign(LSP,{palace:['#B98AD0','#8A5A3A','sparkle'],exile:['#F2C58A','#C9A06A','dust'],pentecost:['#FFB878','#8A6A4A','embers'],journey:['#A8DCF0','#C9A06A','birds'],newcreation:['#BFF0F4','#6FBF5A','sparkle']});
+/* calm story maps: one sky-to-ground fade per act, a vignette on every other lesson, one gentle ambient layer */
+{const pl0=paintLandscapes;paintLandscapes=function(){
+  const story=$$('#main .sb').filter(sb=>!sb.dataset.ls&&!sb.classList.contains('wm-beliefs')&&!sb.classList.contains('wm-books')&&curPath()==='events');
+  if(!story.length)return pl0.apply(this,arguments);
+  let prev=null;
+  for(const sb of $$('#main .sb')){if(sb.dataset.ls){prev=sb.style.getPropertyValue('--g')||prev;continue}sb.dataset.ls=1;
+    const stops=[...sb.querySelectorAll('.sb-stop')].map(st=>{const b=st.querySelector('[data-level]');return {y:parseFloat(st.style.top),x:parseFloat(st.style.left),id:b?+b.dataset.level:null}});
+    const zones=stops.filter(z=>z.id).map(z=>({...z,k:LSV[SCENE_OF(z.id)]?SCENE_OF(z.id):'hills'}));if(!zones.length)continue;
+    const H=sb.offsetHeight,home=LSP[zones[0].k],sky=home[0],gnd=home[1];
+    const mid=`color-mix(in srgb,${sky} 55%,${gnd})`;
+    const grad=[`${prev||sky} 0px`,`${sky} 150px`,`${mid} ${Math.round(H*.45)}px`,`${gnd} ${Math.round(H*.8)}px`,`${gnd} ${H}px`];
+    sb.style.background=`linear-gradient(to bottom,${grad.join(',')})`;sb.style.setProperty('--g',gnd);prev=gnd;
+    sb.querySelectorAll('.sb-sky,.sb-fade,.sb-deco').forEach(e=>e.remove());
+    let html='';zones.forEach((z,i)=>{if(i%2)return;const left=z.x>=50,vx=left?2:52;
+      html+=`<span class="ls-v ${left?'l':'r'}" style="left:${vx}%;top:${z.y-86}px">${'<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+LSV[z.k]+'</svg>'}</span>`});
+    const kind=home[2],amb=lsAmb(kind,40,H-80,zones[0].id).split('</span>').filter((_,i)=>i%2===0).join('</span>');
+    html+=amb;
+    sb.insertAdjacentHTML('afterbegin',`<div class="lsc calm">${html}</div>`)}
+  return pl0.apply(this,arguments)}}
 /* ============ ONE STORY: all 8 acts on a single scrolling path ============ */
 const ACT_SKY=['linear-gradient(135deg,#1F6E4A,#5DBB63)','linear-gradient(135deg,#7A4A1E,#E0A04C)','linear-gradient(135deg,#1E4E8C,#3FA1D9)','linear-gradient(135deg,#5A2E8C,#B07AE0)','linear-gradient(135deg,#3A3F5C,#8A8FB5)','linear-gradient(135deg,#2B2A6B,#E98A4E)','linear-gradient(135deg,#8C2E3A,#E0645A)','linear-gradient(135deg,#0E6E73,#F3B12B)'];
 function actBand(t,ai){const lk=t.play&&actLocked(t.play),pv=lk?TRACKS.find(x=>x.play===actPrev(t.play)):null;
@@ -11751,16 +11775,19 @@ const CH_PROP_AT={read:'left:13px;top:50px;width:40px',nap:'left:44px;top:-6px;w
   fire:'left:44px;top:72px;width:36px',bird:'left:20px;top:-8px;width:26px',star:'left:48px;top:-14px;width:24px',jump:'left:4px;top:78px;width:58px'};
 function chSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000}}
 /* characters stand in the open space where the road bows away, never beside Barley's lesson or his next stop */
-function chBows(sb){const stops=[...sb.querySelectorAll('.sb-stop')].map(st=>({el:st,x:parseFloat(st.style.left)||50,y:parseFloat(st.style.top)||0}));
-  const cur=sb.querySelector('.is-cur'),ci=cur?stops.findIndex(z=>z.el.contains(cur)):-1;
-  return stops.map((z,i)=>({...z,i})).filter(z=>z.x<=56&&!(ci>=0&&(z.i===ci||z.i===ci+1)))}
+function chBows(sb){const all=[...sb.querySelectorAll('.sb-stop')],lessons=all.filter(st=>st.querySelector('[data-level]'));
+  const cur=sb.querySelector('.is-cur'),ci=cur?lessons.findIndex(st=>st.contains(cur)):-1;
+  return lessons.map((st,i)=>({el:st,i,x:parseFloat(st.style.left)||50,y:parseFloat(st.style.top)||0}))
+    .filter(z=>!(ci>=0&&(z.i===ci||z.i===ci+1))&&(z.x<=56||z.x>=62)).map(z=>({...z,side:z.x<=56?'r':'l',calm:z.i%2===1}))}
 function chScatter(){const used=new Map(),taken=new Map();
   $$('#main .wm-ch[data-ch]').forEach(el=>{if(el._play)return;const c=el.dataset.ch,top0=parseFloat(el.style.top)||0,R=chSeed(c+'|'+Math.round(top0));
     const sb=el.closest('.sb');if(!sb)return;el._play=1;const key=[...$$('#main .sb')].indexOf(sb),list=used.get(key)||[],tk=taken.get(key)||[];
     let act=CH_ACTS[Math.floor(R()*CH_ACTS.length)];for(let k=0;k<CH_ACTS.length&&list.includes(act);k++)act=CH_ACTS[(CH_ACTS.indexOf(act)+1)%CH_ACTS.length];list.push(act);used.set(key,list);
     /* pick the free bow nearest to where the character used to stand */
-    const bows=chBows(sb).filter(z=>!tk.includes(z.i)).sort((u,v)=>Math.abs(u.y-top0)-Math.abs(v.y-top0));
-    let x,y;if(bows.length){const z=bows[0];tk.push(z.i);taken.set(key,tk);x=Math.min(90,Math.max(z.x+30,74)+R()*6);y=z.y+18}else{x=84+R()*5;y=top0}
+    const lastSide=(taken.get('side'+key)||'l'),want=lastSide==='l'?'r':'l';
+    const bows=chBows(sb).filter(z=>!tk.includes(z.i)).sort((u,v)=>(v.calm-u.calm)||((v.side===want)-(u.side===want))||(Math.abs(u.y-top0)-Math.abs(v.y-top0)));
+    let x,y;if(bows.length){const z=bows[0];tk.push(z.i);taken.set(key,tk);taken.set('side'+key,z.side);
+      x=z.side==='r'?Math.min(90,Math.max(z.x+30,74)+R()*6):Math.max(29,Math.min(z.x-33,40)-R()*4);y=z.y+18;el.classList.toggle('lside',z.side==='l')}else{x=84+R()*5;y=top0}
     const flip=R()<.5,sc=(.88+R()*.16).toFixed(2);
     el.style.left=x.toFixed(1)+'%';el.style.top=y+'px';el.style.setProperty('--chs',sc);el.style.setProperty('--ad',(R()*2.4).toFixed(2)+'s');
     el.classList.add('play','act-'+act);if(flip)el.classList.add('flip');
