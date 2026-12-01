@@ -894,7 +894,7 @@ select.field{appearance:auto}
 .spine span{writing-mode:vertical-rl;font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.35);max-height:100%;overflow:hidden}
 .spine.started,.spine.full{filter:none}
 .spine:hover{transform:translateY(-4px)}
-.spine .prog{position:absolute;left:3px;bottom:0;width:4px;background:var(--gold);border-radius:2px 2px 0 0}
+.spine .prog{position:absolute;left:3px;top:0;width:5px;background:var(--gold);border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%);box-shadow:0 0 3px rgba(0,0,0,.25)}
 .spine.full{box-shadow:inset -4px 0 0 rgba(0,0,0,.16),inset 0 6px 0 var(--gold),inset 0 -6px 0 var(--gold)}
 .spine .done{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gold)}
 /* ===== Full-body animated Bible characters ===== */
