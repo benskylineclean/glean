@@ -4,3 +4,5 @@ Credits:
 - Interface sounds: Kenney (kenney.nl), CC0.
 - GSAP by GreenSock, standard license.
 - QR codes: qrcode-generator (MIT).
+- Bible places: OpenBible.info Bible Geocoding Data, CC-BY.
+- Original words: Strong's Concordance (public domain), JSON by Open Scriptures, CC-BY-SA.
