@@ -9164,15 +9164,8 @@ const HAP=(()=>{
   for(const [fn,k] of Object.entries(MAP))if(typeof SFX[fn]==='function'){const f0=SFX[fn];SFX[fn]=function(){HAP.play(k);return f0.apply(this,arguments)}}}
 /* setting: Vibration on/off, next to Read questions aloud */
 {const lc0=learnerCard;learnerCard=function(){const h=lc0.apply(this,arguments),on=S.haptics!==false;
-  return h.slice(0,-6)+`<button class="row lrn-row" id="lrnHap" role="switch" aria-checked="${on}"><span style="flex:1;text-align:left"><b>Vibration</b><small>A little buzz for right and wrong answers, rewards and taps. Works on Android and on iPhone with iOS 18 or later.</small></span><span class="sw ${on?'on':''}"><i></i></span></button><button class="btn ghost small" id="hapTest" style="align-self:flex-start">Test vibration</button><small id="hapOut" style="display:block;color:var(--muted);font-weight:700;font-size:12px"></small><label class="hap-native" style="display:flex;align-items:center;gap:12px;margin-top:6px;font-weight:700;font-size:14px"><input type="checkbox" switch id="hapNative" style="width:52px;height:32px;accent-color:var(--primary)"><span>Flip this switch with your finger. Do you feel a tick?</span></label></div>`}}
-{const bl0=bindLearner;bindLearner=function(){const r=bl0.apply(this,arguments);const t=$('#hapTest');if(t){const run=e=>{if(e){e.preventDefault();e.stopPropagation()}
-    const inFrame=(()=>{try{return window.top!==window.self}catch(x){return true}})();
-    const info=`vibrate:${HAP.canVib?'yes':'no'} · switch:${HAP.iosSwitch?'yes':'no'} · frame:${inFrame?'yes':'no'}`;
-    let err='';try{const was=S.haptics;S.haptics=true;HAP.play('fanfare');S.haptics=was}catch(x){err=' · error: '+(x&&x.message||x)}
-    const msg=HAP.canVib?'You should feel a buzz.':HAP.overlay&&!inFrame?'You should feel a tick when you tap. On iPhone each tap gives one tick.':HAP.iosSwitch?'Ticks are blocked inside claude.ai. Open benskylineclean.github.io/barley in Safari.':'This browser doesn’t allow vibration.';void info;void err;
-    const box=$('#hapOut');if(box)box.textContent=msg;try{toast(msg)}catch(x){}};
-  t.onclick=run;t.addEventListener('touchend',e=>{run(e)},{passive:false})}
-  const b=$('#lrnHap');if(b)b.onclick=()=>{S.haptics=S.haptics===false;save();if(S.haptics!==false)HAP.play('success');SFX.tap();render()};return r}}
+  return h.slice(0,-6)+`<button class="row lrn-row" id="lrnHap" role="switch" aria-checked="${on}"><span style="flex:1;text-align:left"><b>Vibration</b><small>A little buzz for answers, rewards and taps. On iPhone, buttons give a tick when you open Barley from its website.</small></span><span class="sw ${on?'on':''}"><i></i></span></button></div>`}}
+{const bl0=bindLearner;bindLearner=function(){const r=bl0.apply(this,arguments);const b=$('#lrnHap');if(b)b.onclick=()=>{S.haptics=S.haptics===false;save();if(S.haptics!==false)HAP.play('success');SFX.tap();render()};return r}}
 
 
 /* iPhone haptics (iOS 26.5+): only a finger landing directly on a switch ticks. So tap-only controls carry an
