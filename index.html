@@ -1783,8 +1783,7 @@ body.kid .q{font-size:1.12em}body.kid .opt{font-size:17.5px}body.kid .say-btn{wi
 @keyframes buddyInL{to{opacity:1;transform:translateX(-22%) scale(1)}}
 @keyframes buddyOutL{from{opacity:1;transform:translateX(-22%) scale(1)}to{opacity:0;transform:translateX(-22%) translateY(-6px) scale(.9)}}
 .hap-host{position:relative}
-.hap-ov{position:absolute;inset:0;z-index:6;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hap-sw{position:absolute;left:0;top:0;margin:0;visibility:hidden}
+.hap-sw{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:.002;z-index:6;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -9176,23 +9175,21 @@ const HAP=(()=>{
   const b=$('#lrnHap');if(b)b.onclick=()=>{S.haptics=S.haptics===false;save();if(S.haptics!==false)HAP.play('success');SFX.tap();render()};return r}}
 
 
-/* iPhone haptics (iOS 26.5+): only a real finger tap on a switch ticks, so each tappable control carries an invisible
-   switch label. The tap lands on the label (the tick plays), and the control's own action runs right after. */
+/* iPhone haptics (iOS 26.5+): only a finger landing directly on a switch ticks. So tap-only controls carry an
+   invisible native switch on top: the tap flips it (tick), and the control's own action runs right after.
+   Scroll-heavy things (path stops, characters, cards) stay uncovered, because iOS won't scroll from a switch. */
 (function(){
   if((HAP.canVib||!HAP.iosSwitch)&&!/haptest/.test(location.search))return;
-  const SEL='.opt,.btn,.node,.tab,.dk-t,.chest-node,.evb-go,.dr-i,.stat,.me-av,.wm-ch,.buddy,.mi,.av-op,.av-sw,.av-cats button,.subtabs button,.seg button,.sbn-main,.sbn-guide,.lp,.cb-close,.final-node,.u-guide,.ph-edit,.ph-fig,.x,.jump';
+  const SEL='.opt,.btn,.tab,.dk-t,.chest-node,.evb-go,.dr-i,.stat,.me-av,.mi,.av-op,.av-sw,.av-cats button,.subtabs button,.seg button,.sbn-main,.sbn-guide,.cb-close,.final-node,.ph-edit,.x,.jump,.chip';
   const arm=root=>{const list=root.matches&&root.matches(SEL)?[root]:[];if(root.querySelectorAll)list.push(...root.querySelectorAll(SEL));
-    for(const el of list){if(el.querySelector(':scope>.hap-ov')||el.closest('.answer-line,.bank'))continue;
+    for(const el of list){if(el.querySelector(':scope>.hap-sw')||el.closest('.answer-line,.bank,.lesson-body .bank,#hapNative'))continue;
       if(getComputedStyle(el).position==='static')el.classList.add('hap-host');
-      const l=document.createElement('label');l.className='hap-ov';l.setAttribute('aria-hidden','true');
-      const s=document.createElement('input');s.type='checkbox';s.setAttribute('switch','');s.className='hap-sw';l.appendChild(s);el.appendChild(l)}};
+      const s=document.createElement('input');s.type='checkbox';s.setAttribute('switch','');s.className='hap-sw';s.tabIndex=-1;s.setAttribute('aria-hidden','true');el.appendChild(s)}};
   new MutationObserver(ms=>{if(S.haptics===false)return;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)arm(n)}).observe(document.body,{childList:true,subtree:true});
   arm(document.body);
-  document.addEventListener('click',e=>{const t=e.target;
-    if(t instanceof HTMLInputElement&&t.classList.contains('hap-sw')){e.stopImmediatePropagation();e.stopPropagation();return}
-    const l=t;if(!(l instanceof HTMLLabelElement)||!l.classList.contains('hap-ov'))return;
-    const host=l.parentElement;e.stopImmediatePropagation();e.stopPropagation();
-    if(S.haptics===false||!host||host.disabled){e.preventDefault();if(host&&!host.disabled)setTimeout(()=>host.click(),0);return}
+  document.addEventListener('click',e=>{const s=e.target;if(!(s instanceof HTMLInputElement)||!s.classList.contains('hap-sw'))return;
+    e.stopImmediatePropagation();e.stopPropagation();const host=s.parentElement;
+    if(!host||host.disabled||host.closest('[disabled]'))return;
     setTimeout(()=>{if(host.isConnected)host.click()},0)},true);
   HAP.overlay=true;
 })();
