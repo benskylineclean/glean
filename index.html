@@ -12103,7 +12103,7 @@ onboard=function(){
     const bk=$('#wlBack',ov);if(bk)bk.onclick=()=>{SFX.tap();step=0;draw()};
     $$('.ob-o',ov).forEach(b=>b.onclick=()=>{SFX.tap();who=b.dataset.v;draw()});
     const st=$('#wlStart',ov);if(st)st.onclick=()=>{SFX.tap();
-      S.learner=who||'adult';S.autoRead=S.learner==='kid';S.path='events';S.track='creation';S.onboarded=true;S.metBarley=true;S.tips={};save();
+      S.learner=who||'adult';S.autoRead=S.learner==='kid';S.path='events';S.track='creation';S.onboarded=true;S.metBarley=true;S.tips={};S.tourDue=true;S.toured=false;save();
       ov.remove();document.body.style.overflow='';learnView=null;tab='learn';render();scrollTo(0,0);
       const id=firstLessonId();if(id)setTimeout(()=>openJourney(id),350)}};
   draw()};
@@ -12124,7 +12124,7 @@ const TOUR=[
  {sel:()=>$('#main .chest-node'),h:'Chests and cards',p:'Finish a unit to open a chest. Chests hold Bible character cards. Collect extra copies (plus a few talents) to upgrade a card. Every card adds a lasting XP bonus, and higher levels add more.'},
  {sel:()=>$('.tabs [data-tab="league"]'),h:'League',p:'A friendly weekly XP race. You can also make a group with your family or church.'},
  {sel:()=>$('.tabs [data-tab="bible"]'),h:'Bible',p:'The whole Berean Standard Bible to read any time, with places, maps and word studies.'}];
-function tourStart(){if($('#tour'))return;let i=0;const ov=document.createElement('div');ov.id='tour';ov.className='tour';document.body.appendChild(ov);
+function tourStart(){if($('#tour'))return;S.toured=true;S.tourDue=false;save();let i=0;const ov=document.createElement('div');ov.id='tour';ov.className='tour';document.body.appendChild(ov);
   const show=()=>{const t=TOUR[i];let el=t.sel();if(!el){i++;return i<TOUR.length?show():end()}if(el.closest('.sb'))el.scrollIntoView({block:'center'});
     setTimeout(()=>{el=t.sel();const r=el?el.getBoundingClientRect():{left:innerWidth/2-40,top:innerHeight/2-40,width:80,height:80,bottom:innerHeight/2+40};
       const pad=8,below=r.top<innerHeight*.55;
@@ -12138,9 +12138,9 @@ function accountNudge(){try{if(!onCatalyst()||!ACCT.ready||ACCT.user||S.nudged)r
    <div class="list" style="width:100%"><button class="btn block" id="anUp">Make a free account</button><button class="btn ghost block" data-close>Not now</button></div></div>`,
    sc=>{$('#anUp',sc).onclick=()=>{closeSheet();openSignIn('up')}})}
 {const rpT=renderPathPage;renderPathPage=function(){const r=rpT.apply(this,arguments);try{
-  if(S.onboarded&&!S.toured&&S.done.length>=1&&curPath()==='events'&&!$('#lesson')&&!$('.scrim')&&!$('#splash')&&!$('#onboard'))setTimeout(()=>{if(!$('#lesson')&&!$('.scrim')&&tab==='learn')tourStart()},900)}catch(e){}return r}}
+  if(S.onboarded&&S.tourDue&&!S.toured&&S.done.length>=1&&curPath()==='events'&&!$('#lesson')&&!$('.scrim')&&!$('#splash')&&!$('#onboard'))setTimeout(()=>{if(!$('#lesson')&&!$('.scrim')&&tab==='learn')tourStart()},900)}catch(e){}return r}}
 /* existing players skip the tour and the nudge */
-if(S.onboarded&&S.done.length>1&&S.toured===undefined){S.toured=true}
+if(S.onboarded&&!S.tourDue&&!S.toured){S.toured=true}
 /* replay the tour from Settings */
 {const rTour=render;render=function(){const r=rTour.apply(this,arguments);try{if(tab==='collection'&&SUB.collection==='settings'&&!$('#main .tour-again')){
   $('#main').insertAdjacentHTML('beforeend',`<div class="panel tour-again"><span class="label" style="margin:0">New here?</span><p class="sub" style="margin:6px 0 10px;font-size:14px">Barley can show you around: the path, verses, levels, your character, cards and more.</p><button class="btn block" id="tourAgain">Show me around</button></div>`);
