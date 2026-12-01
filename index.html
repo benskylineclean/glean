@@ -2215,6 +2215,20 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 @keyframes compTrot{from{translate:0 0}to{translate:0 -6px}}
 .comp.homing{transition:left .45s cubic-bezier(.34,1.56,.64,1),top .45s cubic-bezier(.34,1.56,.64,1),opacity .2s}
 .chest-svg{overflow:visible}
+/* ===== companion as a full figure ===== */
+.comp.full{width:58px;height:81px;transform:translate(-50%,-92%)}
+.comp.full .comp-fig{position:relative;display:block;width:100%;height:100%;transform-origin:50% 100%}
+.comp.full .comp-fig svg{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
+.comp.full.hop .comp-fig{animation:compHop .6s var(--spring,ease)}
+.comp.full.following .comp-fig{animation:compTrot .24s ease-in-out infinite alternate}
+.comp.full svg.cf .cf-arm{transform-box:fill-box;transform-origin:50% 6%}
+.comp.full.greet svg.cf .cf-arm.r{animation:chWave .45s ease-in-out 4 alternate}
+.comp-ring{position:absolute;left:50%;bottom:0;width:50px;height:14px;transform:translate(-50%,45%);border-radius:50%;border:2.5px solid #F3B12B;background:radial-gradient(rgba(255,213,74,.5),transparent 70%);box-shadow:0 0 10px rgba(255,201,60,.55)}
+.comp.full .comp-lv{right:-10px;bottom:8px;z-index:1}
+.comp.lv5 .comp-ring{animation:lsGlow 2.6s ease-in-out infinite}
+.comp.lv5 .comp-ring::before,.comp.lv5 .comp-ring::after{content:"";position:absolute;width:9px;height:9px;background:#FFE38A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 1.4s ease-in-out infinite}
+.comp.lv5 .comp-ring::before{left:-8px;top:-10px}.comp.lv5 .comp-ring::after{right:-6px;top:-16px;animation-delay:.7s}
+@media (prefers-reduced-motion:reduce){.comp.lv5 .comp-ring,.comp.lv5 .comp-ring::before,.comp.lv5 .comp-ring::after{animation:none}}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -12304,11 +12318,13 @@ function compLines(id){const lv=cardLv(id),pw=powerOf(id),c=CHARS.find(x=>x.id==
   if(lv>=5)out.push(`We’ve come so far together. Keep going!`);
   return out}
 {const bs0=buddySetup;buddySetup=function(){const r=bs0.apply(this,arguments);try{const id=comp(),b=$('.buddy');if(!id||!b)return r;const sb=b.parentElement;$$('.comp',sb).forEach(x=>x.remove());
-  const bx=parseFloat(b.style.left),by=parseFloat(b.style.top),cx=Math.min(86,Math.max(14,bx+(bx>50?4:-4))),lv=cardLv(id),lines=compLines(id);
-  const el=document.createElement('button');el.className='comp '+(cx>62?'r':cx<38?'l':'');el.setAttribute('aria-label',compName(id));el.style.left=cx+'%';el.style.top=(by+44)+'px';
-  el.innerHTML=`${charMedal(id)}<span class="comp-lv">Lv${lv}</span><span class="wm-say">${esc(lines[0])}</span>`;sb.appendChild(el);
+  const bx=parseFloat(b.style.left),by=parseFloat(b.style.top),cx=Math.min(88,Math.max(12,bx+(bx>50?9:-9))),lv=cardLv(id),lines=compLines(id);
+  const el=document.createElement('button');el.className='comp full lv'+lv+' '+(cx>62?'r':cx<38?'l':'');el.dataset.dy=58;el.setAttribute('aria-label',compName(id));el.style.left=cx+'%';el.style.top=(by+58)+'px';
+  el.innerHTML=`<span class="comp-ring"></span><span class="comp-fig">${charFull(id)}</span><span class="comp-lv">Lv${lv}</span><span class="wm-say">${esc(lines[0])}</span>`;sb.appendChild(el);
   let i=0;el.onclick=()=>{SFX.tap();const s=el.querySelector('.wm-say');s.textContent=lines[i++%lines.length];s.classList.remove('in');void s.offsetWidth;s.classList.add('in');clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('in'),3600);
+    el.classList.remove('greet');void el.offsetWidth;el.classList.add('greet');clearTimeout(el._g);el._g=setTimeout(()=>el.classList.remove('greet'),1900);
     if(lv>=3){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}};
+  $$('#main .wm-ch[data-ch="'+id+'"]').forEach(x=>x.style.display='none');
   b.addEventListener('click',()=>{if(lv>=2)setTimeout(()=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')},250)});
  }catch(e){}return r}}
 /* the companion trails Barley along the path when he trots to the next lesson */
@@ -12319,7 +12335,7 @@ function compLines(id){const lv=cardLv(id),pw=powerOf(id),c=CHARS.find(x=>x.id==
     if(!b.classList.contains('trotting')){el.classList.remove('following');el.classList.add('homing');el.style.left=home.l;el.style.top=home.t;el.style.opacity='';
       setTimeout(()=>{el.classList.remove('homing');el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')},460);return}
     hist.push({x:parseFloat(b.style.left),y:parseFloat(b.style.top),o:getComputedStyle(b).opacity});
-    const q=hist[Math.max(0,hist.length-1-LAG)];el.style.left=q.x+'%';el.style.top=(q.y+34)+'px';el.style.opacity=hist.length>LAG?q.o:'0';
+    const q=hist[Math.max(0,hist.length-1-LAG)];el.style.left=q.x+'%';el.style.top=(q.y+(+el.dataset.dy||34)*.7)+'px';el.style.opacity=hist.length>LAG?q.o:'0';
     requestAnimationFrame(step)};
   requestAnimationFrame(step);
  }catch(e){console.warn('comp follow',e)}return r}}
