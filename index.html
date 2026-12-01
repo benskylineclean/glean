@@ -2124,6 +2124,15 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .buddy:not(.lft) .buddy-say.out{animation:buddyOutR2 .3s ease-in forwards}
 @keyframes buddyInR2{from{opacity:0;transform:translateX(-80%) scale(.6)}to{opacity:1;transform:translateX(-80%) scale(1)}}
 @keyframes buddyOutR2{from{opacity:1;transform:translateX(-80%) scale(1)}to{opacity:0;transform:translateX(-80%) translateY(-6px) scale(.9)}}
+/* review stops + jump */
+.node.rv-node{background:linear-gradient(145deg,#8B6CF0,#5A3CC8)!important;box-shadow:0 6px 0 #3E2690!important}
+.node.rv-node.rv-unit{background:linear-gradient(145deg,#F7C84A,#D9961E)!important;box-shadow:0 6px 0 #9A6406!important}
+.node.rv-node.locked{background:linear-gradient(145deg,#5A5470,#3A3650)!important;box-shadow:0 6px 0 #26233A!important}
+.node.rv-node .rv-ic{position:absolute;right:-4px;top:-4px;width:24px;height:24px;padding:4px;border-radius:50%;background:#fff;color:#5A3CC8;box-shadow:0 2px 4px rgba(0,0,0,.25);display:grid;place-items:center}
+.node.rv-node.rv-unit .rv-ic{color:#9A6406}.node.rv-node .rv-ic svg{width:100%;height:100%}
+.rv-stop .sb-lab{background:rgba(58,38,144,.72)}
+.jump-btn{margin-top:8px;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-weight:800;font-size:13px;letter-spacing:.04em;color:#5A3A00;background:linear-gradient(#FFE08A,#F3B12B);box-shadow:0 3px 0 #B8861A;cursor:pointer;pointer-events:auto;text-shadow:none}
+.jump-req{background:var(--surface-2);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -2877,7 +2886,7 @@ let ACT_OF=null;
 function actOfLevel(id){if(!ACT_OF){ACT_OF={};try{TRACKS.filter(t=>t.play).forEach(t=>trackLevels(t.play).forEach(i=>{ACT_OF[i]=t.play}))}catch(e){ACT_OF=null;return null}}return ACT_OF[id]||null}
 function actPrev(k){const seq=TRACKS.filter(t=>t.play).map(t=>t.play),i=seq.indexOf(k);return i>0?seq[i-1]:null}
 function actLocked(k){if(!k||S.unlockAll)return false;const pv=actPrev(k);if(!pv)return false;try{return !trackDone(pv)&&!trackLevels(k).some(x=>S.done.includes(x))}catch(e){return false}}
-const unlocked=id=>S.unlockAll||(!actLocked(actOfLevel(id))&&(id>=500?(trackFirst(id)||S.done.includes(id-1)):id>300?lentUnlocked(id):id>200?(id===201?genesisOpen():S.done.includes(id-1)):id>100?advUnlocked(id):(id===1||S.done.includes(id-1))));
+const unlocked=id=>S.unlockAll||(!actLocked(actOfLevel(id))&&(trackPrevOK(id)??(id>=500?(trackFirst(id)||S.done.includes(id-1)):id>300?lentUnlocked(id):id>200?(id===201?genesisOpen():S.done.includes(id-1)):id>100?advUnlocked(id):(id===1||S.done.includes(id-1)))));
 /* Advent unlocks one lesson per day. Day 1 is the day you start “Hope”; each later lesson opens the next calendar day.
    Finishing a lesson on its own day keeps your Advent streak. All four on their day wins the grand prize. */
 const ADV_IDS=Array.from({length:25},(_,i)=>101+i);
@@ -11969,6 +11978,55 @@ addEventListener('scroll',()=>{const j=$('.joke-pop');if(j&&Math.abs(scrollY-(+j
 function syncRail(){const t=$('.top'),w=$('.lbar-wrap'),root=document.documentElement;if(t)root.style.setProperty('--hdr',t.offsetHeight+'px');if(w)root.style.setProperty('--lbar',w.offsetHeight+'px')}
 {const rr=render;render=function(){const r=rr.apply(this,arguments);try{syncRail();setTimeout(syncRail,300);setTimeout(syncRail,1500)}catch(e){}return r}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncRail);addEventListener('resize',syncRail);
+/* ============ REVIEW LESSONS: a review after every two lessons and at the end of each unit, built from past questions ============ */
+const RV_BASE=100000,RV_UNIT=200000,RV_SKIP=['persp','step','read','respond'];
+const isReview=id=>id>=RV_BASE;
+const RV_SRC={};
+function rvQuestions(id){const src=RV_SRC[id];if(!src)return [];
+  const grab=ids=>ids.flatMap(i=>{const l=LEVELS.find(x=>x.id===i&&!isReview(x.id));return l?l.items.filter(it=>!RV_SKIP.includes(it.t)).map(it=>({...it})):[]});
+  const near=shuffle(grab(src.near)),far=shuffle(grab(src.far));const want=src.unit?10:8,nf=Math.min(far.length,Math.round(want*.3));
+  const out=near.slice(0,want-nf).concat(far.slice(0,nf));return shuffle(out.length<want?out.concat(near.slice(want-nf,want-nf+(want-out.length))):out)}
+function rvMake(id,title,sub,tier,near,far,unit,scene){if(LEVELS.some(l=>l.id===id))return;RV_SRC[id]={near,far,unit};
+  const L={id,title,sub,tier:tier||'Review',verses:[],review:true};Object.defineProperty(L,'items',{get(){return rvQuestions(id)},enumerable:true});LEVELS.push(L);
+  if(typeof SCENE_X!=='undefined'&&scene)SCENE_X[id]=scene}
+function rvInject(k,units){const seen=[];return units.map(u=>{const out=[],lv=u.levels.filter(i=>!isReview(i));
+  lv.forEach((id,i)=>{out.push(id);seen.push(id);const pair=lv.slice(Math.max(0,i-1),i+1),L0=levelOf(id)||{};
+    if(i%2===1&&i<lv.length-1){const rid=RV_BASE+id;rvMake(rid,'Review',`${pair.map(x=>(levelOf(x)||{}).title).filter(Boolean).join(' · ')}`,L0.tier,pair,seen.filter(x=>!pair.includes(x)),false,SCENE_OF(id));out.push(rid)}});
+  if(lv.length){const last=lv[lv.length-1],rid=RV_UNIT+last,L1=levelOf(last)||{};rvMake(rid,'Unit review',`Everything from ${u.title.replace(/^.*·\s*/,'')}`,L1.tier,lv,seen.filter(x=>!lv.includes(x)),true,SCENE_OF(last));out.push(rid)}
+  return {...u,levels:out}})}
+{const cache={};for(const k of Object.keys(TRACK_UNITS)){const f0=TRACK_UNITS[k];TRACK_UNITS[k]=function(){if(!cache[k])cache[k]=rvInject(k,f0());return cache[k]}}}
+let TRACK_PREV=null;
+function trackPrevOK(id){if(!TRACK_PREV){TRACK_PREV=new Map();for(const k of Object.keys(TRACK_UNITS)){let lv;try{lv=trackLevels(k)}catch(e){continue}lv.forEach((x,i)=>{if(!TRACK_PREV.has(x))TRACK_PREV.set(x,i?lv[i-1]:null)})}}
+  if(!TRACK_PREV.has(id))return undefined;const pv=TRACK_PREV.get(id);return pv===null||S.done.includes(pv)}
+/* review stops look different on the map */
+function markReviews(){$$('#main [data-level]').forEach(b=>{const id=+b.dataset.level;if(!isReview(id))return;b.classList.add('rv-node',id>=RV_UNIT?'rv-unit':'rv-pair');
+  const st=b.closest('.sb-stop');if(st){st.classList.add('rv-stop');const lab=st.querySelector('.sb-lab');if(lab&&!lab.dataset.rv){lab.dataset.rv=1;lab.innerHTML=`${id>=RV_UNIT?'Unit review':'Review'}`}}
+  if(b.classList.contains('done')||b.classList.contains('current')){if(!b.querySelector('.rv-ic'))b.insertAdjacentHTML('beforeend','<span class="rv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg></span>')}})}
+{const rpR=renderPathPage;renderPathPage=function(){const r=rpR.apply(this,arguments);try{markReviews()}catch(e){}return r}}
+
+/* ============ JUMP HERE: pass a test on everything before a locked act to skip ahead ============ */
+function jumpPrior(k){const seq=TRACKS.filter(t=>t.play).map(t=>t.play),i=seq.indexOf(k);return i>0?seq.slice(0,i):[]}
+function jumpSheet(k){const t=TRACKS.find(x=>x.play===k)||{},prior=jumpPrior(k),pl=prior.map(x=>TRACKS.find(y=>y.play===x)).filter(Boolean);
+  sheet(`<div class="center" style="gap:8px">${barley('pop-in','happy')}<span class="label">Jump here</span><h2 style="margin:0">${esc(t.era)} · ${esc(t.name)}</h2>
+   <p class="sub" style="margin:0">Already know the story so far? Pass a 12-question test on ${pl.length>1?`${esc(pl[0].era)}–${esc(pl[pl.length-1].era.replace('Act ',''))}`:esc((pl[0]||{}).era||'')} and everything before ${esc(t.era)} counts as done.</p>
+   <div class="jump-req"><b>12</b> questions · get <b>10</b> right · uses hearts like a lesson</div>
+   <div class="list" style="width:100%"><button class="btn gold block" id="jumpGo">Start the test</button><button class="btn ghost block" data-close>Not now</button></div></div>`,
+   sc=>{$('#jumpGo',sc).onclick=()=>{closeSheet();if(S.hearts<=0)return heartsSheet();
+     const pool=shuffle(prior.flatMap(x=>trackLevels(x).filter(i=>!isReview(i)).flatMap(i=>{const l=levelOf(i);return l?l.items.filter(it=>!RV_SKIP.includes(it.t)):[]}))).slice(0,12).map(x=>({...x}));
+     startLesson({items:pool,jumpTo:k,title:'Jump test'})}})}
+{const fin0=finish;finish=function(){const jt=L&&L.jumpTo;let pass=false;
+  if(jt){const graded=L.items.filter(i=>!['persp','read','respond','step'].includes(i.t)&&!i.retried).length||1;pass=L.firstTry>=Math.min(10,Math.ceil(graded*.8))}
+  const r=fin0.apply(this,arguments);
+  if(jt){if(pass){for(const x of jumpPrior(jt))for(const i of trackLevels(x))if(!S.done.includes(i))S.done.push(i);S.track=jt;S.path='events';save();
+      setTimeout(()=>{SFX.fanfare();try{confetti(undefined,{n:160,star:true})}catch(e){}toast(`You jumped ahead! ${(TRACKS.find(t=>t.play===jt)||{}).name||''} is open.`);if(tab==='learn'&&!$('#lesson'))render()},900)}
+    else setTimeout(()=>toast('Not quite. Keep going through the story, or try the jump again later.'),900)}
+  return r}}
+/* a Jump here button on every locked act sign */
+function jumpButtons(){$$('#main .act-band.locked').forEach(b=>{const k=b.dataset.act;if(!k||b.querySelector('.jump-btn'))return;b.insertAdjacentHTML('beforeend',`<button class="jump-btn" data-jump="${k}">Jump here</button>`);
+  b.querySelector('.jump-btn').onclick=e=>{e.stopPropagation();SFX.tap();jumpSheet(k)}})}
+{const rpJ=renderPathPage;renderPathPage=function(){const r=rpJ.apply(this,arguments);try{jumpButtons()}catch(e){}return r}}
+/* locked-act sheet offers the jump too */
+{const ls1=levelSheet;levelSheet=function(id){const k=actOfLevel(id);const r=ls1.apply(this,arguments);if(k&&actLocked(k)){const sc=$('.sheet'),go=sc&&sc.querySelector('#alGo');if(go&&!sc.querySelector('#alJump')){go.insertAdjacentHTML('afterend','<button class="btn ghost block" id="alJump">Jump here with a test</button>');sc.querySelector('#alJump').onclick=()=>{closeSheet();jumpSheet(k)}}}return r}}
 /* ============ PATH GATES: Beliefs opens after Acts 1-3 of the Story, Books after The King Arrives ============ */
 const PATH_GATE={
  beliefs:{need:['creation','promise','rescue'],after:'Rescue',why:'Beliefs build on the big story: creation, sin and God’s rescue.'},
