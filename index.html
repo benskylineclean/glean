@@ -2157,6 +2157,22 @@ button.gl-place{border-bottom-color:color-mix(in srgb,#E2483D 70%,transparent)}
 .tour-card{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:lbIn .4s var(--glide) both;max-width:520px;margin:0 auto}
 .tour-card .mascot{width:58px;height:58px;flex:none}.tour-card b{font-family:var(--f-display);font-size:18px}.tour-card p{margin:4px 0 10px;font-size:14.5px;line-height:1.4;color:var(--muted)}
 .tour-btns{display:flex;align-items:center;justify-content:space-between;gap:8px}.tour-n{font-size:12.5px;font-weight:800;color:var(--muted)}
+/* ===== unit review: a gold diamond seal with a turning ring and a ribbon ===== */
+.node.rv-node.rv-unit{background:none!important;box-shadow:none!important;overflow:visible;isolation:isolate}
+.node.rv-node.rv-unit::before{content:"";position:absolute;inset:9%;border-radius:22%;transform:rotate(45deg);z-index:-1;
+  background:linear-gradient(135deg,#FFE08A,#F3B12B 55%,#D9961E);box-shadow:0 6px 0 #9A6406,0 0 0 4px rgba(255,255,255,.35) inset}
+.node.rv-node.rv-unit::after{content:"";position:absolute;inset:-12%;border-radius:50%;border:3px dotted rgba(255,226,140,.9);z-index:-2;animation:rvSpin 14s linear infinite}
+.node.rv-node.rv-unit.locked::before{background:linear-gradient(135deg,#8A8470,#5E5848 60%,#4A4436);box-shadow:0 6px 0 #33302A,0 0 0 4px rgba(255,255,255,.12) inset}
+.node.rv-node.rv-unit.locked::after{border-color:rgba(255,255,255,.25);animation:none}
+.node.rv-node.rv-unit.done::before{background:linear-gradient(135deg,#FFE9A8,#F7C84A 55%,#E0A030)}
+.node.rv-node.rv-unit svg{position:relative;z-index:1;color:#5A3A00}
+.node.rv-node.rv-unit.locked svg{color:#E6E0D0}
+.node.rv-node.rv-unit .rv-ic{display:none}
+@keyframes rvSpin{to{transform:rotate(360deg)}}
+.rv-stop .sb-lab.rv-rib{position:relative;background:linear-gradient(#FFE08A,#F3B12B);color:#5A3A00;font-weight:800;letter-spacing:.1em;font-size:11px;padding:4px 12px;border-radius:6px;box-shadow:0 3px 0 #B8861A;text-transform:uppercase}
+.rv-stop .sb-lab.rv-rib::before,.rv-stop .sb-lab.rv-rib::after{content:"";position:absolute;top:5px;width:10px;height:16px;background:#D9961E;z-index:-1}
+.rv-stop .sb-lab.rv-rib::before{left:-7px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.rv-stop .sb-lab.rv-rib::after{right:-7px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+@media (prefers-reduced-motion:reduce){.node.rv-node.rv-unit::after{animation:none}}
 /* ===== Final Journey medallion ===== */
 .final-wrap{position:relative}
 .final-node.fj{position:relative;flex:none;width:80px;height:80px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;
@@ -12038,7 +12054,8 @@ function trackPrevOK(id){if(!TRACK_PREV){TRACK_PREV=new Map();for(const k of Obj
   if(!TRACK_PREV.has(id))return undefined;const pv=TRACK_PREV.get(id);return pv===null||S.done.includes(pv)}
 /* review stops look different on the map */
 function markReviews(){$$('#main [data-level]').forEach(b=>{const id=+b.dataset.level;if(!isReview(id))return;b.classList.add('rv-node',id>=RV_UNIT?'rv-unit':'rv-pair');
-  const st=b.closest('.sb-stop');if(st){st.classList.add('rv-stop');const lab=st.querySelector('.sb-lab');if(lab&&!lab.dataset.rv){lab.dataset.rv=1;lab.innerHTML=`${id>=RV_UNIT?'Unit review':'Review'}`}}
+  const st=b.closest('.sb-stop');if(st){st.classList.add('rv-stop');const lab=st.querySelector('.sb-lab');if(lab&&!lab.dataset.rv){lab.dataset.rv=1;lab.innerHTML=`${id>=RV_UNIT?'Unit review':'Review'}`;if(id>=RV_UNIT)lab.classList.add('rv-rib')}}
+  if(id>=RV_UNIT&&!b.classList.contains('locked')&&!b.dataset.rvic){b.dataset.rvic=1;const ic=b.querySelector('svg');const rf='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg>';if(ic)ic.outerHTML=rf;else b.insertAdjacentHTML('afterbegin',rf)}
   if(b.classList.contains('done')||b.classList.contains('current')){if(!b.querySelector('.rv-ic'))b.insertAdjacentHTML('beforeend','<span class="rv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg></span>')}})}
 {const rpR=renderPathPage;renderPathPage=function(){const r=rpR.apply(this,arguments);try{markReviews()}catch(e){}return r}}
 
