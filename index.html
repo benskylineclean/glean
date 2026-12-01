@@ -12024,10 +12024,13 @@ function rvQuestions(id){const src=RV_SRC[id];if(!src)return [];
 function rvMake(id,title,sub,tier,near,far,unit,scene){if(LEVELS.some(l=>l.id===id))return;RV_SRC[id]={near,far,unit};
   const L={id,title,sub,tier:tier||'Review',verses:[],review:true};Object.defineProperty(L,'items',{get(){return rvQuestions(id)},enumerable:true});LEVELS.push(L);
   if(typeof SCENE_X!=='undefined'&&scene)SCENE_X[id]=scene}
-function rvInject(k,units){const seen=[];return units.map(u=>{const out=[],lv=u.levels.filter(i=>!isReview(i));
-  lv.forEach((id,i)=>{out.push(id);seen.push(id);const pair=lv.slice(Math.max(0,i-1),i+1),L0=levelOf(id)||{};
-    if(i%2===1&&i<lv.length-1){const rid=RV_BASE+id;rvMake(rid,'Review',`${pair.map(x=>(levelOf(x)||{}).title).filter(Boolean).join(' · ')}`,L0.tier,pair,seen.filter(x=>!pair.includes(x)),false,SCENE_OF(id));out.push(rid)}});
-  if(lv.length){const last=lv[lv.length-1],rid=RV_UNIT+last,L1=levelOf(last)||{};rvMake(rid,'Unit review',`Everything from ${u.title.replace(/^.*·\s*/,'')}`,L1.tier,lv,seen.filter(x=>!lv.includes(x)),true,SCENE_OF(last));out.push(rid)}
+/* reviews: none in a path's first unit; then one after every fourth lesson and one at the end of each unit */
+const RV_PATH_FIRST=['creation','genesis','trinity'];
+function rvInject(k,units){const seen=[];return units.map((u,ui)=>{const out=[],lv=u.levels.filter(i=>!isReview(i));
+  const skip=ui===0&&RV_PATH_FIRST.includes(k);
+  lv.forEach((id,i)=>{out.push(id);seen.push(id);if(skip)return;const L0=levelOf(id)||{};
+    if((i+1)%4===0&&i<lv.length-1){const grp=lv.slice(Math.max(0,i-3),i+1),rid=RV_BASE+id;rvMake(rid,'Review',`${grp.map(x=>(levelOf(x)||{}).title).filter(Boolean).join(' · ')}`,L0.tier,grp,seen.filter(x=>!grp.includes(x)),false,SCENE_OF(id));out.push(rid)}});
+  if(!skip&&lv.length){const last=lv[lv.length-1],rid=RV_UNIT+last,L1=levelOf(last)||{};rvMake(rid,'Unit review',`Everything from ${u.title.replace(/^.*·\s*/,'')}`,L1.tier,lv,seen.filter(x=>!lv.includes(x)),true,SCENE_OF(last));out.push(rid)}
   return {...u,levels:out}})}
 {const cache={};for(const k of Object.keys(TRACK_UNITS)){const f0=TRACK_UNITS[k];TRACK_UNITS[k]=function(){if(!cache[k])cache[k]=rvInject(k,f0());return cache[k]}}}
 let TRACK_PREV=null;
