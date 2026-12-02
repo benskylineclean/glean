@@ -2517,6 +2517,72 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 #lf .in.rs-two .btn{width:auto;margin:0}
 #lf .in.rs-two #rsSkip{padding-inline:18px}
 @media (prefers-reduced-motion:reduce){.rs-pane{animation:none}}
+/* ============ TRIALS (prototype) ============ */
+.tr-entry{display:flex;gap:12px;align-items:center;margin:12px 0;background:linear-gradient(135deg,#3B2A1A,#6B4A26);color:#FFF4DC;border:0}
+.tr-entry .sub{color:#F3E2C0;margin:2px 0 8px;font-size:14px}
+.tr-e-art{flex:none;width:76px;height:96px}.tr-e-art svg{width:100%;height:100%}
+.tr-e-txt{min-width:0}.tr-e-txt b{font-size:18px;display:block}
+.tr-new{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#F3C94B;color:#5A3A00;border-radius:999px;padding:2px 8px;margin-bottom:4px}
+
+.tr-pick .tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.tr-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;border-radius:16px;border:2px solid #E3D7B8;background:#FFF8E6;color:#3A2834;font:inherit;cursor:pointer}
+.tr-opt.on{border-color:#13A398;background:#E6F7F3;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary,#13A398) 30%,transparent)}
+.tr-o-fig{width:64px;height:78px;display:grid;place-items:end center;overflow:hidden;flex:none}.tr-o-fig>*{width:100%!important;height:100%!important;position:static!important}
+.tr-opt b{font-size:12.5px;line-height:1.15;text-align:center}.tr-opt em{font-style:normal;font-size:11px;opacity:.7}
+.tr-tag{position:absolute;top:4px;left:4px;font-style:normal;font-size:9.5px;font-weight:800;background:#7B5CEF;color:#fff;border-radius:999px;padding:1px 6px}
+.tr-tag.bonus{left:auto;right:4px;background:#F08A24}
+
+.tr-ov{position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 0,#5B7A4A 0,#3E5634 40%,#24311F 100%);color:#fff;overflow:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.tr-in{max-width:520px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 14px;display:flex;flex-direction:column;gap:8px;min-height:100%}
+.tr-top{display:flex;align-items:center;gap:10px}.tr-top small{display:block;opacity:.75;font-size:12px}
+.tr-x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center;cursor:pointer}.tr-x svg{width:20px;height:20px}
+.tr-bar{position:relative;height:22px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}
+.tr-bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .5s ease}
+.tr-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:22px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.tr-bar.hp i{background:linear-gradient(90deg,#C2332E,#EE5D57)}
+.tr-bar.cour i{background:linear-gradient(90deg,#1F8FD6,#59C3FF)}
+.tr-bar.faith i{background:linear-gradient(90deg,#E0A21C,#FFE38A)}
+.tr-foe-row{display:flex;align-items:flex-end;gap:8px;margin-top:6px}
+.tr-giant-wrap{flex:none;width:100px;height:130px;transform-origin:50% 100%}.tr-giant-wrap svg{width:100%;height:100%}
+.tr-giant-wrap.hit,.tr-hero.hit,.tr-team.hit{animation:trShake .4s ease}
+.tr-giant-wrap.down{animation:trFall 1s ease forwards}
+.tr-taunt.bubble{flex:1;min-width:0;margin-bottom:40px;background:#FFF8E6;color:#3A2834;border-color:#E3D7B8;font-weight:700;font-size:14px}
+.tr-taunt.bubble::before,.tr-taunt.bubble::after{border-right-color:#FFF8E6!important;background:#FFF8E6}
+.tr-taunt.pop{animation:cpIn .4s var(--spring) both}
+.tr-q{background:#FFF8E6;color:#3A2834;border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.tr-who{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B06A00}
+.tr-qt{margin:2px 0 8px;font-weight:700;font-size:15.5px;line-height:1.3}
+.tr-opts{display:grid;gap:6px}.tr-opts.tf{grid-template-columns:1fr 1fr}
+.tr-o{border:2px solid #E3D7B8;background:#fff;border-radius:14px;padding:8px 12px;font:inherit;font-weight:700;font-size:14.5px;text-align:left;color:#3A2834;cursor:pointer}
+.tr-opts.tf .tr-o{text-align:center}
+.tr-o.right{border-color:#2FA36B;background:#E6F7EF}.tr-o.wrong{border-color:#EE5D57;background:#FDECEB}
+.tr-o:disabled{cursor:default}
+.tr-team{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tr-hero{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 8px;border-radius:16px;background:rgba(0,0,0,.25);border:2px solid transparent;transition:transform .2s}
+.tr-hero.act{border-color:#FFE38A;background:rgba(255,227,138,.16);transform:translateY(-4px)}
+.tr-h-fig{width:48px;height:56px;display:grid;place-items:end center;overflow:hidden;flex:none}.tr-h-fig>*{width:100%!important;height:100%!important;position:static!important}
+.tr-hero b{font-size:12px;text-align:center;line-height:1.1}
+.tr-pips{display:flex;gap:4px}.tr-pips i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.tr-pips i.on{background:#FFE38A;box-shadow:0 0 6px #FFE38A}
+.tr-pow{width:100%;border:0;border-radius:10px;padding:5px 4px;font:inherit;font-size:11px;font-weight:800;background:rgba(255,255,255,.15);color:rgba(255,255,255,.6)}
+.tr-pow.ready{background:#F3C94B;color:#5A3A00;cursor:pointer;animation:trGlow 1.2s ease-in-out infinite}
+.tr-meters{display:grid;gap:8px;margin-top:auto}
+.tr-faith{display:flex;gap:8px;align-items:center}.tr-faith .tr-bar{flex:1}
+.tr-faith .btn{flex:none;display:flex;gap:4px;align-items:center}.tr-faith .btn svg{width:16px;height:16px}
+.tr-fx{position:fixed;left:0;right:0;top:30%;display:grid;justify-items:center;pointer-events:none;z-index:2}
+.tr-pop{font-weight:900;font-size:28px;text-shadow:0 3px 0 rgba(0,0,0,.4);animation:trPop 1.2s ease forwards}
+.tr-pop.dmg{color:#FFE38A}.tr-pop.ouch{color:#FF8A85}.tr-pop.heal{color:#9FE8C4}.tr-pop.pow{color:#fff;font-size:22px}
+.tr-verse{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;gap:8px;padding:24px;background:rgba(20,14,0,.75);animation:cpFade .3s ease both}
+.tr-verse span{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFE38A}
+.tr-verse b{font-size:30px;line-height:1.2;max-width:14em;animation:cpIn .6s var(--spring) both}
+.tr-end{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:24px 16px;background:rgba(10,16,8,.6);animation:cpFade .3s ease both}
+.tr-end-card{width:min(360px,100%);background:#FFF8E6;color:#3A2834;border-radius:24px;padding:16px 18px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.tr-end-card h2{margin:4px 0 6px}.tr-end-card p{margin:0 0 10px;line-height:1.45}
+.tr-reward{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px}.tr-reward svg{width:24px;height:24px;color:#13A398}
+@keyframes trShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes trFall{to{transform:rotate(80deg) translateY(20px);opacity:.6}}
+@keyframes trPop{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+@keyframes trGlow{50%{box-shadow:0 0 12px #FFE38A}}
+@media (prefers-reduced-motion:reduce){.tr-pop,.tr-verse b,.tr-taunt.pop,.tr-pow.ready,.tr-giant-wrap.hit,.tr-hero.hit,.tr-team.hit{animation:none}.tr-giant-wrap.down{animation:none;opacity:.5}}
 </style>
 
 <div class="app" id="app"></div>
@@ -2556,7 +2622,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="4851f61 2026-12-02";</script><script>
+<script>window.GLEAN_VERSION="8a1aa06 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -13426,6 +13492,186 @@ function showCameo(c) {
   ov.onclick = e => { if (e.target === ov) close() };
   ov.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close() } });
   setTimeout(() => $('#cpOk', ov) && $('#cpOk', ov).focus({ preventScroll: true }), 60);
+}
+/* ============ TRIALS (prototype): your cards face a challenge from the story ============
+   Pick 3 character cards. Each turn a quick question appears. A right answer lets the hero on turn strike and charges
+   their power; a wrong answer lets the trial hit your courage. Right answers also fill the Faith meter, which unleashes
+   a verse move. Heroes never fight each other: they face the trials of the story, and win by knowing God's Word.
+   First trial: Goliath. David joins as a guest with a story bonus. */
+const TRIAL_RAR_DMG = { common: 8, rare: 10, epic: 12, legendary: 14 };
+const TRIAL_DEFAULT_POWER = {
+  common: { name: 'Encourage', kind: 'heal', v: 22, desc: 'Restores 22 courage to the team.' },
+  rare: { name: 'Steady Aim', kind: 'hit', v: 24, desc: 'A sure strike for 24.' },
+  epic: { name: 'Bold Witness', kind: 'hit', v: 30, desc: 'Strikes for 30.' },
+  legendary: { name: 'Mighty Faith', kind: 'hit', v: 36, desc: 'Strikes for 36.' },
+};
+const TRIAL_POWERS = {
+  david: { name: 'Sling Stone', kind: 'hit', v: 40, desc: 'One smooth stone. Strikes for 40.' },
+  peter: { name: 'Step Out', kind: 'hit', v: 32, desc: 'Steps out in faith. Strikes for 32.' },
+  mary: { name: 'Servant Heart', kind: 'heal', v: 35, desc: 'Restores 35 courage.' },
+  moses: { name: 'Staff Raised', kind: 'shield', v: 2, desc: 'Blocks the next 2 attacks.' },
+  aaron: { name: 'Held Up Arms', kind: 'shield', v: 1, desc: 'Blocks the next attack.' },
+  joshua: { name: 'Trumpet Shout', kind: 'hit', v: 34, desc: 'The walls shake. Strikes for 34.' },
+  elijah: { name: 'Fire from Heaven', kind: 'hit', v: 38, desc: 'Strikes for 38.' },
+  daniel: { name: 'Lion’s Calm', kind: 'shield', v: 2, desc: 'Blocks the next 2 attacks.' },
+  samuel: { name: 'Anointing', kind: 'charge', v: 1, desc: 'Charges every other hero’s power.' },
+  jbapt: { name: 'Prepare the Way', kind: 'charge', v: 1, desc: 'Charges every other hero’s power.' },
+  ruth: { name: 'Loyal Love', kind: 'heal', v: 30, desc: 'Restores 30 courage.' },
+  nehemiah: { name: 'Rebuild the Wall', kind: 'shield', v: 2, desc: 'Blocks the next 2 attacks.' },
+  paul: { name: 'Armor of God', kind: 'shield', v: 2, desc: 'Blocks the next 2 attacks.' },
+  andrew: { name: 'Bring a Friend', kind: 'charge', v: 1, desc: 'Charges every other hero’s power.' },
+  martha: { name: 'Hospitality', kind: 'heal', v: 25, desc: 'Restores 25 courage.' },
+  japost: { name: 'Beloved', kind: 'heal', v: 30, desc: 'Restores 30 courage.' },
+  magi: { name: 'Gifts', kind: 'heal', v: 25, desc: 'Restores 25 courage.' },
+};
+const TRIALS = {
+  goliath: {
+    id: 'goliath', name: 'Goliath', place: 'The Valley of Elah', ref: '1 Samuel 17', hp: 220, hit: 20, hero: 'david', bonus: 1.5,
+    verse: { ref: '1 Samuel 17:47', text: 'For the battle is the LORD’s.' },
+    taunts: ['Am I a dog, that you come at me with sticks?', 'Choose a man and send him down to me!', 'I defy the armies of Israel today!', 'Is that the best you have?', 'Come here and I will feed you to the birds!'],
+    hurt: ['Ugh! Lucky shot.', 'Hmph. That stung.', 'Who taught you that?', 'My armor is bronze! Bronze!', 'Stop that!'],
+  },
+};
+const trialPower = id => { const c = CHARS.find(x => x.id === id); return TRIAL_POWERS[id] || TRIAL_DEFAULT_POWER[c ? c.r : 'common'] };
+function goliathSVG() {
+  return `<svg class="tr-giant" viewBox="0 0 160 210" aria-hidden="true">
+    <ellipse cx="80" cy="204" rx="52" ry="6" fill="rgba(0,0,0,.25)"/>
+    <path d="M128 18 L136 200" stroke="#6b4a2b" stroke-width="6" stroke-linecap="round"/><path d="M128 4 l8 22 h-14z" fill="#b8c2c8" stroke="#55616a" stroke-width="2"/>
+    <rect x="56" y="150" width="20" height="50" rx="8" fill="#c98f63"/><rect x="84" y="150" width="20" height="50" rx="8" fill="#c98f63"/>
+    <rect x="54" y="168" width="24" height="26" rx="6" fill="#c9963a" stroke="#7a5a1e" stroke-width="2"/><rect x="82" y="168" width="24" height="26" rx="6" fill="#c9963a" stroke="#7a5a1e" stroke-width="2"/>
+    <path d="M44 86 q36-18 72 0 l6 70 h-84z" fill="#7a5a3a"/>
+    <path d="M46 84 q34-16 68 0 l4 56 q-38 12-76 0z" fill="#d1a24a" stroke="#7a5a1e" stroke-width="2.5"/>
+    ${[96, 108, 120, 132].map(y => `<path d="M50 ${y} q30 6 60 0" fill="none" stroke="#9c7430" stroke-width="2"/>`).join('')}
+    <rect x="30" y="88" width="18" height="44" rx="9" fill="#c98f63"/><rect x="112" y="88" width="18" height="44" rx="9" fill="#c98f63" transform="rotate(-18 121 110)"/>
+    <circle cx="36" cy="128" r="30" fill="#c9963a" stroke="#7a5a1e" stroke-width="3"/><circle cx="36" cy="128" r="20" fill="none" stroke="#e8c26a" stroke-width="3"/><circle cx="36" cy="128" r="6" fill="#7a5a1e"/>
+    <circle cx="80" cy="58" r="24" fill="#c98f63"/>
+    <path d="M60 64 q20 24 40 0 q-4 22-20 24 q-16-2-20-24z" fill="#3a2418"/>
+    <path d="M70 54 l6 3 M90 54 l-6 3" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="72" cy="58" r="2.6" fill="#1d1410"/><circle cx="88" cy="58" r="2.6" fill="#1d1410"/>
+    <path d="M54 52 q26-40 52 0 v-6 q-26-30-52 0z" fill="#c9963a" stroke="#7a5a1e" stroke-width="2.5"/><path d="M80 10 q14 4 10 26" fill="none" stroke="#b8322e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M76 44 v22" stroke="#c9963a" stroke-width="5"/>
+  </svg>`;
+}
+function trialsCard() {
+  const rec = (S.trials || {}).goliath;
+  return `<div class="panel tr-entry"><div class="tr-e-art">${goliathSVG()}</div><div class="tr-e-txt"><span class="tr-new">New · Prototype</span><b>Trials: Goliath</b><p class="sub">Pick 3 character cards and face the giant. Right answers power your heroes.${rec ? ` You’ve won ${rec.wins} time${rec.wins === 1 ? '' : 's'}.` : ''}</p><button class="btn small" id="trGo" type="button">Face the giant</button></div></div>`;
+}
+{ const r0 = renderLeague; renderLeague = function () { const out = r0.apply(this, arguments); const seg = $('#main .seg');
+    if (seg && !$('#trGo')) { seg.insertAdjacentHTML('afterend', trialsCard()); $('#trGo').onclick = () => { SFX.tap(); trialPick('goliath') } } return out } }
+
+function trialPick(tid) {
+  const T = TRIALS[tid];
+  const mine = owned().map(c => c.id);
+  let pool = [...new Set([T.hero, ...mine])];
+  const extra = CHARS.filter(c => c.r === 'common' && !pool.includes(c.id) && LOOK[c.id]).map(c => c.id);
+  while (pool.length < 4 && extra.length) pool.push(extra.shift());
+  pool = pool.filter(id => LOOK[id] && CHARS.find(c => c.id === id));
+  const tag = id => id === T.hero && !mine.includes(id) ? 'Guest' : !mine.includes(id) ? 'Loaned' : '';
+  let sel = pool.includes(T.hero) ? [T.hero] : [];
+  sheet(`<div class="tr-pick"><h2 style="margin:0">Choose your team</h2><p class="sub" style="margin:2px 0 10px">Pick 3 heroes to face ${esc(T.name)}. ${T.hero ? `${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.` : ''}</p>
+    <div class="tr-grid">${pool.map(id => { const c = CHARS.find(x => x.id === id), p = trialPower(id);
+      return `<button class="tr-opt r-${c.r}" data-id="${id}" type="button" aria-pressed="false"><span class="tr-o-fig">${charFull(id, '')}</span><b>${esc(c.n)}</b><em>${esc(p.name)}</em>${tag(id) ? `<i class="tr-tag">${tag(id)}</i>` : ''}${id === T.hero ? '<i class="tr-tag bonus">Story bonus</i>' : ''}</button>` }).join('')}</div>
+    <div class="list" style="margin-top:12px"><button class="btn block" id="trStart" type="button" disabled>Pick 3 heroes</button><button class="btn ghost block" data-close type="button">Not now</button></div></div>`, s => {
+    const paint = () => { $$('.tr-opt', s).forEach(b => { const on = sel.includes(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
+      const st = $('#trStart', s); st.disabled = sel.length !== 3; st.textContent = sel.length === 3 ? `Face ${T.name}!` : `Pick ${3 - sel.length} more` };
+    $$('.tr-opt', s).forEach(b => b.onclick = () => { const id = b.dataset.id; if (sel.includes(id)) sel = sel.filter(x => x !== id); else if (sel.length < 3) sel.push(id); SFX.tap(); paint() });
+    $('#trStart', s).onclick = () => { closeSheet(); trialBattle(tid, sel.slice()) };
+    paint();
+  });
+}
+
+function trialQuestions() {
+  const done = new Set(S.done || []), items = [];
+  const take = lv => (lv.items || []).forEach(it => { if ((it.t === 'mc' && it.opts && it.opts.length >= 2) || (it.t === 'tf' && typeof it.ans === 'boolean')) items.push(it) });
+  LEVELS.filter(l => done.has(l.id) || (l.verses || []).some(v => /^1 Samuel 17/.test(v))).forEach(take);
+  if (items.length < 20) shuffle(LEVELS).slice(0, 30).forEach(take);
+  return shuffle(items);
+}
+
+function trialBattle(tid, ids) {
+  const T = TRIALS[tid], still = !motionOK();
+  const B = { hp: T.hp, courage: 100, faith: 0, shield: 0, turn: 0, qs: trialQuestions(), qi: 0, busy: false, over: false,
+    heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
+  const ov = document.createElement('div'); ov.className = 'tr-ov'; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  ov.innerHTML = `<div class="tr-in">
+    <div class="tr-top"><button class="tr-x" id="trX" type="button" aria-label="Leave the trial">${I.x}</button><div><b>${esc(T.place)}</b><small>${esc(T.ref)}</small></div></div>
+    <div class="tr-foe"><div class="tr-bar hp"><i id="trHp"></i><span id="trHpT"></span></div><div class="tr-foe-row"><div class="tr-giant-wrap" id="trGiant">${goliathSVG()}</div><div class="bubble tr-taunt" id="trTaunt">${esc(pick(T.taunts))}</div></div></div>
+    <div class="tr-q" id="trQ"></div>
+    <div class="tr-team" id="trTeam"></div>
+    <div class="tr-meters"><div class="tr-bar cour"><i id="trCo"></i><span id="trCoT"></span></div><div class="tr-faith"><div class="tr-bar faith"><i id="trFa"></i><span>Faith</span></div><button class="btn small gold" id="trFaith" type="button" hidden>${I.star}<span>Faith move</span></button></div></div>
+  </div><div class="tr-fx" id="trFx" aria-live="polite"></div>`;
+  const fx = (txt, cls = '') => { const f = $('#trFx', ov); const e = document.createElement('div'); e.className = 'tr-pop ' + cls; e.textContent = txt; f.appendChild(e); setTimeout(() => e.remove(), still ? 900 : 1300) };
+  const shake = id => { const el = $('#' + id, ov); if (!el || still) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit') };
+  const say = t => { const b = $('#trTaunt', ov); b.textContent = t; if (!still) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') } };
+  function bars() {
+    $('#trHp', ov).style.width = Math.max(0, B.hp / T.hp * 100) + '%'; $('#trHpT', ov).textContent = `${T.name} ${Math.max(0, Math.round(B.hp))}`;
+    $('#trCo', ov).style.width = Math.max(0, B.courage) + '%'; $('#trCoT', ov).textContent = `Courage ${Math.max(0, Math.round(B.courage))}${B.shield ? ` · Shield ×${B.shield}` : ''}`;
+    $('#trFa', ov).style.width = Math.min(100, B.faith) + '%'; $('#trFaith', ov).hidden = B.faith < 100 || B.over;
+  }
+  function paintTeam() {
+    const act = B.turn % 3;
+    $('#trTeam', ov).innerHTML = B.heroes.map((h, i) => `<div class="tr-hero r-${h.c.r} ${i === act ? 'act' : ''}" id="trH${i}"><span class="tr-h-fig">${charFull(h.id, i === act ? 'cheer' : '')}</span><b>${esc(h.c.n.replace(/^The /, ''))}</b>
+      <span class="tr-pips">${[0, 1].map(k => `<i class="${k < h.charge ? 'on' : ''}"></i>`).join('')}</span>
+      <button class="tr-pow ${h.charge >= 2 ? 'ready' : ''}" data-i="${i}" type="button" ${h.charge >= 2 && !B.over ? '' : 'disabled'} title="${esc(h.p.desc)}">${esc(h.p.name)}</button></div>`).join('');
+    $$('.tr-pow', ov).forEach(b => b.onclick = () => usePower(+b.dataset.i));
+  }
+  const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1));
+  function hitFoe(n, who) { B.hp -= n; fx(`−${n}`, 'dmg'); shake('trGiant'); if (B.hp > 0 && Math.random() < .6) say(pick(T.hurt)); bars(); if (B.hp <= 0) setTimeout(win, 500) }
+  function usePower(i) {
+    const h = B.heroes[i]; if (h.charge < 2 || B.over) return; h.charge = 0; SFX.reveal && SFX.reveal('epic');
+    const p = h.p;
+    if (p.kind === 'hit') { fx(`${h.c.n.replace(/^The /, '')}: ${p.name}!`, 'pow'); hitFoe(dmg(h, p.v), h) }
+    else if (p.kind === 'heal') { B.courage = Math.min(100, B.courage + p.v); fx(`+${p.v} courage`, 'heal') }
+    else if (p.kind === 'shield') { B.shield += p.v; fx(`Shield ×${p.v}`, 'heal') }
+    else if (p.kind === 'charge') { B.heroes.forEach((x, k) => { if (k !== i) x.charge = 2 }); fx('Powers charged!', 'heal') }
+    if (!still) { const r = $('#trH' + i, ov).getBoundingClientRect(); confetti(['#FFE38A', '#F3B12B', '#FFFFFF'], { x: r.left + r.width / 2, y: r.top, n: 40, spread: 9, up: 9 }) }
+    bars(); paintTeam();
+  }
+  $('#trFaith', ov).onclick = () => {
+    if (B.faith < 100 || B.over) return; B.faith = 0;
+    const card = document.createElement('div'); card.className = 'tr-verse'; card.innerHTML = `<span>${esc(T.verse.ref)}</span><b>“${esc(T.verse.text)}”</b>`; ov.appendChild(card);
+    SFX.fanfare(); setTimeout(() => { card.remove(); hitFoe(50); bars() }, still ? 400 : 1500); bars();
+  };
+  function ask() {
+    if (B.over) return;
+    if (B.qi >= B.qs.length) { B.qs = B.qs.concat(trialQuestions()); }
+    const it = B.qs[B.qi++], h = B.heroes[B.turn % 3];
+    const opts = it.t === 'tf' ? [['True', it.ans === true], ['False', it.ans === false]] : shuffle(it.opts.map((o, k) => [o, k === 0]));
+    $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(h.c.n.replace(/^The /, ''))}’s turn</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok], k) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
+    $$('.tr-o', ov).forEach(b => b.onclick = () => answer(b, b.dataset.ok === '1'));
+    B.busy = false;
+  }
+  function answer(btn, ok) {
+    if (B.busy || B.over) return; B.busy = true;
+    $$('.tr-o', ov).forEach(b => { b.disabled = true; if (b.dataset.ok === '1') b.classList.add('right') });
+    const h = B.heroes[B.turn % 3];
+    if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % 3)); hitFoe(dmg(h, TRIAL_RAR_DMG[h.c.r] || 8), h) }
+    else { btn.classList.add('wrong'); SFX.wrong();
+      if (B.shield) { B.shield--; fx('Blocked!', 'heal'); say('What?! Blocked?') }
+      else { B.courage -= T.hit; fx(`−${T.hit} courage`, 'ouch'); say(pick(T.taunts)); shake('trTeam') }
+      bars(); if (B.courage <= 0) return setTimeout(lose, 600) }
+    B.turn++; paintTeam();
+    setTimeout(ask, still ? 600 : 1100);
+  }
+  function end(html) { B.over = true; bars(); paintTeam(); const e = document.createElement('div'); e.className = 'tr-end'; e.innerHTML = html; $('.tr-in', ov).appendChild(e); }
+  function win() {
+    if (B.over) return;
+    S.trials = S.trials || {}; const rec = S.trials[tid] || { wins: 0 }; const first = !rec.wins; rec.wins++; S.trials[tid] = rec;
+    const gems = first ? 40 : 10; S.gems += gems; save();
+    $('#trGiant', ov).classList.add('down'); SFX.fanfare(); if (!still) confetti(undefined, { y: innerHeight * .3, n: 160, spread: 16, up: 15, star: true });
+    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>The giant falls!</h2><p>“The battle is the LORD’s.” You won with ${Math.max(0, Math.round(B.courage))} courage left.</p><p class="tr-reward">${I.gem}<b>+${gems} talents</b>${first ? ' · first win!' : ''}</p><div class="list"><button class="btn block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    wireEnd();
+  }
+  function lose() {
+    if (B.over) return;
+    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>Even David practiced on lions and bears first (1 Samuel 17:34–37). Every question you face makes you stronger. No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    wireEnd();
+  }
+  const close = () => { ov.remove(); document.body.style.overflow = ''; render() };
+  function wireEnd() { $('#trAgain', ov).onclick = () => { ov.remove(); document.body.style.overflow = ''; trialBattle(tid, ids.slice()) }; $('#trDone', ov).onclick = close; setTimeout(() => $('#trAgain', ov).focus(), 60) }
+  $('#trX', ov).onclick = close;
+  bars(); paintTeam(); ask();
 }
 /* ============ MOTION RIG: one set of reactions every character shares (GSAP), tuned by personality ============ */
 const RIG=(()=>{
