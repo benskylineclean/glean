@@ -192,4 +192,3 @@
 @keyframes dDustPop{0%,62%{transform:scale(.3);opacity:0}70%{transform:scale(.6);opacity:.8}100%{transform:scale(1.35) translateY(-4px);opacity:0}}
 /* the tail now hangs on Barley's left, so it swings from its right-hand end */
 .mascot .d-tail{transform-origin:100% 0%}
-.bp.rive-on .bp-whole{visibility:hidden}.bp-rive{overflow:visible;pointer-events:none}.bp-rive canvas{width:100%;height:100%;display:block}

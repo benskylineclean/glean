@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Barley compare</title>
+<style>body{margin:0;background:#f4f1ea;display:flex;flex-wrap:wrap;gap:12px;padding:12px;font:13px system-ui}figure{margin:0;text-align:center}.box{width:360px;height:420px;background:#fff;border:1px solid #ddd;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.box img{height:396px}.box svg{height:396px}</style>
+<figure><div class="box"><img src="../donkey-with-wheat.png"></div><figcaption>Original</figcaption></figure>
+<figure><div class="box" id="v"></div><figcaption>Vector redraw</figcaption></figure>
+<script>fetch('barley.svg?'+Date.now()).then(r=>r.text()).then(t=>{const v=document.getElementById('v');v.innerHTML=t;const s=v.querySelector('svg');s.setAttribute('viewBox','85 26 342 482');s.removeAttribute('width');s.removeAttribute('height')})</script>

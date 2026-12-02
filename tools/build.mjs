@@ -50,8 +50,6 @@ fs.cpSync(path.join(SRC, 'catalyst', 'functions'), path.join(cat, 'functions'), 
 for (const f of ['bsb.json', 'manifest.webmanifest']) fs.copyFileSync(path.join(ROOT, f), path.join(client, f));
 for (const d of ['data', 'gsap', 'icons', 'sfx']) fs.cpSync(path.join(ROOT, d), path.join(client, d), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'lib', 'qrcode.min.js'), path.join(client, 'lib', 'qrcode.min.js'));
-fs.cpSync(path.join(ROOT, 'lib', 'rive'), path.join(client, 'lib', 'rive'), { recursive: true });
-fs.cpSync(path.join(ROOT, 'art', 'rive'), path.join(client, 'art', 'rive'), { recursive: true });
 fs.writeFileSync(path.join(client, 'index.html'), page('catalyst.html'));
 
 console.log(`built: index.html, build/manna.html, build/catalyst (${(body.length / 1e6).toFixed(2)}M chars, ${list(path.join(app, 'js'), '.js').length} script parts, ${list(path.join(app, 'css'), '.css').length} style parts)`);

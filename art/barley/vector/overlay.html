@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Barley overlay</title>
+<style>body{margin:0;background:#fff}#w{position:relative;width:684px;height:964px}#w img{position:absolute;inset:0;width:684px;height:964px}#w svg{position:absolute;inset:0;width:684px;height:964px}#w svg *{fill:none!important;stroke:#e0007a!important;stroke-width:3!important;opacity:1!important}</style>
+<div id="w"><img src="../donkey-with-wheat.png"><div id="v"></div></div>
+<script>fetch('barley.svg?'+Date.now()).then(r=>r.text()).then(t=>{const v=document.getElementById('v');v.innerHTML=t;const s=v.querySelector('svg');s.setAttribute('viewBox','85 26 342 482');})</script>
