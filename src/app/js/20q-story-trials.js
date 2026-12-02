@@ -149,3 +149,55 @@ Object.assign(TRIALS, {
 });
 // the story order, Eden to Philippi
 TRIAL_ORDER.splice(0, TRIAL_ORDER.length, 'serpent', 'joseph', 'sea', 'jericho', 'goliath', 'lions', 'storm', 'midnight');
+
+/* ---- the finale (New Creation): the whole story on one road ----
+   gauntlet: four stages, each with an earlier trial's rules: stand firm, march on, weather the storm, then sing
+   (three right in a row). Courage carries through. Reach the city and the gates open. Jesus is never drawn. */
+const GAUNTLET = [
+  { n: 'Stand firm', need: 3, intro: 'Stand firm on God’s Word!' },
+  { n: 'March on', need: 4, intro: 'March on! A wrong answer sends you back a step.' },
+  { n: 'Through the storm', need: 3, intro: 'A storm on the road! Each wave costs courage.' },
+  { n: 'Sing!', need: 3, intro: 'Now sing! Three right answers in a row.' },
+];
+const G_TOTAL = GAUNTLET.reduce((a, g) => a + g.need, 0);
+function gAdvance(B, T, n, a) {
+  const st = GAUNTLET[B.stage]; if (!st) return;
+  B.prog = Math.min(st.need, B.prog + n);
+  if (B.prog >= st.need) { B.stage++; B.prog = 0; a.fx(`${st.n}: done!`, 'pow'); if (GAUNTLET[B.stage]) a.say(GAUNTLET[B.stage].intro) }
+}
+TRIAL_MODES.gauntlet = {
+  how: 'The whole story on one road. Four stages, each with an earlier trial’s rules: stand firm, march on, weather the storm, then sing. Keep your courage to the end.',
+  init: B => { B.stage = 0; B.prog = 0 },
+  bars: B => { const done = GAUNTLET.slice(0, B.stage).reduce((a, g) => a + g.need, 0) + B.prog, st = GAUNTLET[B.stage];
+    return { top: done / G_TOTAL * 100, topT: st ? `Stage ${B.stage + 1} of 4 · ${st.n} ${B.prog}/${st.need}${B.stage === 3 ? ' in a row' : ''}` : 'The gates open!', low: B.courage, lowT: `Courage ${Math.max(0, Math.round(B.courage))}` } },
+  right: (B, T, m, h, a) => { const s = B.stage; gAdvance(B, T, s === 3 ? 1 : m, a); if (s === 2) { B.courage = Math.min(100, B.courage + 6); a.fx('+6 courage', 'heal') } else a.fx(m > 1 ? '+2 steps' : '+1 step', 'dmg') },
+  wrong: (B, T, a) => { if (B.stage === 1 && B.prog) { B.prog--; a.fx('Back one step', 'ouch') } if (B.stage === 3 && B.prog) { B.prog = 0; a.fx('The song starts over', 'ouch') } a.hurt(T.hit) },
+  tick: (B, T, ok, a) => {
+    if (B.stage === 2) { if (B.shield) { B.shield--; a.fx('The wave passes by!', 'heal') } else { B.courage -= 8; a.fx('A wave hits! −8', 'ouch') } }
+    return B.stage >= 4 ? 'win' : B.courage <= 0 ? 'lose' : null },
+  desc: p => p.kind === 'hit' ? 'Moves you one step further along the road.' : '',
+  power: (B, T, p, h) => { if (p.kind === 'hit') { const st = GAUNTLET[B.stage]; if (st && B.prog < st.need - 1) B.prog++; return true } return false },
+  faith: (B, T, a) => { const st = GAUNTLET[B.stage]; if (st) B.prog = Math.min(st.need - 1, B.prog + 2); B.courage = Math.min(100, B.courage + 20); a.fx('“I make all things new!”', 'pow') },
+  left: B => `You reached the city with ${Math.max(0, Math.round(B.courage))} courage left.`,
+  scene: (B, T, ov) => { for (let i = 0; i < 4; i++) { const d = $('#trSt' + i, ov); if (d) d.setAttribute('fill', i < B.stage ? '#F3C94B' : i === B.stage ? '#FFF7D6' : '#5A6A8A') }
+    const g = $('#trGates', ov); if (g && B.stage >= 4) { g.setAttribute('opacity', '0'); const l = $('#trCityLight', ov); if (l) l.setAttribute('opacity', '1') } },
+};
+function citySVG() {
+  return `<svg class="tr-scene" viewBox="0 0 220 140" aria-hidden="true"><defs><linearGradient id="trSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A4E7A"/><stop offset="1" stop-color="#F2C58A"/></linearGradient></defs>
+    <rect width="220" height="140" fill="url(#trSkyG)"/><path d="M0 120 q60-26 110-20 t110 0 v20 H0z" fill="#5E9F6A"/>
+    <path d="M10 128 q40-6 60-18 t50-34" fill="none" stroke="#E8D6A8" stroke-width="6" stroke-linecap="round"/>
+    ${[[24, 126], [62, 116], [92, 96], [112, 80]].map(([x, y], i) => `<circle id="trSt${i}" cx="${x}" cy="${y}" r="5" fill="${i ? '#5A6A8A' : '#FFF7D6'}" stroke="#2A3450" stroke-width="1.5"/>`).join('')}
+    <g><rect x="120" y="34" width="84" height="52" fill="#F3D27A" stroke="#B8923A" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${122 + i * 17}" y="24" width="12" height="12" fill="#F3D27A" stroke="#B8923A" stroke-width="2"/>`).join('')}
+      <path d="M150 86 v-26 q12-14 24 0 v26z" fill="#FFF7D6"/><circle id="trCityLight" cx="162" cy="66" r="40" fill="#FFF7D6" opacity="0"/>
+      <g id="trGates"><path d="M150 86 v-26 q12-14 24 0 v26z" fill="#E7C866" stroke="#B8923A" stroke-width="2"/><path d="M162 50 v36" stroke="#B8923A" stroke-width="2"/></g>
+      <circle cx="130" cy="44" r="3" fill="#9FD3FF"/><circle cx="194" cy="44" r="3" fill="#9FD3FF"/></g>
+    <path d="M198 118 q-4-12 0-22 q-10 2-12 -10 q12-4 18 6 q6-10 14-4 q-2 12-12 10 q4 10 0 20z" fill="#3E8A3E"/></svg>`;
+}
+TRIALS.finale = { id: 'finale', mode: 'gauntlet', name: 'The Road to the City', place: 'The New Jerusalem', ref: 'Revelation 21', hp: 13, hit: 16, hero: 'japost', bonus: 1.5, lessons: [585], act: 'newcreation',
+  story: /Revelation|new heaven|new earth|New Jerusalem/, short: 'The whole story on one road', art: () => citySVG(),
+  verse: { ref: 'Revelation 21:5', text: 'Behold, I make all things new.' },
+  taunts: ['The road is long.', 'Turn back. It’s too far.', 'You will never make it.', 'Is the city even real?'],
+  hurt: ['Hold fast!', 'The gates are shining!', 'Almost home!', 'Keep going!'],
+  winTitle: 'The gates are open!', winLine: '“He will wipe away every tear from their eyes, and there will be no more death or mourning or crying or pain” (Revelation 21:4).',
+  loseLine: 'John saw this vision while exiled on the island of Patmos (Revelation 1:9). The promise still stands: “Hold fast to what you have” (Revelation 3:11). Try again.' };
+TRIAL_ORDER.push('finale');

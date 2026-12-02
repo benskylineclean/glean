@@ -123,7 +123,7 @@ function lionsSVG() {
 }
 function trialsCard() {
   const won = TRIAL_ORDER.filter(t => trialRec(t)).length;
-  return `<div class="panel tr-entry"><div class="tr-e-art">${goliathSVG()}</div><div class="tr-e-txt"><span class="tr-new">New · Prototype</span><b>Story Trials</b><p class="sub">Your cards face the great tests of the story, from Eden to a midnight prison. ${won ? `${won} of ${TRIAL_ORDER.length} won.` : 'Each one plays differently.'}</p><button class="btn small" id="trGo" type="button">Choose a trial</button></div></div>`;
+  return `<div class="panel tr-entry"><div class="tr-e-art">${goliathSVG()}</div><div class="tr-e-txt"><span class="tr-new">New · Prototype</span><b>Story Trials</b><p class="sub">Your cards face the great tests of the story, from Eden to the New Jerusalem. ${won ? `${won} of ${TRIAL_ORDER.length} won.` : 'Each one plays differently.'}</p><button class="btn small" id="trGo" type="button">Choose a trial</button></div></div>`;
 }
 function trialsList() {
   sheet(`<h2 style="margin:0 0 4px">Story Trials</h2><p class="sub" style="margin:0 0 10px">Each trial appears on your Story path after its lesson. Your first win opens a Golden Chest.</p>
