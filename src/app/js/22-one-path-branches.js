@@ -23,9 +23,25 @@ const brStarted = k => { try { return trackLevels(k).some(i => S.done.includes(i
 const bookAct = b => Object.keys(BRANCHES).find(k => BRANCHES[k].books.includes(b));
 // a book side quest opens when its act is finished (or you already started it before branches existed)
 function bookBranchOpen(b) { if (S.unlockAll) return true; const k = bookAct(b); return !!(k && brActDone(k)) || (!!BOOK_TRACK[b] && brStarted(BOOK_TRACK[b])) }
-// a topic counts as written once it has a key on a Beliefs shelf; needBook = it also waits for that book side quest
+// a topic counts as written once it has a key on a Beliefs shelf
 function beliefTopic(x) { const t = BELIEF_SHELVES.flatMap(s => s.topics).find(t => t.key && (x.key ? t.key === x.key : t.n === x.n)); if (!t) return { ...x, soon: true };
-  return { ...t, ...x, key: t.key, n: x.n || t.n, d: x.d || t.d, wait: !!x.needBook && !S.unlockAll && !bookDone(x.needBook) && !brStarted(t.key) } }
+  const g = topicGate(t.key); return { ...t, ...x, key: t.key, n: x.n || t.n, d: x.d || t.d, wait: g.wait, waitLab: g.lab, waitMsg: g.msg, inBook: g.inBook } }
+
+/* ---- every theology topic has a home book, at the chapter that raises it ----
+   When that book is written, the topic sits on the book's timeline as a signpost right after that lesson, and opens
+   when you finish it. Until the book is written, the topic waits in a "Topics" group under its act. */
+const TOPIC_HOME = {
+  ageearth: { book: 'Genesis', after: 201 },     // Creation, Genesis 1–2
+  salvation: { book: 'Genesis', after: 207 },    // God's covenant with Abraham: "Abram believed the LORD" (Genesis 15:6)
+  trinity: { book: 'John' }, resurrection: { book: '1 Corinthians' }, bible: { book: '2 Timothy' },
+};
+const topicInBook = key => { const h = TOPIC_HOME[key]; return !!(h && h.after && BOOK_TRACK[h.book]) };
+function topicGate(key) {
+  if (!topicInBook(key)) return { inBook: false, wait: false };
+  const h = TOPIC_HOME[key], L0 = levelOf(h.after), t = L0 ? L0.title : 'its lesson';
+  const open = S.unlockAll || (bookBranchOpen(h.book) && S.done.includes(h.after)) || brStarted(key);
+  return { inBook: true, book: h.book, wait: !open, lab: `After “${t}”`, msg: `This topic opens after “${t}” in ${appName(h.book)}.` };
+}
 function actBranches(k) {
   const B = BRANCHES[k]; if (!B) return [];
   return [...B.books.map(b => ({ kind: 'book', b, n: appName(b), soon: !BOOK_TRACK[b], d: (() => { const i = bookIdx(b); return i < 0 ? '' : `Book ${i + 1} of 66 · ${BOOKS66[i][1]} chapters` })() })),
@@ -44,14 +60,14 @@ function openBranch(x) {
 const BR_ICO = { book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h6v17H6a2 2 0 00-2 2zM20 5a2 2 0 00-2-2h-6v17h6a2 2 0 012 2z" fill="currentColor" opacity=".9"/></svg>',
   belief: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z" fill="currentColor"/></svg>' };
 function branchRow(x, open) {
-  const p = branchProgress(x), st = x.soon ? 'Coming soon' : !open ? 'Locked' : x.wait ? `After ${x.needBook}` : p && p.dn ? `${p.dn}/${p.n}` : 'Open';
+  const p = branchProgress(x), st = x.soon ? 'Coming soon' : !open ? 'Locked' : x.wait ? x.waitLab : p && p.dn ? `${p.dn}/${p.n}` : 'Open';
   return `<button class="br-row ${x.kind} ${x.soon ? 'soon' : open && !x.wait ? 'open' : 'locked'}" type="button" data-kind="${x.kind}" data-b="${esc(x.b || '')}" data-key="${esc(x.key || '')}"><span class="br-ic">${BR_ICO[x.kind]}</span><span class="br-t"><b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><em>${esc(st)}</em></button>`;
 }
 function bindBranchRows(root, list, open) {
   $$('.br-row', root).forEach((r, i) => r.onclick = () => { const x = list[i];
     if (x.soon) return toast(`${x.n} is still being written.`);
     if (!open) return toast('Finish this act to open its side quests.');
-    if (x.wait) return toast(`Finish the ${x.needBook} side quest first.`);
+    if (x.wait) return toast(x.waitMsg);
     openBranch(x) });
 }
 function branchSheet(k) {
@@ -138,13 +154,13 @@ function sideQuestSheet(kind) {
     <p class="sub" style="margin:0 0 10px">${kind === 'book' ? 'Each book opens when you finish the part of the Story it belongs to.' : 'Each topic opens when you finish the part of the Story that raises it.'} ${next ? `Next up: finish ${esc(next.era + ' · ' + next.name)}.` : ''}</p>
     <div class="br-list">${rows.map((x, i) => branchRow({ ...x, d: (open[i] ? '' : 'After ' + x.era + ' · ') + (x.d || '') }, open[i])).join('') || '<p class="sub">More are being written.</p>'}</div>
     <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
-    $$('.br-row', s).forEach((r, i) => r.onclick = () => { if (!open[i]) return toast(`Finish ${rows[i].era} to open this side quest.`); if (rows[i].wait) return toast(`Finish the ${rows[i].needBook} side quest first.`); openBranch(rows[i]) });
+    $$('.br-row', s).forEach((r, i) => r.onclick = () => { if (!open[i]) return toast(`Finish ${rows[i].era} to open this side quest.`); if (rows[i].wait) return toast(rows[i].waitMsg); openBranch(rows[i]) });
   });
 }
 // a book or topic page stays reachable while you have that side quest open (so reopening the app lands you back on it),
 // but tapping or swiping to the Books / Beliefs tab always shows the side-quest list first
 const beliefAct = key => Object.keys(BRANCHES).find(k => BRANCHES[k].beliefs.some(x => x.key === key));
-const beliefBranchOpen = key => { if (S.unlockAll || brStarted(key)) return true; const k = beliefAct(key); if (!k || !brActDone(k)) return false; const x = BRANCHES[k].beliefs.find(y => y.key === key); return !beliefTopic(x).wait };
+const beliefBranchOpen = key => { if (S.unlockAll || brStarted(key)) return true; if (topicInBook(key)) return !topicGate(key).wait; const k = beliefAct(key); if (!k || !brActDone(k)) return false; const x = BRANCHES[k].beliefs.find(y => y.key === key); return !beliefTopic(x).wait };
 let BR_TAB = false;
 pathOpen = q => q === 'events' || S.unlockAll || (!BR_TAB && (q === 'books' ? bookBranchOpen(curBook()) : beliefBranchOpen(curBelief())));
 { const wrap = f => function (q) { if (q === 'events' || q === curPath()) return f.apply(this, arguments); BR_TAB = true; try { return f.apply(this, arguments) } finally { BR_TAB = false } };
@@ -178,9 +194,12 @@ function sqContinue() {
 function renderSideQuests() {
   const m = $('#main'), acts = BR_ACTS(), firstLocked = acts.findIndex(t => !brActDone(t.play));
   const shown = firstLocked < 0 ? acts : acts.slice(0, firstLocked + 1), later = firstLocked < 0 ? [] : acts.slice(firstLocked + 1);
-  const groups = shown.map(t => { const k = t.play, open = brActDone(k), all = actBranches(k), ready = all.filter(x => !x.soon), soon = all.filter(x => x.soon);
+  const groups = shown.map(t => { const k = t.play, open = brActDone(k), all = actBranches(k), soon = all.filter(x => x.soon);
+    // books first (with the topics that live inside them), then topics whose home book is not written yet
+    const books = all.filter(x => !x.soon && x.kind === 'book').map(x => { const n = topicsIn(x.b).length; return n ? { ...x, d: `${x.d} · ${n} topic${n > 1 ? 's' : ''} inside` } : x });
+    const loose = all.filter(x => !x.soon && x.kind === 'belief' && !x.inBook), ready = [...books, ...loose];
     return { k, open, ready, html: `<section class="sq-group ${open ? 'open' : 'locked'}" id="sqg-${k}"><div class="sq-gh"><small>${esc(t.era)}</small><b>${esc(t.name)}</b>${open ? '' : `<span class="sq-glock">${I.lock} Finish this act to open</span>`}</div>
-      <div class="br-list">${ready.map(x => branchRow(x, open)).join('') || '<p class="sub" style="margin:0">Side quests for this act are being written.</p>'}</div>
+      <div class="br-list">${books.map(x => branchRow(x, open)).join('')}${loose.length ? `<span class="sq-sub">Topics</span>${loose.map(x => branchRow(x, open)).join('')}` : ''}${ready.length ? '' : '<p class="sub" style="margin:0">Side quests for this act are being written.</p>'}</div>
       ${soon.length ? `<p class="br-soon">+${soon.length} more coming: ${esc(soon.map(x => x.n).join(', '))}</p>` : ''}</section>` } });
   m.innerHTML = `<div class="lbar-wrap dk-head sq-head" style="--pc:#B8762E">${twoTabs(true)}</div>
     <div class="sq-page"><p class="sub sq-intro">Optional branches off the Story. Each act you finish opens its books and belief topics. They count toward your streak and the League, and they stay open.</p>
@@ -196,4 +215,26 @@ function renderSideQuests() {
 { const rp = renderPathPage; renderPathPage = function () { const r = rp.apply(this, arguments);
     try { const sw = $('#main .dk-sw'), side = curPath() !== 'events'; if (sw) { sw.outerHTML = twoTabs(side); bindTwoTabs($('#main')) }
       if (side && !$('#main .sq-back')) { const h = $('#main .dk-head'); if (h) { h.insertAdjacentHTML('beforeend', '<button class="sq-back" type="button" id="sqBack">‹ All side quests</button>'); $('#sqBack').onclick = () => { SFX.tap(); openSideQuests() } } } } catch (e) {}
+    try { placeTopicNodes(); setTimeout(placeTopicNodes, 400); topicBackLink() } catch (e) {}
     return r } }
+
+/* ---- topics on a book's timeline: a signpost right after the lesson that raises the question ---- */
+const topicWritten = k => BELIEF_KEYS.includes(k);
+const topicsIn = b => Object.keys(TOPIC_HOME).filter(k => TOPIC_HOME[k].book === b && topicInBook(k) && topicWritten(k));
+function openTopic(key) { const k = Object.keys(BRANCHES).find(a => BRANCHES[a].beliefs.some(y => beliefTopic(y).key === key)); const x = k && actBranches(k).find(y => y.key === key); if (x) openBranch(x) }
+function placeTopicNodes() {
+  if (tab !== 'learn' || curPath() !== 'books' || SQ.view) return;
+  for (const key of topicsIn(curBook())) { const h = TOPIC_HOME[key], b = $(`#main .sb-stop [data-level="${h.after}"]`), stop = b && b.closest('.sb-stop');
+    if (!stop || stop.querySelector('.topic-node')) continue;
+    const g = topicGate(key), t = BELIEF_SHELVES.flatMap(s => s.topics).find(x => x.key === key) || {}, p = branchProgress({ kind: 'belief', key }), right = !(parseFloat(stop.style.left) > 50);
+    const lab = g.wait ? I.lock : p && p.dn === p.n && p.n ? I.check : 'Topic';
+    stop.insertAdjacentHTML('beforeend', `<button class="topic-node ${right ? 'r' : 'l'} ${g.wait ? 'locked' : 'open'}" type="button" data-topic="${key}" aria-label="Topic: ${esc(t.n || key)}${g.wait ? ' (locked)' : ''}"><span class="tp-sign">${BR_ICO.belief}</span><span class="tp-lab">${lab}</span><span class="tp-name">${esc(t.n || '')}</span></button>`);
+    $('.topic-node', stop).onclick = e => { e.stopPropagation(); SFX.tap(); if (g.wait) return toast(g.msg); openTopic(key) };
+  }
+}
+// a topic that lives in a book leads back to that book
+function topicBackLink() {
+  const bk = $('#sqBack'); if (!bk || curPath() !== 'beliefs' || !topicInBook(curBelief())) return;
+  const b = TOPIC_HOME[curBelief()].book; bk.textContent = `‹ Back to ${appName(b)}`;
+  bk.onclick = () => { SFX.tap(); const x = actBranches(bookAct(b)).find(y => y.b === b); if (x) openBranch(x) };
+}

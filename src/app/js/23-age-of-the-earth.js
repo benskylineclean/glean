@@ -1,5 +1,5 @@
 /* ============ BELIEFS: The Age of the Earth (631–634) ============
-   A side quest that opens after the Genesis book. It lays out the main Christian views side by side and does not
+   A topic on the Genesis timeline, right after "Creation". It lays out the main Christian views side by side and does not
    pick a winner: what all agree Genesis teaches, the young earth view, the old earth views, and how to hold the
    question with humility. Scripture quotations: Berean Standard Bible (public domain). */
 const AGE = (() => {
@@ -149,4 +149,5 @@ Object.assign(CASES, { ageearth: { file: 'Gen 1:1', q: 'How old is the earth?', 
 { const sh = BELIEF_SHELVES.find(s => s.id === 'true'); if (sh && !sh.topics.some(t => t.key === 'ageearth')) sh.topics.push({ key: 'ageearth', n: 'The Age of the Earth', d: 'Young earth and old earth views, side by side' }) }
 if (!BELIEF_KEYS.includes('ageearth')) BELIEF_KEYS.push('ageearth');
 // the side quest opens after the Genesis book, as a branch off Act 1
-BRANCHES.creation.beliefs = BRANCHES.creation.beliefs.map(x => x.n === 'The Age of the Earth' ? { key: 'ageearth', needBook: 'Genesis' } : x);
+// lives on the Genesis timeline, right after "Creation" (TOPIC_HOME in 22-one-path-branches.js)
+BRANCHES.creation.beliefs = BRANCHES.creation.beliefs.map(x => x.n === 'The Age of the Earth' ? { key: 'ageearth' } : x);

@@ -51,4 +51,13 @@
 .sq-gh b{font-size:17px}
 .sq-glock{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted)}.sq-glock svg,.sq-later svg{width:14px;height:14px}
 .sq-later{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;margin:0 2px}
+.sq-sub{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 2px 0}
+.topic-node{position:absolute;top:50%;transform:translateY(-50%);width:84px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:3;font:inherit;color:inherit}
+.topic-node.r{left:calc(100% + 12px)}.topic-node.l{right:calc(100% + 12px)}
+.topic-node .tp-sign{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#2F5FA8;color:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.topic-node .tp-sign svg{width:22px;height:22px}
+.topic-node.locked .tp-sign{background:#9a93a8}
+.topic-node .tp-lab{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#2F5FA8;border-radius:999px;padding:1px 8px}
+.topic-node.locked .tp-lab{background:#6f6880}.topic-node .tp-lab svg{width:11px;height:11px}
+.topic-node .tp-name{font-size:11px;font-weight:800;line-height:1.15;text-align:center;background:rgba(255,255,255,.92);color:#2b2340;padding:2px 6px;border-radius:8px}
 .sq-back{all:unset;cursor:pointer;display:inline-block;margin-top:8px;font-weight:800;font-size:14px;color:#B8762E}
