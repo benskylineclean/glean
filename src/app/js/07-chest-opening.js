@@ -389,13 +389,13 @@ function streakPage(){
     let cells='';for(let i=0;i<lead;i++)cells+='<div class="sc empty"></div>';
     for(let k=1;k<=n;k++){const d=d0+k-1,col=(lead+k-1)%7,on=isOn(d);
       const pOn=on&&col>0&&k>1&&isOn(d-1),nOn=on&&col<6&&k<n&&isOn(d+1);
-      const cls=[on?'on':'',on&&!pOn?'s':'',on&&!nOn?'e':'',gr.has(d)?'g':'',on&&isRest(d)&&!live(d)?'r':'',d===today?'today':'',d>today?'fut':''].filter(Boolean).join(' ');
-      const tip=gr.has(d)?'Mercy Day':act.has(d)?'Studied':isRest(d)?'Rest day':'';
+      const cls=[on?'on':'',on&&!pOn?'s':'',on&&!nOn?'e':'',gr.has(d)?'g':'',on&&isRest(d)&&!live(d)?'r':'',on&&typeof isGolden==='function'&&isGolden(d)?'gold':'',d===today?'today':'',d>today?'fut':''].filter(Boolean).join(' ');
+      const tip=gr.has(d)?'Mercy Day':typeof isGolden==='function'&&isGolden(d)?'Golden day':act.has(d)?'Studied':isRest(d)?'Rest day':'';
       cells+=`<div class="sc ${cls}" style="--i:${k}" ${tip?`title="${tip}"`:''}><span>${k}</span>${gr.has(d)?'<i class="gdot"></i>':''}</div>`}
     return `<div class="cal-head"><button class="cal-nav" id="cPrev" aria-label="Previous month">${I.back||'‹'}</button><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button class="cal-nav" id="cNext" aria-label="Next month" ${isThis?'disabled':''}>›</button></div>
      <div class="cal-grid dow">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}</div>
      <div class="cal-grid days">${cells}</div>
-     <div class="cal-key"><span><i class="k-on"></i>Studied</span><span><i class="k-g"></i>Mercy Day</span>${S.restDay!=null?'<span><i class="k-r"></i>Rest day</span>':''}</div>`;
+     <div class="cal-key"><span><i class="k-on"></i>Studied</span><span><i class="k-gold"></i>Golden day</span><span><i class="k-g"></i>Mercy Day</span>${S.restDay!=null?'<span><i class="k-r"></i>Rest day</span>':''}</div>`;
   }
   function draw(){
     ov.innerHTML=`<div class="lesson-top"><button class="x" id="sx" aria-label="Close">${I.x}</button><span class="label" style="flex:1">Streak</span></div>

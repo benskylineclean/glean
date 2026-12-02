@@ -1,0 +1,15 @@
+/* ============ MORE STREAKS: golden days, weekly streak, perfect lessons ============ */
+.sc.on.gold{background:linear-gradient(90deg,#F2C230,#F6D36B);color:#5A3A05}
+.sc.on.gold.today span{background:#B98A0C}
+.k-gold{background:#F2C230}
+#stStreak.golden{color:#F2B705}
+#stStreak.golden svg{filter:drop-shadow(0 0 4px rgba(242,183,5,.7))}
+.more-st{display:grid;gap:8px}
+.ms{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.ms b{display:block;font-size:16px}
+.ms small{display:block;color:var(--muted);font-size:13px;font-weight:600;line-height:1.35}
+.ms-ic{width:30px;height:30px}.ms-ic svg{width:100%;height:100%}
+.ms.gold{border-color:#F2C230;background:var(--gold-soft)}.ms.gold .ms-ic{color:#E0A800}
+.ms.week .ms-ic{color:var(--primary)}
+.ms.perf .ms-ic{color:var(--violet)}
+.perfect.run{background:var(--violet);color:#fff;box-shadow:0 3px 0 var(--violet-d);margin-top:4px}
