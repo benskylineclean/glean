@@ -16,7 +16,7 @@ if git diff --cached --quiet; then echo "  nothing new to commit"; else git comm
 git push -q
 
 echo "▶ Catalyst"
-( cd build/catalyst && catalyst deploy --only client )
+( cd build/catalyst && catalyst deploy --only client,functions )
 
 echo
 echo "✔ Live on https://benskylineclean.github.io/glean/ and Catalyst."

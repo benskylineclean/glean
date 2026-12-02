@@ -17,12 +17,14 @@ const list = (dir, ext) => fs.readdirSync(dir).filter(f => f.endsWith(ext)).sort
 const app = path.join(SRC, 'app');
 const css = list(path.join(app, 'css'), '.css').map(read).join('');
 const js = list(path.join(app, 'js'), '.js').map(read).join('');
-const body = read(path.join(app, '00-head.html')) + css + read(path.join(app, '50-markup.html')) + js + read(path.join(app, '99-end.html'));
+let body = read(path.join(app, '00-head.html')) + css + read(path.join(app, '50-markup.html')) + js + read(path.join(app, '99-end.html'));
 // Error reports (Sentry): added to the website heads only when src/config.json has a DSN. Never in the artifact.
 // Sends no user, cookies, headers, typed text, console logs or URL query; trims the page URL to its path.
 const config = JSON.parse(read(path.join(SRC, 'config.json')));
 let release = 'dev';
 try { release = (await import('node:child_process')).execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim() } catch {}
+// the app knows its own version (feedback notes include it)
+body = body.replace('<script>', `<script>window.GLEAN_VERSION=${JSON.stringify(release + ' ' + new Date().toISOString().slice(0, 10))};</script><script>`);
 const SENTRY = config.sentryDsn ? `<script src="https://browser.sentry-cdn.com/11.10.0/bundle.min.js" integrity="sha384-O/8YQaGGVy/n9jIUzcOiaiJVm4t5+JMNiK/zOa0fWvlSld+FquXemEcwJxQ3x/Lr" crossorigin="anonymous"></script>
 <script>if(window.Sentry&&!/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname))Sentry.init({dsn:${JSON.stringify(config.sentryDsn)},release:'glean@${release}',environment:/github\\.io$/.test(location.hostname)?'pages':'catalyst',sendDefaultPii:false,tracesSampleRate:0,
 beforeBreadcrumb:b=>/^(ui\\.input|console)$/.test(b.category||'')?null:b,
@@ -42,6 +44,9 @@ fs.mkdirSync(path.join(client, 'lib'), { recursive: true });
 for (const f of ['catalyst.json', '.catalystrc']) fs.copyFileSync(path.join(SRC, 'catalyst', f), path.join(cat, f));
 fs.copyFileSync(path.join(SRC, 'catalyst', 'client-package.json'), path.join(client, 'client-package.json'));
 fs.copyFileSync(path.join(SRC, 'catalyst', 'lib', 'catalystWebSDK.js'), path.join(client, 'lib', 'catalystWebSDK.js'));
+// server functions (tester feedback), copied with their installed dependencies
+fs.rmSync(path.join(cat, 'functions'), { recursive: true, force: true });
+fs.cpSync(path.join(SRC, 'catalyst', 'functions'), path.join(cat, 'functions'), { recursive: true });
 for (const f of ['bsb.json', 'manifest.webmanifest']) fs.copyFileSync(path.join(ROOT, f), path.join(client, f));
 for (const d of ['data', 'gsap', 'icons', 'sfx']) fs.cpSync(path.join(ROOT, d), path.join(client, d), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'lib', 'qrcode.min.js'), path.join(client, 'lib', 'qrcode.min.js'));

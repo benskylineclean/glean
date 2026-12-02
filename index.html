@@ -2404,6 +2404,20 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 .bp-ans{display:grid;gap:6px;margin-top:6px}
 .bp-a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px}
 .bp-a small{display:block;color:var(--muted);font-weight:700}
+/* ============ TESTER FEEDBACK ============ */
+.fb-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.fb-head .mascot{width:64px;height:auto;flex:none}
+.fb-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.fb-k{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:800 14px var(--f-body,inherit);cursor:pointer;text-align:left}
+.fb-k svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.fb-k.on{border-color:var(--primary);background:var(--primary-soft)}
+.fb-k.on svg{color:var(--primary-d)}
+.fb-err{color:var(--coral-d);font-weight:700;margin:-4px 0 8px;font-size:14px}
+.fb-ctx{font-size:12.5px;margin:6px 0 12px}
+#fbMsg{width:100%;margin-bottom:10px}
+#fbName{width:100%}
+.fb-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-color:var(--primary)}
+.fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
 </style>
 
 <div class="app" id="app"></div>
@@ -2443,7 +2457,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>
+<script>window.GLEAN_VERSION="64adc63 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -12980,6 +12994,65 @@ function beliefSheet(title) {
     const m = $('#main'); if (m && !$('.bp-card', m)) { m.insertAdjacentHTML('beforeend', beliefProfileHTML());
       $$('[data-bchange]', m).forEach(b => b.onclick = () => beliefSheet(b.dataset.bchange)) }
     return out } }
+/* ============ TESTER FEEDBACK ============
+   A short form (idea / bug / love it / other, a note, an optional name) that saves to the Feedback table on Catalyst
+   through the feedback function. It adds where the tester was, the device, the site and the app version on its own.
+   If sending fails (offline, or a host that can't reach Catalyst), the note waits on the device and is sent next time. */
+const FB_URL = (typeof onCatalyst === 'function' && onCatalyst()) ? '/server/feedback/' : 'https://barley-887588084.development.catalystserverless.com/server/feedback/';
+const FB_Q = 'glean-feedback-queue', FB_NAME = 'glean-feedback-name';
+const FB_KINDS = [['idea', 'Idea', I.star], ['bug', 'Something’s wrong', I.x], ['love', 'I love this', I.heart], ['other', 'Other', I.book || I.star]];
+const fbGet = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+const fbSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+function fbWhere() {
+  const les = $('#lesson'); if (les && typeof L !== 'undefined' && L) { const lv = L.level && levelOf(L.level), k = $('#lb .kicker');
+    return [`Lesson: ${lv ? lv.title : L.review ? 'Review' : 'Lesson'}`, k ? k.textContent : '', L.items && L.items[L.idx] ? `step ${L.idx + 1} of ${L.items.length}` : ''].filter(Boolean).join(' · ') }
+  const T = { learn: 'Learn', review: 'Practice', league: 'League', bible: 'Bible', collection: 'Me' }, t = typeof tab !== 'undefined' ? tab : '';
+  const sub = typeof SUB !== 'undefined' && SUB[t] && t !== 'collection' ? ' · ' + SUB[t] : t === 'collection' && SUB[t] && SUB[t] !== 'me' ? ' · ' + SUB[t] : '';
+  return `${T[t] || t || 'App'} tab${sub}`;
+}
+function fbDevice() { const u = navigator.userAgent, os = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Other';
+  const br = /CriOS|Chrome/.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Browser';
+  return `${os} · ${br} · ${innerWidth}×${innerHeight}${matchMedia('(display-mode: standalone)').matches ? ' · installed' : ''}` }
+async function fbPost(note) {
+  const r = await fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(note) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Could not send'); return j;
+}
+const fbQueue = () => { try { return JSON.parse(fbGet(FB_Q) || '[]') } catch (e) { return [] } };
+async function fbFlush() { const q = fbQueue(); if (!q.length || !navigator.onLine) return; const left = [];
+  for (const n of q) { try { await fbPost(n) } catch (e) { left.push(n) } } fbSet(FB_Q, JSON.stringify(left));
+  if (left.length < q.length) toast(`Your earlier feedback was sent. Thank you!`) }
+function feedbackSheet(kind) {
+  const where = fbWhere(); let k = kind || 'idea';
+  sheet(`<div class="fb-head">${barley('', 'happy')}<div><h2 style="margin:0">Tell us what you think</h2><p class="sub" style="margin:2px 0 0">You’re helping shape Glean. Every note gets read.</p></div></div>
+    <div class="fb-kinds" role="radiogroup" aria-label="What kind of note">${FB_KINDS.map(([id, l, ic]) => `<button type="button" class="fb-k ${id === k ? 'on' : ''}" data-k="${id}" role="radio" aria-checked="${id === k}">${ic}<span>${l}</span></button>`).join('')}</div>
+    <label class="label" for="fbMsg">Your note</label>
+    <textarea id="fbMsg" class="field" rows="4" maxlength="4000" placeholder="What did you like, what was confusing, what would you add?"></textarea>
+    <p class="fb-err" id="fbErr" hidden>Write a short note first.</p>
+    <label class="label" for="fbName">Your name (optional)</label>
+    <input id="fbName" class="field" maxlength="100" autocomplete="name" value="${esc(fbGet(FB_NAME) || '')}" placeholder="So we know who to thank">
+    <p class="sub fb-ctx">We’ll include where you were (${esc(where)}) and your device type. Nothing else.</p>
+    <div class="list"><button class="btn block" id="fbSend" type="button">Send feedback</button><button class="btn ghost block" data-close type="button">Cancel</button></div>`, s => {
+    $$('.fb-k', s).forEach(b => b.onclick = () => { k = b.dataset.k; $$('.fb-k', s).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b) }); SFX.tap() });
+    const msg = $('#fbMsg', s); msg.oninput = () => { $('#fbErr', s).hidden = true };
+    $('#fbSend', s).onclick = async () => {
+      const message = msg.value.trim(); if (!message) { $('#fbErr', s).hidden = false; msg.focus(); return }
+      const sender = $('#fbName', s).value.trim(); fbSet(FB_NAME, sender);
+      const note = { kind: k, message, sender, screen: where, device: fbDevice(), app_host: location.hostname || 'app', app_version: window.GLEAN_VERSION || '' };
+      const btn = $('#fbSend', s); btn.disabled = true; btn.textContent = 'Sending…';
+      try { await fbPost(note); closeSheet(); SFX.coin && SFX.coin(); toast('Thank you! Your feedback was sent.') }
+      catch (e) { const q = fbQueue(); q.push(note); fbSet(FB_Q, JSON.stringify(q)); closeSheet(); toast('Saved. It will send automatically next time Glean is online.') }
+    };
+    setTimeout(() => msg.focus({ preventScroll: true }), 80);
+  });
+}
+// Me tab: a "help shape Glean" panel
+{ const p0 = profileExtras; profileExtras = function () { return `<div class="panel fb-panel"><div><b>Testing Glean?</b><p class="sub" style="margin:2px 0 0;font-size:14px">Ideas, bugs, things you love: send them straight to the team.</p></div><button class="btn small" data-fb type="button">Send feedback</button></div>` + p0.apply(this, arguments) } }
+// lesson complete: a quick link under the buttons
+{ const f0 = finish; finish = function () { const out = f0.apply(this, arguments); const b = $('#endbtns');
+    if (b && !$('#lesson .fb-link')) b.insertAdjacentHTML('afterend', `<button class="fb-link" data-fb type="button">Something to share about this lesson? Send feedback</button>`); return out } }
+// any element with data-fb opens the form
+document.addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b) { e.preventDefault(); feedbackSheet(b.dataset.fb || undefined) } });
+setTimeout(fbFlush, 5000); addEventListener('online', fbFlush);
 /* ============ MOTION RIG: one set of reactions every character shares (GSAP), tuned by personality ============ */
 const RIG=(()=>{
   const ok=()=>typeof gsap!=='undefined'&&motionOK();

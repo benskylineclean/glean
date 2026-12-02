@@ -1,0 +1,4 @@
+{
+  "deployment": { "name": "feedback", "stack": "node20", "type": "advancedio", "env_variables": {} },
+  "execution": { "main": "index.js" }
+}

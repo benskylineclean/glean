@@ -1,0 +1,14 @@
+/* ============ TESTER FEEDBACK ============ */
+.fb-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.fb-head .mascot{width:64px;height:auto;flex:none}
+.fb-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.fb-k{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;font:800 14px var(--f-body,inherit);cursor:pointer;text-align:left}
+.fb-k svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.fb-k.on{border-color:var(--primary);background:var(--primary-soft)}
+.fb-k.on svg{color:var(--primary-d)}
+.fb-err{color:var(--coral-d);font-weight:700;margin:-4px 0 8px;font-size:14px}
+.fb-ctx{font-size:12.5px;margin:6px 0 12px}
+#fbMsg{width:100%;margin-bottom:10px}
+#fbName{width:100%}
+.fb-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-color:var(--primary)}
+.fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}

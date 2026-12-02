@@ -1,3 +1,4 @@
 {
-  "client": { "source": "client" }
+  "client": { "source": "client" },
+  "functions": { "targets": ["feedback"], "ignore": [], "source": "functions" }
 }
