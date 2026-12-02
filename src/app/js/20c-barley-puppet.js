@@ -153,7 +153,7 @@
     if (!document.hidden) {
       const vh = innerHeight;
       for (let i = 0; i < live.length; i++) { const svg = live[i], b = svg.getBoundingClientRect();
-        if (b.width && b.bottom > -50 && b.top < vh + 50) pose(svg, now) }
+        if (b.width && b.bottom > -50 && b.top < vh + 50 && !svg.classList.contains("rive-on")) pose(svg, now) }
     }
     requestAnimationFrame(frame);
   }
