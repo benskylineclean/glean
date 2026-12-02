@@ -264,6 +264,7 @@ function showItem(){
     return;
   }
   else if(it.t==='persp'){
+    if(typeof perspBlind==='function'&&perspBlind(it,body,kicker))return;
     body.innerHTML=`${kicker('Go deeper · Different views')}<div class="q">${esc(it.title)}</div>${it.weight?`<div class="weight w-${it.weight}"><b>${WEIGHTS[it.weight]}</b><span>${esc(it.weightNote)}</span></div>`:''}<p class="persp-intro">${esc(it.intro)}</p>
       ${it.views.map((v,i)=>`<details class="view ${v.home?'home':''}" ${i===0?'open':''}><summary><b>${esc(v.name)}${v.home?'<span class="tag">Baptist view</span>':''}${v.out?'<span class="tag out">Outside historic orthodoxy</span>':''}</b><small>${esc(v.held)}</small></summary><div class="vb"><p>${esc(v.why)}</p><div class="texts">${esc(v.texts)}</div></div></details>`).join('')}
       ${it.note?`<p class="note">${esc(it.note)}</p>`:''}

@@ -1,0 +1,27 @@
+/* ============ WHAT DO YOU THINK? blind views and belief profile ============ */
+.bv-how{margin:0;font-size:14px;font-weight:600;color:var(--muted)}
+.bvs{display:grid;gap:10px;margin:8px 0}
+.bv{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.bv p{margin:0;font-size:15px;line-height:1.5}
+.bv .texts{font-size:13px;font-weight:700;color:var(--primary-d)}
+.bv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bv-top b{font-size:16px}
+.bv-l{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--violet);color:#fff;font-weight:800;font-size:13px;flex:none}
+.bv-you{margin-left:auto;font-size:12px;font-weight:800;background:var(--violet);color:#fff;border-radius:999px;padding:2px 10px}
+.bv.mine{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,var(--surface))}
+.bv.rev:not(.mine){opacity:.85}
+.bv-held{font-size:13.5px;font-weight:700;background:var(--surface-2);border-radius:10px;padding:7px 10px}
+.bv-held span{text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--violet);margin-right:4px}
+.bv-unsure{margin:0;font-weight:700;color:var(--muted)}
+.bv-prof{font-size:13.5px;font-weight:600;background:color-mix(in srgb,var(--violet) 10%,transparent);border-radius:12px;padding:8px 12px;margin:6px 0}
+.bv-sheet{max-height:70vh;overflow:auto}
+.bp-card{display:grid;gap:6px}
+.bp-lead{margin:0;font-size:17px}
+.bp-bars{display:grid;gap:6px}
+.bp-row{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3em;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
+.bp-row .xpbar i{background:var(--violet)}
+.bp-row.top{font-weight:800}
+.bp-row b{text-align:right;font-variant-numeric:tabular-nums}
+.bp-ans{display:grid;gap:6px;margin-top:6px}
+.bp-a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px}
+.bp-a small{display:block;color:var(--muted);font-weight:700}
