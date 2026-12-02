@@ -82,7 +82,7 @@ function jumpFail(){const k=L&&L.jumpTo,got=L?L.correct:0;if(L&&L.cleanup){try{L
   const ov=$('#lesson');if(ov)ov.remove();document.body.style.overflow='';L=null;render();
   const t=TRACKS.find(x=>x.play===k)||{};
   sheet(`<div class="center" style="gap:8px">${barley('pop-in','kind')}<span class="label">Jump test</span><h2 style="margin:0">So close!</h2>
-   <p class="sub" style="margin:0">You got <b>${got}</b> of 12 before one slipped. A jump has to be perfect, so ${esc(t.era||'this act')} stays locked for now.</p>
+   <p class="sub" style="margin:0">You got <b>${got}</b> of 12 before one slipped. A jump has to be perfect, so ${esc(t.era||'this part')} stays locked for now.</p>
    <div class="list" style="width:100%"><button class="btn gold block" id="jfAgain">Try again</button><button class="btn ghost block" data-close>Keep going in order</button></div></div>`,
    sc=>{$('#jfAgain',sc).onclick=()=>{closeSheet();jumpSheet(k)}})}
 {const dc0=doCheck;doCheck=function(it){const r=dc0.apply(this,arguments);

@@ -66,7 +66,7 @@ function branchRow(x, open) {
 function bindBranchRows(root, list, open) {
   $$('.br-row', root).forEach((r, i) => r.onclick = () => { const x = list[i];
     if (x.soon) return toast(`${x.n} is still being written.`);
-    if (!open) return toast('Finish this act to open its side quests.');
+    if (!open) return toast('Finish this part to open its side quests.');
     if (x.wait) return toast(x.waitMsg);
     openBranch(x) });
 }
@@ -75,7 +75,7 @@ function branchSheet(k) {
   const books = list.filter(x => x.kind === 'book'), beliefs = list.filter(x => x.kind === 'belief');
   const ready = list.filter(x => !x.soon), soonBooks = books.filter(x => x.soon);
   sheet(`<div class="br-sheet"><span class="tr-new">Side quests · optional</span><h2 style="margin:4px 0 2px">${esc(t.era || '')}: ${esc(t.name || '')}</h2>
-    <p class="sub" style="margin:0 0 10px">${open ? 'Go deeper into this part of the story. Side quests count toward your streak and the League, and they stay open.' : `Finish ${esc(t.name || 'this act')} to open these.`}</p>
+    <p class="sub" style="margin:0 0 10px">${open ? 'Go deeper into this part of the story. Side quests count toward your streak and the League, and they stay open.' : `Finish ${esc(t.name || 'this part')} to open these.`}</p>
     <div class="br-list">${ready.map(x => branchRow(x, open)).join('')}${beliefs.filter(x => x.soon).map(x => branchRow(x, open)).join('')}</div>
     ${soonBooks.length ? `<p class="br-soon"><b>Books coming soon:</b> ${esc(soonBooks.map(x => x.n).join(', '))}</p>` : ''}
     <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
@@ -88,7 +88,7 @@ function placeBranchNodes() {
   if (tab !== 'learn' || curPath() !== 'events') return;
   $$('#main .final-wrap[data-act]').forEach(fw => { const k = fw.dataset.act; if (!BRANCHES[k] || fw.querySelector('.sq-node')) return;
     const open = brActDone(k), n = actBranches(k).filter(x => !x.soon).length;
-    fw.insertAdjacentHTML('beforeend', `<button class="sq-node ${open ? 'open' : 'locked'}" type="button" data-sq="${k}" aria-label="Side quests for this act${open ? '' : ' (locked)'}"><span class="sq-sign">${open ? BR_ICO.book : I.lock}</span><span class="sq-lab">Side quests${n ? ` · ${n}` : ''}</span></button>`);
+    fw.insertAdjacentHTML('beforeend', `<button class="sq-node ${open ? 'open' : 'locked'}" type="button" data-sq="${k}" aria-label="Side quests for this part${open ? '' : ' (locked)'}"><span class="sq-sign">${open ? BR_ICO.book : I.lock}</span><span class="sq-lab">Side quests${n ? ` · ${n}` : ''}</span></button>`);
     $('.sq-node', fw).onclick = e => { e.stopPropagation(); SFX.tap(); openSideQuests(k) };
   });
 }
@@ -198,8 +198,8 @@ function renderSideQuests() {
     // books first (with the topics that live inside them), then topics whose home book is not written yet
     const books = all.filter(x => !x.soon && x.kind === 'book').map(x => { const n = topicsIn(x.b).length; return n ? { ...x, d: `${x.d} · ${n} topic${n > 1 ? 's' : ''} inside` } : x });
     const loose = all.filter(x => !x.soon && x.kind === 'belief' && !x.inBook), ready = [...books, ...loose];
-    return { k, open, ready, html: `<section class="sq-group ${open ? 'open' : 'locked'}" id="sqg-${k}"><div class="sq-gh"><small>${esc(t.era)}</small><b>${esc(t.name)}</b>${open ? '' : `<span class="sq-glock">${I.lock} Finish this act to open</span>`}</div>
-      <div class="br-list">${books.map(x => branchRow(x, open)).join('')}${loose.length ? `<span class="sq-sub">Topics</span>${loose.map(x => branchRow(x, open)).join('')}` : ''}${ready.length ? '' : '<p class="sub" style="margin:0">Side quests for this act are being written.</p>'}</div>
+    return { k, open, ready, html: `<section class="sq-group ${open ? 'open' : 'locked'}" id="sqg-${k}"><div class="sq-gh"><small>${esc(t.era)}</small><b>${esc(t.name)}</b>${open ? '' : `<span class="sq-glock">${I.lock} Finish this part to open</span>`}</div>
+      <div class="br-list">${books.map(x => branchRow(x, open)).join('')}${loose.length ? `<span class="sq-sub">Topics</span>${loose.map(x => branchRow(x, open)).join('')}` : ''}${ready.length ? '' : '<p class="sub" style="margin:0">Side quests for this part are being written.</p>'}</div>
       ${soon.length ? `<p class="br-soon">+${soon.length} more coming: ${esc(soon.map(x => x.n).join(', '))}</p>` : ''}</section>` } });
   m.innerHTML = `<div class="lbar-wrap dk-head sq-head" style="--pc:#B8762E">${twoTabs(true)}</div>
     <div class="sq-page"><p class="sub sq-intro">Optional branches off the Story. Each act you finish opens its books and belief topics. They count toward your streak and the League, and they stay open.</p>

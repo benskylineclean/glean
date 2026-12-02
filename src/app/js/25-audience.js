@@ -81,3 +81,13 @@ function audFilter(items, b = ageBand()) {
     return r;
   };
 }
+
+/* ---- Story question pools: extra questions for a lesson, written in the 25p*-act*.js files ----
+   addPool(lessonId, [items]) slots them in before the lesson's verse steps. Lessons show 12 per sitting
+   and rotate, so a bigger pool means fresher replays. Tag kids-only with forKids(...), adults-only with
+   forAdults(...), and depth with deep(2|3, ...). */
+function addPool(id, items) {
+  const lv = levelOf(id); if (!lv || !Array.isArray(lv.items)) return;
+  let at = lv.items.findIndex(x => ['blank', 'build', 'type'].includes(x.t)); if (at < 0) at = lv.items.length;
+  lv.items.splice(at, 0, ...items.filter(Boolean));
+}
