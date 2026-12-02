@@ -144,3 +144,19 @@
 .ch-goal .tr-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#F3B12B,#FFE38A)}
 .ch-goal .tr-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:900;line-height:22px;color:#3A2834}
 @media (prefers-reduced-motion:reduce){.tr-timer i{animation-timing-function:linear}}
+/* story trials: stand, harvest, march, bail, combo */
+.tr-ov.m-stand .tr-giant-wrap,.tr-ov.m-harvest .tr-giant-wrap,.tr-ov.m-march .tr-giant-wrap,.tr-ov.m-bail .tr-giant-wrap,.tr-ov.m-combo .tr-giant-wrap{width:150px;height:96px;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.25)}
+.tr-ov.m-stand .tr-taunt.bubble,.tr-ov.m-harvest .tr-taunt.bubble,.tr-ov.m-march .tr-taunt.bubble,.tr-ov.m-bail .tr-taunt.bubble,.tr-ov.m-combo .tr-taunt.bubble{margin-bottom:24px}
+.tr-scene{width:100%;height:100%;display:block}
+.tr-ov.m-stand{background:radial-gradient(ellipse at 50% 0,#6FA85A 0,#3E6A34 42%,#1E3218 100%)}
+.tr-ov.m-harvest{background:radial-gradient(ellipse at 50% 0,#C9A04A 0,#8A6424 42%,#3E2A0E 100%)}
+.tr-ov.m-march{background:radial-gradient(ellipse at 50% 0,#C9925A 0,#8A5A2E 42%,#3A2412 100%)}
+.tr-ov.m-bail{background:radial-gradient(ellipse at 50% 0,#3E5A80 0,#24385A 42%,#0E1626 100%)}
+.tr-ov.m-combo{background:radial-gradient(ellipse at 50% 0,#4A3E66 0,#2C2440 42%,#120E1C 100%)}
+.tr-ov.m-stand .tr-bar.hp i,.tr-ov.m-march .tr-bar.hp i{background:linear-gradient(90deg,#2FA36B,#9FE8C4)}
+.tr-ov.m-harvest .tr-bar.hp i,.tr-ov.m-combo .tr-bar.hp i{background:linear-gradient(90deg,#F08A24,#FFD36E)}
+.tr-ov.m-bail .tr-bar.hp i{background:linear-gradient(90deg,#2FA36B,#9FE8C4)}
+.tr-ov.m-bail .tr-bar.cour i{background:linear-gradient(90deg,#5FA8E0,#2F6FB0)}
+.tr-ov.m-harvest .tr-bar.cour i{background:linear-gradient(90deg,#F3C94B,#FFE38A)}
+.tr-ov.m-stand .tr-bar.cour i{background:linear-gradient(90deg,#EE5D57,#F79A8F)}
+.tr-giant-wrap.done{animation:none}
