@@ -57,3 +57,6 @@ function feedbackSheet(kind) {
 // any element with data-fb opens the form
 document.addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b) { e.preventDefault(); feedbackSheet(b.dataset.fb || undefined) } });
 setTimeout(fbFlush, 5000); addEventListener('online', fbFlush);
+// Learn page: an "Idea" button at the bottom of the daily icons down the left side
+const FB_BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+{ const d0 = dailyRail; dailyRail = function () { return d0.apply(this, arguments).replace(/<\/div>$/, `<button class="dr-i dr-idea" data-fb="idea" type="button" aria-label="Send an idea or feedback"><span class="dr-ic">${FB_BULB}</span><small>Idea</small></button></div>`) } }

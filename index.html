@@ -2426,6 +2426,8 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 #fbName{width:100%}
 .fb-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-color:var(--primary)}
 .fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.drail .dr-idea .dr-ic{color:#9A6A00;background:#FFE38A}
+.drail .dr-idea .dr-ic svg{width:30px;height:30px}
 /* ============ STREAK CELEBRATION (full screen) ============ */
 .stcel{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;color:#fff;
   padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
@@ -2535,7 +2537,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="95bede2 2026-12-02";</script><script>
+<script>window.GLEAN_VERSION="2beae4d 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -13132,6 +13134,9 @@ function feedbackSheet(kind) {
 // any element with data-fb opens the form
 document.addEventListener('click', e => { const b = e.target.closest('[data-fb]'); if (b) { e.preventDefault(); feedbackSheet(b.dataset.fb || undefined) } });
 setTimeout(fbFlush, 5000); addEventListener('online', fbFlush);
+// Learn page: an "Idea" button at the bottom of the daily icons down the left side
+const FB_BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+{ const d0 = dailyRail; dailyRail = function () { return d0.apply(this, arguments).replace(/<\/div>$/, `<button class="dr-i dr-idea" data-fb="idea" type="button" aria-label="Send an idea or feedback"><span class="dr-ic">${FB_BULB}</span><small>Idea</small></button></div>`) } }
 /* ============ STREAK CELEBRATION ============
    The first time the streak grows each day (a lesson, review or memory-verse session), a full screen takes over:
    a big flame, the day number flipping up, this week lighting up, and Barley with a donkey (or Balaam) joke.
@@ -13305,6 +13310,10 @@ function mergeState(newer, older) {
       out.states[k] = mergeState(newer, older);
     }
     return out } }
+/* ============ ONE-TIME RE-LOCK ============
+   The "Unlock every lesson" prototype tool was switched on by accident. Turn it off once on every copy (phone,
+   browser, cloud), so the lesson path goes back to real progress. Finished lessons are untouched. */
+{ const r0 = render; render = function () { if (S.unlockAll && !S.relock1) { S.unlockAll = false; S.relock1 = true; save() } return r0.apply(this, arguments) } }
 /* ============ MOTION RIG: one set of reactions every character shares (GSAP), tuned by personality ============ */
 const RIG=(()=>{
   const ok=()=>typeof gsap!=='undefined'&&motionOK();

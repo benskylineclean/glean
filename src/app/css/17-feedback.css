@@ -12,3 +12,5 @@
 #fbName{width:100%}
 .fb-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border-color:var(--primary)}
 .fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.drail .dr-idea .dr-ic{color:#9A6A00;background:#FFE38A}
+.drail .dr-idea .dr-ic svg{width:30px;height:30px}
