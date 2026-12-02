@@ -95,6 +95,8 @@ TRIALS.lions = { id: 'lions', mode: 'survive', name: 'The Lions’ Den', place: 
   hurt: ['The lions settle down.', 'A lion yawns and lies down.', 'Quiet in the den.', 'The growling stops.'],
   winTitle: 'Dawn breaks!', winLine: '“My God sent His angel and shut the mouths of the lions.”', loseLine: 'Daniel prayed three times a day, every day (Daniel 6:10). Faithfulness grows with practice. Try again.' };
 const TRIAL_ORDER = ['sea', 'goliath', 'lions'];
+// replays pay a little, three times a day, so trials never become a talent farm
+function trialRewardOK() { const d = dayNum(now()); if (!S.trialDay || S.trialDay.d !== d) S.trialDay = { d, n: 0 }; if (S.trialDay.n >= 3) return false; S.trialDay.n++; return true }
 const trialOpen = tid => TRIALS[tid].lessons.some(id => (S.done || []).includes(id)) || (typeof S !== 'undefined' && S.unlockAll);
 const trialRec = tid => (S.trials || {})[tid];
 
@@ -150,14 +152,14 @@ function placeTrialNodes() {
 function trialPick(tid) {
   const T = TRIALS[tid];
   const mine = owned().map(c => c.id);
-  let pool = [...new Set([T.hero, ...mine])];
+  let pool = [...new Set([T.hero, ...mine].filter(Boolean))];
   const extra = CHARS.filter(c => c.r === 'common' && !pool.includes(c.id) && LOOK[c.id]).map(c => c.id);
   while (pool.length < 4 && extra.length) pool.push(extra.shift());
   pool = pool.filter(id => LOOK[id] && CHARS.find(c => c.id === id));
   const tag = id => id === T.hero && !mine.includes(id) ? 'Guest' : !mine.includes(id) ? 'Loaned' : '';
   let sel = pool.includes(T.hero) ? [T.hero] : [];
-  const how = { strike: 'Right answers strike. Bring its strength to zero.', escape: 'Right answers move Israel forward. Wrong answers let the chariots catch up.', survive: 'Hold your courage until dawn. Right answers steady the team.' }[T.mode];
-  sheet(`<div class="tr-pick"><h2 style="margin:0">${esc(T.name)}</h2><p class="sub" style="margin:2px 0 10px">${how} Pick 3 heroes. ${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.</p>
+  const how = T.giant ? `Right answers strike. Questions from God’s Word hit ${esc(T.name)} twice as hard.` : { strike: 'Right answers strike. Bring its strength to zero.', escape: 'Right answers move Israel forward. Wrong answers let the chariots catch up.', survive: 'Hold your courage until dawn. Right answers steady the team.' }[T.mode];
+  sheet(`<div class="tr-pick"><h2 style="margin:0">${esc(T.name)}</h2><p class="sub" style="margin:2px 0 10px">${how} Pick 3 heroes. ${T.hero ? `${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.` : esc(T.pickTip || '')}</p>
     <div class="tr-grid">${pool.map(id => { const c = CHARS.find(x => x.id === id), p = trialPower(id);
       return `<button class="tr-opt r-${c.r}" data-id="${id}" type="button" aria-pressed="false"><span class="tr-o-fig">${charFull(id, '')}</span><b>${esc(c.n)}</b>${roleTag(p)}<em>${esc(p.name)}</em>${tag(id) ? `<i class="tr-tag">${tag(id)}</i>` : ''}${id === T.hero ? '<i class="tr-tag bonus">Story bonus</i>' : ''}</button>` }).join('')}</div>
     <div class="list" style="margin-top:12px"><button class="btn block" id="trStart" type="button" disabled>Pick 3 heroes</button><button class="btn ghost block" data-close type="button">Not now</button></div></div>`, s => {
@@ -178,6 +180,7 @@ function trialQuestions(T) {
   const take = (l, into) => (l.items || []).forEach((it, i) => { const id = `${l.id}-${i}`; if (ok(it)) { seen.add(it.q); into.push(S.srs && S.srs[id] ? { ...it, srsId: id } : it) } });
   const isStory = l => T && (T.lessons.includes(l.id) || (l.verses || []).some(v => T.story.test(v)) || T.story.test(l.title || ''));
   LEVELS.filter(isStory).forEach(l => take(l, story));
+  if (T && T.items) T.items().forEach(it => { if (ok(it)) { seen.add(it.q); story.push(it) } });
   LEVELS.filter(l => done.has(l.id)).forEach(l => take(l, rest));
   if (due.length + story.length + rest.length < 20) shuffle(LEVELS).slice(0, 30).forEach(l => take(l, rest));
   // mix: due reviews first, with a story question every third turn
@@ -190,7 +193,7 @@ function trialBattle(tid, ids) {
   const T = TRIALS[tid], M = T.mode, still = !motionOK();
   const B = { hp: T.hp, courage: M === 'escape' ? 60 : 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(T), qi: 0, busy: false, over: false,
     heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
-  const ov = document.createElement('div'); ov.className = `tr-ov m-${M}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
+  const ov = document.createElement('div'); ov.className = `tr-ov m-${M}${T.giant ? ' m-giant' : ''}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   ov.innerHTML = `<div class="tr-in">
     <div class="tr-top"><button class="tr-x" id="trX" type="button" aria-label="Leave the trial">${I.x}</button><div><b>${esc(T.place)}</b><small>${esc(T.ref)} · ${esc(T.short)}</small></div></div>
@@ -261,7 +264,7 @@ function trialBattle(tid, ids) {
     if (Math.random() < .45) { for (let k = B.qi; k < Math.min(B.qs.length, B.qi + 8); k++) if (heroKnows(h.id, B.qs[k])) { [B.qs[B.qi], B.qs[k]] = [B.qs[k], B.qs[B.qi]]; break } }
     const it = B.qs[B.qi++]; B.cur = it; B.knows = heroKnows(h.id, it);
     const opts = it.t === 'tf' ? [['True', it.ans === true], ['False', it.ans === false]] : shuffle(it.opts.map((o, k) => [o, k === 0]));
-    $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(trName(h))}’s turn${B.knows ? '<span class="tr-knows">Knows this story · ×2</span>' : ''}${it.due ? '<span class="tr-due">Review card</span>' : ''}</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok]) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
+    $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(trName(h))}${/s$/.test(trName(h)) ? "’" : "’s"} turn${B.knows ? '<span class="tr-knows">Knows this story · ×2</span>' : it.sword ? '<span class="tr-knows sword">God’s Word · ×2</span>' : ''}${it.due ? '<span class="tr-due">Review card</span>' : ''}</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok]) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
     $$('.tr-o', ov).forEach(b => b.onclick = () => answer(b, b.dataset.ok === '1'));
     if (B.reveal > 0) { B.reveal--; clearWrong() }
     B.busy = false;
@@ -282,7 +285,7 @@ function trialBattle(tid, ids) {
   function answer(btn, ok) {
     if (B.busy || B.over) return; B.busy = true;
     $$('.tr-o', ov).forEach(b => { b.disabled = true; if (b.dataset.ok === '1') b.classList.add('right') });
-    const h = B.heroes[B.turn % 3], mult = B.knows ? 2 : 1; grade(B.cur, ok);
+    const h = B.heroes[B.turn % 3], mult = B.knows || (B.cur && B.cur.sword) ? 2 : 1; grade(B.cur, ok);
     if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % 3));
       if (B.knows) fx(`${trName(h)} knows this one!`, 'pow');
       if (M === 'survive') heal(6 * mult); else progress(dmg(h, TRIAL_RAR_DMG[h.c.r] || 8) * mult) }
@@ -301,10 +304,13 @@ function trialBattle(tid, ids) {
   let firstWin = false;
   function win() {
     if (B.over) return;
-    S.trials = S.trials || {}; const rec = S.trials[tid] || { wins: 0 }; firstWin = !rec.wins; rec.wins++; rec.best = Math.max(rec.best || 0, Math.round(B.courage)); S.trials[tid] = rec;
-    const gems = firstWin ? 40 : 10; S.gems += gems; save();
+    let gems, extra = '', chest;
+    if (T.giant) { const g = giantResult(T, B); gems = g.gems; extra = g.html; chest = g.chest; firstWin = g.first }
+    else { S.trials = S.trials || {}; const rec = S.trials[tid] || { wins: 0 }; firstWin = !rec.wins; rec.wins++; rec.best = Math.max(rec.best || 0, Math.round(B.courage)); S.trials[tid] = rec;
+      gems = firstWin ? 40 : trialRewardOK() ? 10 : 0; chest = firstWin }
+    S.gems += gems; save();
     $('#trGiant', ov).classList.add(M === 'strike' ? 'down' : 'done'); SFX.fanfare(); if (!still) confetti(undefined, { y: innerHeight * .3, n: 160, spread: 16, up: 15, star: true });
-    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>${esc(T.winTitle)}</h2><p>${esc(T.winLine)} You finished with ${Math.max(0, Math.round(B.courage))} ${M === 'escape' ? 'lead' : 'courage'} left.</p><p class="tr-reward">${I.gem}<b>+${gems} talents</b>${firstWin ? ' · first win!' : ''}</p><div class="list">${firstWin ? '<button class="btn gold block" id="trChest" type="button">Open your Golden Chest</button>' : ''}<button class="btn ${firstWin ? 'ghost' : ''} block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>${esc(T.winTitle)}</h2><p>${esc(T.winLine)} You finished with ${Math.max(0, Math.round(B.courage))} ${M === 'escape' ? 'lead' : 'courage'} left.</p>${extra}${gems ? `<p class="tr-reward">${I.gem}<b>+${gems} talents</b>${firstWin ? ' · first win!' : ''}</p>` : '<p class="tr-reward muted">Today’s trial rewards are used up. Play on for practice!</p>'}<div class="list">${chest ? '<button class="btn gold block" id="trChest" type="button">Open your Golden Chest</button>' : ''}<button class="btn ${chest ? 'ghost' : ''} block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
   function lose() {

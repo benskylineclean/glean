@@ -97,3 +97,25 @@
 .tr-walk,.tr-chariot{transition:transform .6s ease}
 .tr-giant-wrap.done{animation:none}
 .tr-ov.m-escape .tr-taunt.bubble,.tr-ov.m-survive .tr-taunt.bubble{margin-bottom:24px}
+/* Valley of Giants */
+.gv-entry{display:flex;gap:12px;align-items:center;margin:12px 0;background:linear-gradient(135deg,#2C2A4A,#4E4775);color:#F2EEFF;border:0}
+.gv-entry .sub{color:#DCD6F5;margin:2px 0 8px;font-size:14px}
+.gv-e-art{flex:none;width:72px;height:94px}.gv-e-art svg{width:100%;height:100%}
+.tr-ov.m-giant{background:radial-gradient(ellipse at 50% 0,#6A5F9A 0,#3B3561 42%,#1C1A30 100%)}
+.tr-giant-wrap .tr-pg{overflow:visible}
+.gv-art{background:radial-gradient(circle at 50% 30%,#EDE8FF,#B9B0E0)}.gv-art svg{height:112%;margin-top:14px}
+.gv-row.locked{opacity:.6}.gv-row.locked .gv-art svg{filter:grayscale(1) brightness(.7)}
+.gv-stars{display:inline-flex;gap:2px}.gv-stars i{display:inline-grid;color:#D8CFB4}.gv-stars i svg{width:16px;height:16px}.gv-stars i.on{color:#F3B12B}
+.gv-rank{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#F3EFFF;color:#3B3561;font-size:14px}
+.gv-rank span{display:flex;align-items:center;gap:6px;font-weight:800}
+.gv-ladder{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.gv-step{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:2px dashed #D8D2E8;color:#77708F;font-size:14px}
+.gv-step small{display:flex;align-items:center;gap:4px;font-size:12px}.gv-step small svg{width:12px;height:12px}
+.gv-end{margin:6px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.gv-end .gv-stars i svg{width:30px;height:30px}
+.gv-end ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;text-align:left}
+.gv-end li{display:flex;align-items:center;gap:6px;opacity:.6}.gv-end li.on{opacity:1;font-weight:700}.gv-end li svg{width:14px;height:14px;color:#2FA36B}
+.gv-new{margin:0;font-weight:800;color:#B57A00}
+.tr-knows.sword{background:#7B5CEF}
+.tr-reward.muted{opacity:.7;font-size:14px}
+.gv-st1{display:inline-grid;color:#F3B12B}.gv-st1 svg{width:16px;height:16px}
