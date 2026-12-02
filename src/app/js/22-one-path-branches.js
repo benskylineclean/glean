@@ -38,6 +38,7 @@ function branchProgress(x) {
 function openBranch(x) {
   SFX.tap(); closeSheet();
   if (x.kind === 'book') { S.path = 'books'; S.book = x.b; learnView = 'books' } else { S.path = 'beliefs'; S.belief = x.key; learnView = 'beliefs' }
+  SQ.view = false; S.sqLast = x.kind === 'book' ? { kind: 'book', b: x.b } : { kind: 'belief', key: x.key };
   save(); setTimeout(() => { render(); scrollTo(0, 0) }, 120);
 }
 const BR_ICO = { book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h6v17H6a2 2 0 00-2 2zM20 5a2 2 0 00-2-2h-6v17h6a2 2 0 012 2z" fill="currentColor" opacity=".9"/></svg>',
@@ -72,7 +73,7 @@ function placeBranchNodes() {
   $$('#main .final-wrap[data-act]').forEach(fw => { const k = fw.dataset.act; if (!BRANCHES[k] || fw.querySelector('.sq-node')) return;
     const open = brActDone(k), n = actBranches(k).filter(x => !x.soon).length;
     fw.insertAdjacentHTML('beforeend', `<button class="sq-node ${open ? 'open' : 'locked'}" type="button" data-sq="${k}" aria-label="Side quests for this act${open ? '' : ' (locked)'}"><span class="sq-sign">${open ? BR_ICO.book : I.lock}</span><span class="sq-lab">Side quests${n ? ` · ${n}` : ''}</span></button>`);
-    $('.sq-node', fw).onclick = e => { e.stopPropagation(); SFX.tap(); branchSheet(k) };
+    $('.sq-node', fw).onclick = e => { e.stopPropagation(); SFX.tap(); openSideQuests(k) };
   });
 }
 { const r0 = render; render = function () { const out = r0.apply(this, arguments); try { if (tab === 'learn') { placeBranchNodes(); setTimeout(placeBranchNodes, 400) } } catch (e) {} return out } }
@@ -148,9 +149,51 @@ let BR_TAB = false;
 pathOpen = q => q === 'events' || S.unlockAll || (!BR_TAB && (q === 'books' ? bookBranchOpen(curBook()) : beliefBranchOpen(curBelief())));
 { const wrap = f => function (q) { if (q === 'events' || q === curPath()) return f.apply(this, arguments); BR_TAB = true; try { return f.apply(this, arguments) } finally { BR_TAB = false } };
   goPath = wrap(goPath); switchPath = wrap(switchPath) }
-lockedPathSheet = q => sideQuestSheet(q === 'books' ? 'book' : 'belief');
+lockedPathSheet = () => openSideQuests();
 unlockPathSheet = () => {};
 { const rp = renderPathPage; renderPathPage = function () { const r = rp.apply(this, arguments);
     try { $$('.dk-t').forEach(b => { const q = b.dataset.path; if (q === 'events') return; b.classList.remove('lk'); $$('.dk-lk', b).forEach(i => i.remove());
       b.setAttribute('aria-label', `${PATH_META[q].t}: side quests`); b.classList.add('dk-side') }) } catch (e) {}
+    return r } }
+
+/* ============ LEARN: two tabs, Story and Side quests ============
+   The Side quests tab is one list grouped by act, in Story order: the acts you have finished, plus the next one so you
+   can see what is coming. Books and topics still being written fold into a "more coming" line. */
+const SQ = { view: false, focus: null };
+function openSideQuests(k) { closeSheet(); SQ.view = true; SQ.focus = k || null; tab = 'learn'; render(); if (!k) scrollTo(0, 0) }
+const SQ_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v18M6 12h8l-2-3 2-3H6"/><path d="M14 9h4l-2 3 2 3h-6"/></svg>';
+const STORY_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c4-6 6-2 9-8s5-6 9-8"/><circle cx="21" cy="4" r="1.5" fill="currentColor"/></svg>';
+function twoTabs(side) {
+  return `<div class="dk-sw two" role="tablist" style="--i:${side ? 1 : 0}"><i class="dk-ind"></i><button class="dk-t ${side ? '' : 'on'}" data-path="events" role="tab" aria-selected="${!side}">${STORY_ICO}<span>Story</span></button><button class="dk-t dk-sq ${side ? 'on' : ''}" data-sqtab="1" role="tab" aria-selected="${side}">${SQ_ICO}<span>Side quests</span></button></div>`;
+}
+function bindTwoTabs(root) {
+  $$('.dk-t[data-path="events"]', root).forEach(b => b.onclick = () => { if (!SQ.view && curPath() === 'events') return; SFX.tap(); SQ.view = false; S.path = 'events'; learnView = 'events'; save(); render(); scrollTo(0, 0) });
+  $$('.dk-t[data-sqtab]', root).forEach(b => b.onclick = () => { if (SQ.view) return; SFX.tap(); openSideQuests() });
+}
+function sqFind(x) { if (!x) return null; const k = x.kind === 'book' ? bookAct(x.b) : beliefAct(x.key); return k ? actBranches(k).find(y => x.kind === 'book' ? y.b === x.b : y.key === x.key) : null }
+function sqContinue() {
+  const item = sqFind(S.sqLast); if (!item || item.soon) return ''; const p = branchProgress(item);
+  return `<button class="panel sq-cont" type="button" id="sqCont"><span class="br-ic ${item.kind}">${BR_ICO[item.kind]}</span><span class="br-t"><small>Continue your side quest</small><b>${esc(item.n)}</b></span>${p ? `<em>${p.dn}/${p.n}</em>` : ''}<span class="pc-arrow" aria-hidden="true">›</span></button>`;
+}
+function renderSideQuests() {
+  const m = $('#main'), acts = BR_ACTS(), firstLocked = acts.findIndex(t => !brActDone(t.play));
+  const shown = firstLocked < 0 ? acts : acts.slice(0, firstLocked + 1), later = firstLocked < 0 ? [] : acts.slice(firstLocked + 1);
+  const groups = shown.map(t => { const k = t.play, open = brActDone(k), all = actBranches(k), ready = all.filter(x => !x.soon), soon = all.filter(x => x.soon);
+    return { k, open, ready, html: `<section class="sq-group ${open ? 'open' : 'locked'}" id="sqg-${k}"><div class="sq-gh"><small>${esc(t.era)}</small><b>${esc(t.name)}</b>${open ? '' : `<span class="sq-glock">${I.lock} Finish this act to open</span>`}</div>
+      <div class="br-list">${ready.map(x => branchRow(x, open)).join('') || '<p class="sub" style="margin:0">Side quests for this act are being written.</p>'}</div>
+      ${soon.length ? `<p class="br-soon">+${soon.length} more coming: ${esc(soon.map(x => x.n).join(', '))}</p>` : ''}</section>` } });
+  m.innerHTML = `<div class="lbar-wrap dk-head sq-head" style="--pc:#B8762E">${twoTabs(true)}</div>
+    <div class="sq-page"><p class="sub sq-intro">Optional branches off the Story. Each act you finish opens its books and belief topics. They count toward your streak and the League, and they stay open.</p>
+    ${sqContinue()}${groups.map(g => g.html).join('')}
+    ${later.length ? `<p class="sq-later">${I.lock} ${later.length} more act${later.length > 1 ? 's' : ''} of side quests open as you go through the Story.</p>` : ''}</div>`;
+  bindTwoTabs(m);
+  for (const g of groups) bindBranchRows($(`#sqg-${g.k}`, m), g.ready, g.open);
+  const c = $('#sqCont', m); if (c) c.onclick = () => { const it = sqFind(S.sqLast); if (it) openBranch(it) };
+  if (SQ.focus) { const el = $(`#sqg-${SQ.focus}`, m); SQ.focus = null; if (el) setTimeout(() => { el.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' }); el.classList.add('flash') }, 60) }
+}
+{ const rl = renderLearn; renderLearn = function () { if (SQ.view) return renderSideQuests(); return rl.apply(this, arguments) } }
+// the Story page and book / topic pages get the same two tabs, plus a way back to the list from inside a side quest
+{ const rp = renderPathPage; renderPathPage = function () { const r = rp.apply(this, arguments);
+    try { const sw = $('#main .dk-sw'), side = curPath() !== 'events'; if (sw) { sw.outerHTML = twoTabs(side); bindTwoTabs($('#main')) }
+      if (side && !$('#main .sq-back')) { const h = $('#main .dk-head'); if (h) { h.insertAdjacentHTML('beforeend', '<button class="sq-back" type="button" id="sqBack">‹ All side quests</button>'); $('#sqBack').onclick = () => { SFX.tap(); openSideQuests() } } } } catch (e) {}
     return r } }

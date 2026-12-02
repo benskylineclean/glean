@@ -34,3 +34,21 @@
 .qv-note{margin:8px 0 0}
 .qref.qref-chip{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:8px;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--primary,#7B5CEF);font-size:13.5px;font-weight:800;text-decoration:none}
 .qref.qref-chip svg{width:15px;height:15px;flex:none}
+/* ============ LEARN: Story + Side quests tabs ============ */
+.dk-sw.two{grid-template-columns:repeat(2,1fr)}
+.dk-sw.two .dk-ind{width:calc((100% - 8px)/2)}
+.sq-head{margin-bottom:4px}
+.sq-page{display:flex;flex-direction:column;gap:14px;padding-bottom:24px}
+.sq-intro{margin:4px 2px 0}
+.sq-cont{display:flex;align-items:center;gap:10px;width:100%;border:2px solid #B8762E;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.sq-cont .br-t{flex:1;min-width:0;display:flex;flex-direction:column}.sq-cont small{color:var(--muted);font-size:12.5px;font-weight:700}.sq-cont b{font-size:17px}
+.sq-cont em{font-style:normal;font-weight:800;color:#B8762E}
+.br-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#B8762E}.br-ic.belief{background:#2F5FA8}.br-ic svg{width:20px;height:20px}
+.sq-group{display:flex;flex-direction:column;gap:8px;scroll-margin-top:calc(var(--hdr,64px) + 12px);border-radius:16px;transition:box-shadow .6s}
+.sq-group.flash{box-shadow:0 0 0 3px rgba(184,118,46,.5)}
+.sq-gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 2px}
+.sq-gh small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sq-gh b{font-size:17px}
+.sq-glock{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted)}.sq-glock svg,.sq-later svg{width:14px;height:14px}
+.sq-later{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;margin:0 2px}
+.sq-back{all:unset;cursor:pointer;display:inline-block;margin-top:8px;font-weight:800;font-size:14px;color:#B8762E}
