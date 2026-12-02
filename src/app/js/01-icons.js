@@ -552,11 +552,12 @@ const CHARS = [
 ];
 // XP bonus per card at Level 1. Each level above 1 adds half the base again (Level 5 = 3× base).
 const PERK = {common:.01, rare:.015, epic:.02, legendary:.025};
-// Cost to go from Level N to N+1: duplicate copies + talents. Level 5 is max.
-const CARD_COST = {1:{copies:2,gems:20},2:{copies:4,gems:50},3:{copies:8,gems:120},4:{copies:15,gems:250}};
+// Cost to go from Level N to N+1: duplicate copies + memory points (earned by practising lessons about that character). Level 5 is max.
+const CARD_COST = {1:{copies:2,mem:20},2:{copies:4,mem:50},3:{copies:8,mem:100},4:{copies:15,mem:180}};
+const cardMem=id=>(S.cardMem||{})[id]||0;
 const cardLv=id=>(S.cardLv||{})[id]||1;
 const cardPerk=(c,lv=cardLv(c.id))=>PERK[c.r]*(1+.5*(lv-1));
-function canUpgrade(c){const n=S.cards[c.id]||0,cost=CARD_COST[cardLv(c.id)];return !!(n&&cost&&n-1>=cost.copies&&S.gems>=cost.gems)}
+function canUpgrade(c){const n=S.cards[c.id]||0,cost=CARD_COST[cardLv(c.id)];return !!(n&&cost&&n-1>=cost.copies&&cardMem(c.id)>=cost.mem)}
 const RAR = ['common','rare','epic','legendary'];
 const LOOT = {
   wood:{gems:[5,15],cards:1,odds:[80,18,2,0],scroll:.05,boost:.08},

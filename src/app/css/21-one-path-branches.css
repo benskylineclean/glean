@@ -1,0 +1,27 @@
+/* ============ ONE PATH WITH BRANCHES: side quests, trial card levels ============ */
+.pcards.one{grid-template-columns:1fr}
+.sq-home{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sq-h{display:flex;flex-direction:column;gap:2px}.sq-h b{font-size:17px}.sq-h small{color:var(--muted);font-size:13px}
+.br-list{display:flex;flex-direction:column;gap:8px}
+.br-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.br-row .br-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#B8762E}
+.br-row.belief .br-ic{background:#2F5FA8}
+.br-row .br-ic svg{width:20px;height:20px}
+.br-row .br-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.br-row .br-t small{color:var(--muted);font-size:12.5px}
+.br-row em{font-style:normal;font-weight:800;font-size:12.5px;color:var(--primary,#7B5CEF)}
+.br-row.soon,.br-row.locked{opacity:.6}.br-row.soon em,.br-row.locked em{color:var(--muted)}
+.br-soon{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.final-wrap{position:relative}
+.sq-node{position:absolute;right:4%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;z-index:3}
+.sq-node .sq-sign{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#B8762E;color:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sq-node .sq-sign svg{width:22px;height:22px}
+.sq-node.locked .sq-sign{background:#9a93a8}
+.sq-node .sq-lab{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.92);color:#3a3348;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.trial-node{position:relative}
+.trial-node .tn-need{position:absolute;top:-6px;right:-6px;font-size:10.5px;font-weight:800;background:#3a3348;color:#fff;padding:1px 6px;border-radius:999px}
+.tr-need{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--surface-2);color:var(--ink);font-size:13.5px}
+.tr-need.ok{background:rgba(47,163,107,.18)}.tr-need.low{background:rgba(238,93,87,.16)}
+.tr-opt .tr-lv{display:inline-block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;background:#3a3348;color:#fff;padding:1px 7px;border-radius:999px}
+.tr-need-tip{font-size:14px;background:rgba(240,138,36,.16);border-radius:12px;padding:8px 10px}
+@media (prefers-color-scheme:dark){.sq-node .sq-lab{background:rgba(30,26,40,.9);color:#f2eef8}}

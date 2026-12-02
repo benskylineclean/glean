@@ -110,5 +110,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey){const c=$('#cont')||$('#check');if(c&&!c.disabled&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();c.click()}}
   if(/^[1-4]$/.test(e.key)&&document.activeElement?.tagName!=='TEXTAREA'){const o=$$('#lb .opt')[+e.key-1];if(o&&!o.disabled)o.click()}
 });
-
-render();
+// the first render happens in 99-start.js, after every part has loaded

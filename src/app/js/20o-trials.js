@@ -194,6 +194,8 @@ function trialBattle(tid, ids) {
   const T = TRIALS[tid], M = T.mode, X = (typeof TRIAL_MODES !== 'undefined' && TRIAL_MODES[M]) || null, STRIKE = M === 'strike' || M === 'score', still = !motionOK();
   const B = { hp: T.hp, courage: M === 'escape' ? 60 : 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(T), qi: 0, busy: false, over: false,
     heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
+  // card gate: a team below the trial's level hits softer and gets hit harder (see trialNeed in 22-one-path-branches.js)
+  { const g = typeof trialGap === 'function' ? trialGap(tid, B.heroes) : 0; B.gap = g; B.edge = Math.max(.45, 1 - .15 * g); B.press = 1 + .3 * g }
   if (X && X.init) X.init(B, T);
   const ov = document.createElement('div'); ov.className = `tr-ov m-${M}${T.giant ? ' m-giant' : ''}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -237,7 +239,7 @@ function trialBattle(tid, ids) {
     if (p.kind === 'hit') return M === 'strike' ? p.desc : M === 'escape' ? `Pushes Israel forward ${Math.round(p.v * .6)}.` : `Stands firm: +${Math.round(p.v * .8)} courage.`;
     return p.desc;
   }
-  const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1));
+  const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1) * (B.edge || 1));
   function progress(n) {   // strike: damage; escape: distance covered
     B.hp -= n; fx(STRIKE ? `−${n}` : `+${n} forward`, 'dmg'); if (STRIKE) shake('trGiant');
     if (B.hp > 0 && Math.random() < .5) say(pick(T.hurt)); bars(); if (B.hp <= 0 && M !== 'score') setTimeout(win, 500)
@@ -293,7 +295,7 @@ function trialBattle(tid, ids) {
   }
   function hurt(n) {
     if (B.shield) { B.shield--; fx('Blocked!', 'heal'); say(M === 'survive' ? 'The lion backs away.' : M === 'escape' ? 'The pillar of cloud holds them back!' : 'What?! Blocked?'); return }
-    B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
+    n = Math.round(n * (B.press || 1)); B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
   }
   function answer(btn, ok) {
     if (B.busy || B.over) return; B.busy = true; clearTimeout(B.tm); const fog = $('.tr-fog', ov); if (fog) fog.click();
@@ -339,7 +341,7 @@ function trialBattle(tid, ids) {
   }
   function lose() {
     if (B.over) return;
-    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p>${B.gap ? `<p class="tr-need-tip">Your team is below Level ${trialNeed(tid)}. Level up your cards by practising lessons about these characters, then come back.</p>` : ''}<div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
   const close = () => { clearTimeout(B.tm); ov.remove(); document.body.style.overflow = ''; render() };

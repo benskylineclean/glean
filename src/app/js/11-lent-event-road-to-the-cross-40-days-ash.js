@@ -45,7 +45,8 @@ const curPath=()=>['books','beliefs'].includes(S.path)?S.path:'events';
 const curBook=()=>BOOKS66.some(b=>b[0]===S.book)?S.book:'Genesis';
 const bookIdx=b=>BOOKS66.findIndex(x=>x[0]===b);
 const bookDone=b=>!!BOOK_TRACK[b]&&trackDone(BOOK_TRACK[b]);
-const bookOpen=b=>S.unlockAll||BOOKS66.slice(0,bookIdx(b)).every(x=>bookDone(x[0]));
+// books are side quests off the Story now: a book opens once its act is finished (22-one-path-branches.js)
+const bookOpen=b=>S.unlockAll||bookBranchOpen(b);
 function bookStatus(b){if(bookDone(b))return 'done';if(!BOOK_TRACK[b])return 'soon';if(!bookOpen(b))return 'locked';
   return trackLevels(BOOK_TRACK[b]).some(i=>S.done.includes(i))?'going':'open'}
 function learnChip(){

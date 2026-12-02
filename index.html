@@ -2680,6 +2680,33 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 .tr-ov.m-stand .tr-bar.cour i{background:linear-gradient(90deg,#EE5D57,#F79A8F)}
 .tr-giant-wrap.done{animation:none}
 .tr-ov.m-gauntlet{background:radial-gradient(ellipse at 50% 0,#F2C58A 0,#5A6A9A 40%,#1C2240 100%)}.tr-ov.m-gauntlet .tr-bar.hp i{background:linear-gradient(90deg,#F3C94B,#FFF3B0)}
+/* ============ ONE PATH WITH BRANCHES: side quests, trial card levels ============ */
+.pcards.one{grid-template-columns:1fr}
+.sq-home{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sq-h{display:flex;flex-direction:column;gap:2px}.sq-h b{font-size:17px}.sq-h small{color:var(--muted);font-size:13px}
+.br-list{display:flex;flex-direction:column;gap:8px}
+.br-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.br-row .br-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#B8762E}
+.br-row.belief .br-ic{background:#2F5FA8}
+.br-row .br-ic svg{width:20px;height:20px}
+.br-row .br-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.br-row .br-t small{color:var(--muted);font-size:12.5px}
+.br-row em{font-style:normal;font-weight:800;font-size:12.5px;color:var(--primary,#7B5CEF)}
+.br-row.soon,.br-row.locked{opacity:.6}.br-row.soon em,.br-row.locked em{color:var(--muted)}
+.br-soon{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.final-wrap{position:relative}
+.sq-node{position:absolute;right:4%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;z-index:3}
+.sq-node .sq-sign{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#B8762E;color:#fff;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sq-node .sq-sign svg{width:22px;height:22px}
+.sq-node.locked .sq-sign{background:#9a93a8}
+.sq-node .sq-lab{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.92);color:#3a3348;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.trial-node{position:relative}
+.trial-node .tn-need{position:absolute;top:-6px;right:-6px;font-size:10.5px;font-weight:800;background:#3a3348;color:#fff;padding:1px 6px;border-radius:999px}
+.tr-need{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--surface-2);color:var(--ink);font-size:13.5px}
+.tr-need.ok{background:rgba(47,163,107,.18)}.tr-need.low{background:rgba(238,93,87,.16)}
+.tr-opt .tr-lv{display:inline-block;margin-top:3px;font-style:normal;font-size:11px;font-weight:800;background:#3a3348;color:#fff;padding:1px 7px;border-radius:999px}
+.tr-need-tip{font-size:14px;background:rgba(240,138,36,.16);border-radius:12px;padding:8px 10px}
+@media (prefers-color-scheme:dark){.sq-node .sq-lab{background:rgba(30,26,40,.9);color:#f2eef8}}
 </style>
 
 <div class="app" id="app"></div>
@@ -2719,7 +2746,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="0e4bfc2 2026-12-02";</script><script>
+<script>window.GLEAN_VERSION="6afacf6 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -3309,11 +3336,12 @@ const CHARS = [
 ];
 // XP bonus per card at Level 1. Each level above 1 adds half the base again (Level 5 = 3× base).
 const PERK = {common:.01, rare:.015, epic:.02, legendary:.025};
-// Cost to go from Level N to N+1: duplicate copies + talents. Level 5 is max.
-const CARD_COST = {1:{copies:2,gems:20},2:{copies:4,gems:50},3:{copies:8,gems:120},4:{copies:15,gems:250}};
+// Cost to go from Level N to N+1: duplicate copies + memory points (earned by practising lessons about that character). Level 5 is max.
+const CARD_COST = {1:{copies:2,mem:20},2:{copies:4,mem:50},3:{copies:8,mem:100},4:{copies:15,mem:180}};
+const cardMem=id=>(S.cardMem||{})[id]||0;
 const cardLv=id=>(S.cardLv||{})[id]||1;
 const cardPerk=(c,lv=cardLv(c.id))=>PERK[c.r]*(1+.5*(lv-1));
-function canUpgrade(c){const n=S.cards[c.id]||0,cost=CARD_COST[cardLv(c.id)];return !!(n&&cost&&n-1>=cost.copies&&S.gems>=cost.gems)}
+function canUpgrade(c){const n=S.cards[c.id]||0,cost=CARD_COST[cardLv(c.id)];return !!(n&&cost&&n-1>=cost.copies&&cardMem(c.id)>=cost.mem)}
 const RAR = ['common','rare','epic','legendary'];
 const LOOT = {
   wood:{gems:[5,15],cards:1,odds:[80,18,2,0],scroll:.05,boost:.08},
@@ -3908,9 +3936,9 @@ function cardSheet(id){
   const pct=v=>(v*100).toFixed(1).replace(/\.0$/,'');
   sheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center" class="r-${c.r}"><div id="bm">${charMedal(c.id,'big-medal')}</div><span class="rar">${c.r} · Level ${lv}</span><h2>${esc(c.n)}</h2><p style="margin:0">${esc(c.fact)}</p>
    <div class="panel" style="width:100%;text-align:left;margin-top:8px"><div class="row" style="justify-content:space-between"><span class="label">XP bonus</span><b>+${pct(cardPerk(c))}%${cost?` → +${pct(cardPerk(c,lv+1))}%`:''}</b></div>
-   ${cost?`<div class="row" style="justify-content:space-between;margin-top:10px"><span class="label">Copies to Level ${lv+1}</span><b>${have}/${cost.copies}</b></div><div class="xpbar" style="margin-top:6px"><i style="width:${Math.min(100,have/cost.copies*100)}%;background:var(--sky)"></i></div>`:'<p class="sub" style="margin:8px 0 0">This card is at max level!</p>'}</div></div>
-   <div class="list" style="margin-top:14px">${cost?`<button class="btn gold block" id="upg" ${up?'':'disabled'}>Upgrade · ${I.gem.replace('<svg','<svg width="18" height="18"')} ${cost.gems}</button>${up?'':`<p class="sub" style="margin:0;text-align:center;font-size:13px">${have<cost.copies?`Find ${cost.copies-have} more cop${cost.copies-have>1?'ies':'y'} in chests.`:`You need ${cost.gems-S.gems} more talents.`}</p>`}`:''}<button class="btn ghost block" data-close>Close</button></div>`,s=>{
-    const u=$('#upg',s);if(u)u.onclick=()=>{if(!canUpgrade(c))return;S.cards[id]-=cost.copies;S.gems-=cost.gems;S.cardLv[id]=lv+1;save();
+   ${cost?`<div class="row" style="justify-content:space-between;margin-top:10px"><span class="label">Copies to Level ${lv+1}</span><b>${have}/${cost.copies}</b></div><div class="xpbar" style="margin-top:6px"><i style="width:${Math.min(100,have/cost.copies*100)}%;background:var(--sky)"></i></div><div class="row" style="justify-content:space-between;margin-top:10px"><span class="label">Practice points</span><b>${cardMem(id)}/${cost.mem}</b></div><div class="xpbar" style="margin-top:6px"><i style="width:${Math.min(100,cardMem(id)/cost.mem*100)}%;background:var(--grass,#2FA36B)"></i></div><p class="sub" style="margin:6px 0 0;font-size:13px">Earn practice points by finishing and replaying lessons about this character.</p>`:'<p class="sub" style="margin:8px 0 0">This card is at max level!</p>'}</div></div>
+   <div class="list" style="margin-top:14px">${cost?`<button class="btn gold block" id="upg" ${up?'':'disabled'}>Upgrade to Level ${lv+1}</button>${up?'':`<p class="sub" style="margin:0;text-align:center;font-size:13px">${have<cost.copies?`Find ${cost.copies-have} more cop${cost.copies-have>1?'ies':'y'} in chests.`:`Practise ${cost.mem-cardMem(id)} more points of lessons about ${esc(c.n.replace(/^The /,'').split(',')[0])}.`}</p>`}`:''}<button class="btn ghost block" data-close>Close</button></div>`,s=>{
+    const u=$('#upg',s);if(u)u.onclick=()=>{if(!canUpgrade(c))return;S.cards[id]-=cost.copies;S.cardLv[id]=lv+1;save();
       SFX.reveal(c.r);const r=$('#bm',s).getBoundingClientRect();confetti(['#F3B12B','#FFE38A','#FFFFFF','#2F9BE6'],{x:r.left+r.width/2,y:r.top+r.height/2,n:160,spread:15,up:14,star:true});
       render();if($('#profov'))openProfile(id);cardSheet(id);toast(`${c.n} is now Level ${lv+1}!`)};
   });
@@ -7197,7 +7225,8 @@ const curPath=()=>['books','beliefs'].includes(S.path)?S.path:'events';
 const curBook=()=>BOOKS66.some(b=>b[0]===S.book)?S.book:'Genesis';
 const bookIdx=b=>BOOKS66.findIndex(x=>x[0]===b);
 const bookDone=b=>!!BOOK_TRACK[b]&&trackDone(BOOK_TRACK[b]);
-const bookOpen=b=>S.unlockAll||BOOKS66.slice(0,bookIdx(b)).every(x=>bookDone(x[0]));
+// books are side quests off the Story now: a book opens once its act is finished (22-one-path-branches.js)
+const bookOpen=b=>S.unlockAll||bookBranchOpen(b);
 function bookStatus(b){if(bookDone(b))return 'done';if(!BOOK_TRACK[b])return 'soon';if(!bookOpen(b))return 'locked';
   return trackLevels(BOOK_TRACK[b]).some(i=>S.done.includes(i))?'going':'open'}
 function learnChip(){
@@ -13471,7 +13500,7 @@ function mergeState(newer, older) {
   for (const k of ['setsClaimed', 'goldClaimed', 'starSets']) if (newer[k] || older[k]) r[k] = uni(newer[k], older[k]);
   for (const k of ['xp', 'lessons', 'best', 'goldBest', 'perfBest', 'drillBest']) maxNum(k);
   // collection
-  perKeyMax('cards'); perKeyMax('cardLv');
+  perKeyMax('cards'); perKeyMax('cardLv'); perKeyMax('cardMem');
   // memory: keep the more advanced record of each card/verse
   const rec = v => ((+(v && v.s) || 0) * 1e6) + (+(v && v.last) || 0);
   perKeyBest('srs', rec); perKeyBest('verses', rec); perKeyBest('mem', rec);
@@ -13793,6 +13822,8 @@ function trialBattle(tid, ids) {
   const T = TRIALS[tid], M = T.mode, X = (typeof TRIAL_MODES !== 'undefined' && TRIAL_MODES[M]) || null, STRIKE = M === 'strike' || M === 'score', still = !motionOK();
   const B = { hp: T.hp, courage: M === 'escape' ? 60 : 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(T), qi: 0, busy: false, over: false,
     heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
+  // card gate: a team below the trial's level hits softer and gets hit harder (see trialNeed in 22-one-path-branches.js)
+  { const g = typeof trialGap === 'function' ? trialGap(tid, B.heroes) : 0; B.gap = g; B.edge = Math.max(.45, 1 - .15 * g); B.press = 1 + .3 * g }
   if (X && X.init) X.init(B, T);
   const ov = document.createElement('div'); ov.className = `tr-ov m-${M}${T.giant ? ' m-giant' : ''}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -13836,7 +13867,7 @@ function trialBattle(tid, ids) {
     if (p.kind === 'hit') return M === 'strike' ? p.desc : M === 'escape' ? `Pushes Israel forward ${Math.round(p.v * .6)}.` : `Stands firm: +${Math.round(p.v * .8)} courage.`;
     return p.desc;
   }
-  const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1));
+  const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1) * (B.edge || 1));
   function progress(n) {   // strike: damage; escape: distance covered
     B.hp -= n; fx(STRIKE ? `−${n}` : `+${n} forward`, 'dmg'); if (STRIKE) shake('trGiant');
     if (B.hp > 0 && Math.random() < .5) say(pick(T.hurt)); bars(); if (B.hp <= 0 && M !== 'score') setTimeout(win, 500)
@@ -13892,7 +13923,7 @@ function trialBattle(tid, ids) {
   }
   function hurt(n) {
     if (B.shield) { B.shield--; fx('Blocked!', 'heal'); say(M === 'survive' ? 'The lion backs away.' : M === 'escape' ? 'The pillar of cloud holds them back!' : 'What?! Blocked?'); return }
-    B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
+    n = Math.round(n * (B.press || 1)); B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
   }
   function answer(btn, ok) {
     if (B.busy || B.over) return; B.busy = true; clearTimeout(B.tm); const fog = $('.tr-fog', ov); if (fog) fog.click();
@@ -13938,7 +13969,7 @@ function trialBattle(tid, ids) {
   }
   function lose() {
     if (B.over) return;
-    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p>${B.gap ? `<p class="tr-need-tip">Your team is below Level ${trialNeed(tid)}. Level up your cards by practising lessons about these characters, then come back.</p>` : ''}<div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
   const close = () => { clearTimeout(B.tm); ov.remove(); document.body.style.overflow = ''; render() };
@@ -14583,7 +14614,161 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey){const c=$('#cont')||$('#check');if(c&&!c.disabled&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();c.click()}}
   if(/^[1-4]$/.test(e.key)&&document.activeElement?.tagName!=='TEXTAREA'){const o=$$('#lb .opt')[+e.key-1];if(o&&!o.disabled)o.click()}
 });
+// the first render happens in 99-start.js, after every part has loaded
+/* ============ ONE PATH WITH BRANCHES (decided 2 Dec 2026) ============
+   The Story is the one main path. Finishing an act opens its side quests: the books of the Bible that sit in that
+   part of the story, and the belief topics it raises. Side quests are optional, count toward streaks and the League
+   like any lesson, and stay open for good.
+   Trials live only on the Story path. Each one needs a card level; cards level up from practice (lessons about that
+   character), not from talents. */
 
+/* ---- which books and belief topics branch off each act ---- */
+const BRANCHES = {
+  creation: { books: ['Genesis'], beliefs: [{ n: 'The Age of the Earth', d: 'Young earth and old earth views, side by side' }, { n: 'People and Sin' }, { n: 'Does God Exist?' }, { n: 'Science and Faith' }] },
+  promise: { books: ['Job'], beliefs: [{ n: 'Salvation' }] },
+  rescue: { books: ['Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'], beliefs: [{ n: 'The Bible' }] },
+  kingdom: { books: ['Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings', '1 Chronicles', '2 Chronicles', 'Psalm', 'Proverbs', 'Ecclesiastes', 'Song of Solomon'], beliefs: [{ n: 'Why Is There Suffering?' }] },
+  exile: { books: ['Isaiah', 'Jeremiah', 'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Ezra', 'Nehemiah', 'Esther'], beliefs: [{ n: 'Is the Bible Reliable?' }] },
+  jesus: { books: ['Matthew', 'Mark', 'Luke', 'John'], beliefs: [{ key: 'trinity' }, { key: 'resurrection' }, { n: 'Jesus: God and Man' }] },
+  church: { books: ['Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians', 'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter', '1 John', '2 John', '3 John', 'Jude'],
+    beliefs: [{ n: 'The Holy Spirit' }, { n: 'The Church' }, { n: 'Baptism and the Lord’s Supper' }, { n: 'What About Other Religions?' }] },
+  newcreation: { books: ['Revelation'], beliefs: [{ n: 'Last Things' }] },
+};
+const BR_ACTS = () => TRACKS.filter(t => t.play && BRANCHES[t.play]);
+const brActDone = k => S.unlockAll || (() => { try { return trackDone(k) } catch (e) { return false } })();
+const brStarted = k => { try { return trackLevels(k).some(i => S.done.includes(i)) } catch (e) { return false } };
+const bookAct = b => Object.keys(BRANCHES).find(k => BRANCHES[k].books.includes(b));
+// a book side quest opens when its act is finished (or you already started it before branches existed)
+function bookBranchOpen(b) { if (S.unlockAll) return true; const k = bookAct(b); return !!(k && brActDone(k)) || (!!BOOK_TRACK[b] && brStarted(BOOK_TRACK[b])) }
+function beliefTopic(x) { if (!x.key) return { ...x, soon: true }; const t = BELIEF_SHELVES.flatMap(s => s.topics).find(t => t.key === x.key) || {}; return { ...t, ...x, n: x.n || t.n, d: x.d || t.d } }
+function actBranches(k) {
+  const B = BRANCHES[k]; if (!B) return [];
+  return [...B.books.map(b => ({ kind: 'book', b, n: appName(b), soon: !BOOK_TRACK[b], d: (() => { const i = bookIdx(b); return i < 0 ? '' : `Book ${i + 1} of 66 · ${BOOKS66[i][1]} chapters` })() })),
+    ...B.beliefs.map(x => ({ kind: 'belief', ...beliefTopic(x) }))];
+}
+function branchProgress(x) {
+  const k = x.kind === 'book' ? BOOK_TRACK[x.b] : x.key; if (!k) return null;
+  try { const lv = trackLevels(k); return { dn: lv.filter(i => S.done.includes(i)).length, n: lv.length } } catch (e) { return null }
+}
+function openBranch(x) {
+  SFX.tap(); closeSheet();
+  if (x.kind === 'book') { S.path = 'books'; S.book = x.b; learnView = 'books' } else { S.path = 'beliefs'; S.belief = x.key; learnView = 'beliefs' }
+  save(); setTimeout(() => { render(); scrollTo(0, 0) }, 120);
+}
+const BR_ICO = { book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h6v17H6a2 2 0 00-2 2zM20 5a2 2 0 00-2-2h-6v17h6a2 2 0 012 2z" fill="currentColor" opacity=".9"/></svg>',
+  belief: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z" fill="currentColor"/></svg>' };
+function branchRow(x, open) {
+  const p = branchProgress(x), st = x.soon ? 'Coming soon' : !open ? 'Locked' : p && p.dn ? `${p.dn}/${p.n}` : 'Open';
+  return `<button class="br-row ${x.kind} ${x.soon ? 'soon' : open ? 'open' : 'locked'}" type="button" data-kind="${x.kind}" data-b="${esc(x.b || '')}" data-key="${esc(x.key || '')}"><span class="br-ic">${BR_ICO[x.kind]}</span><span class="br-t"><b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><em>${esc(st)}</em></button>`;
+}
+function bindBranchRows(root, list, open) {
+  $$('.br-row', root).forEach((r, i) => r.onclick = () => { const x = list[i];
+    if (x.soon) return toast(`${x.n} is still being written.`);
+    if (!open) return toast('Finish this act to open its side quests.');
+    openBranch(x) });
+}
+function branchSheet(k) {
+  const t = TRACKS.find(x => x.play === k) || {}, open = brActDone(k), list = actBranches(k);
+  const books = list.filter(x => x.kind === 'book'), beliefs = list.filter(x => x.kind === 'belief');
+  const ready = list.filter(x => !x.soon), soonBooks = books.filter(x => x.soon);
+  sheet(`<div class="br-sheet"><span class="tr-new">Side quests · optional</span><h2 style="margin:4px 0 2px">${esc(t.era || '')}: ${esc(t.name || '')}</h2>
+    <p class="sub" style="margin:0 0 10px">${open ? 'Go deeper into this part of the story. Side quests count toward your streak and the League, and they stay open.' : `Finish ${esc(t.name || 'this act')} to open these.`}</p>
+    <div class="br-list">${ready.map(x => branchRow(x, open)).join('')}${beliefs.filter(x => x.soon).map(x => branchRow(x, open)).join('')}</div>
+    ${soonBooks.length ? `<p class="br-soon"><b>Books coming soon:</b> ${esc(soonBooks.map(x => x.n).join(', '))}</p>` : ''}
+    <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
+    const shown = [...ready, ...beliefs.filter(x => x.soon)]; bindBranchRows(s, shown, open);
+  });
+}
+
+/* ---- the Story map: a side-quest sign at the end of every act ---- */
+function placeBranchNodes() {
+  if (tab !== 'learn' || curPath() !== 'events') return;
+  $$('#main .final-wrap[data-act]').forEach(fw => { const k = fw.dataset.act; if (!BRANCHES[k] || fw.querySelector('.sq-node')) return;
+    const open = brActDone(k), n = actBranches(k).filter(x => !x.soon).length;
+    fw.insertAdjacentHTML('beforeend', `<button class="sq-node ${open ? 'open' : 'locked'}" type="button" data-sq="${k}" aria-label="Side quests for this act${open ? '' : ' (locked)'}"><span class="sq-sign">${open ? BR_ICO.book : I.lock}</span><span class="sq-lab">Side quests${n ? ` · ${n}` : ''}</span></button>`);
+    $('.sq-node', fw).onclick = e => { e.stopPropagation(); SFX.tap(); branchSheet(k) };
+  });
+}
+{ const r0 = render; render = function () { const out = r0.apply(this, arguments); try { if (tab === 'learn') { placeBranchNodes(); setTimeout(placeBranchNodes, 400) } } catch (e) {} return out } }
+
+/* ---- Learn home: one path, plus the side quests you have opened ---- */
+function sideQuestsHome() {
+  const acts = BR_ACTS(), open = acts.filter(t => brActDone(t.play)), list = open.flatMap(t => actBranches(t.play).filter(x => !x.soon));
+  const next = acts.find(t => !brActDone(t.play));
+  return `<div class="panel sq-home"><div class="sq-h"><b>Side quests</b><small>${list.length ? 'Optional branches off the Story. They count toward your streak and League.' : `Finish ${next ? esc(next.era + ': ' + next.name) : 'an act'} to open your first side quest.`}</small></div>
+    ${list.length ? `<div class="br-list">${list.map(x => branchRow(x, true)).join('')}</div>` : ''}</div>`;
+}
+{ const h0 = renderLearnHome; renderLearnHome = function () { const out = h0.apply(this, arguments);
+    const pc = $('#main .pcards'); if (!pc) return out;
+    pc.innerHTML = pathCard('events'); pc.classList.add('one');
+    const lab = pc.previousElementSibling; if (lab && lab.classList.contains('lh-lab')) lab.textContent = 'Your path';
+    pc.insertAdjacentHTML('afterend', sideQuestsHome());
+    $$('.pcard', pc).forEach(b => b.onclick = () => { SFX.tap(); S.path = 'events'; save(); learnView = 'events'; render(); scrollTo(0, 0) });
+    const sq = $('#main .sq-home'); if (sq) { const acts = BR_ACTS().filter(t => brActDone(t.play)); bindBranchRows(sq, acts.flatMap(t => actBranches(t.play).filter(x => !x.soon)), true) }
+    return out } }
+
+/* ---- trials: Story path only, each with a card level to reach ---- */
+// no separate trial menus in the League: trials are met on the path, at their event
+{ const r0 = renderLeague; renderLeague = function () { const out = r0.apply(this, arguments); $$('#main .tr-entry, #main .ch-entry, #main .gv-entry').forEach(e => e.remove()); return out } }
+// later trials need stronger cards: Level 1 at the start of the story, Level 5 for the finale
+function trialNeed(tid) { const i = TRIAL_ORDER.indexOf(tid); if (i < 0) return 0; return Math.min(5, 1 + Math.floor(i * 5 / TRIAL_ORDER.length)) }
+function trialGap(tid, heroes) { const need = trialNeed(tid); if (!need || !heroes.length) return 0; const avg = heroes.reduce((a, h) => a + (h.lv || 1), 0) / heroes.length; return Math.max(0, Math.round((need - avg) * 10) / 10) }
+{ const p0 = placeTrialNodes; placeTrialNodes = function () { const out = p0.apply(this, arguments);
+    $$('#main .trial-node[data-trial]').forEach(n => { if (n.querySelector('.tn-need')) return; const need = trialNeed(n.dataset.trial); if (need) n.insertAdjacentHTML('beforeend', `<span class="tn-need">Lv ${need}</span>`) });
+    return out } }
+{ const t0 = trialPick; trialPick = function (tid) { const out = t0.apply(this, arguments); const need = trialNeed(tid), box = $('.tr-pick'); if (!need || !box) return out;
+    const sub = box.querySelector('.sub'); if (sub) sub.insertAdjacentHTML('afterend', `<p class="tr-need" id="trNeed"></p>`);
+    const paint = () => { const ids = $$('.tr-opt.on', box).map(b => b.dataset.id), el = $('#trNeed'); if (!el) return;
+      const avg = ids.length ? ids.reduce((a, id) => a + cardLv(id), 0) / ids.length : 0, ok = ids.length && avg >= need;
+      el.className = `tr-need ${ids.length ? ok ? 'ok' : 'low' : ''}`;
+      el.innerHTML = `<b>Optional · Level ${need} trial.</b> ${ids.length ? `Your team averages Level ${Math.round(avg * 10) / 10}. ${ok ? 'Ready!' : 'Below the level, so the foe hits harder and your heroes hit softer.'}` : 'Your team’s card levels decide how hard it hits.'} Level cards up by practising lessons about their characters.`;
+      $$('.tr-opt', box).forEach(b => { if (!b.querySelector('.tr-lv')) b.insertAdjacentHTML('beforeend', `<i class="tr-lv">Lv ${cardLv(b.dataset.id)}</i>`) }) };
+    $$('.tr-opt', box).forEach(b => b.addEventListener('click', () => setTimeout(paint, 0)));
+    paint(); return out } }
+
+/* ---- cards level up from practice: lessons about a character earn that card practice points ---- */
+function cardMemAward(lesson) {
+  if (!lesson || lesson._memPaid || !Array.isArray(lesson.items)) return [];
+  lesson._memPaid = true; S.cardMem = S.cardMem || {};
+  const lvl = lesson.level ? levelOf(lesson.level) : null, title = lvl ? lvl.title || '' : '', got = [];
+  for (const c of CHARS) {
+    let pts = 2 * lesson.items.filter(it => it && heroKnows(c.id, it)).length;
+    if (pts && heroKnows(c.id, { q: title })) pts += 3;
+    if (pts) { S.cardMem[c.id] = (S.cardMem[c.id] || 0) + pts; got.push([c.id, pts]) }
+  }
+  return got;
+}
+{ const q0 = questEvent; questEvent = function (ev) { if (ev === 'xp') try { cardMemAward(L) } catch (e) {} return q0.apply(this, arguments) } }
+
+/* ---- the Story / Books / Beliefs switcher: Books and Beliefs are side quests now ----
+   Tapping or swiping to Books or Beliefs lists that kind of side quest instead of opening a separate path.
+   You land on a book or topic page only through a side quest you have opened. */
+function sideQuestSheet(kind) {
+  const acts = BR_ACTS(), rows = [], open = [];
+  for (const t of acts) { const o = brActDone(t.play); for (const x of actBranches(t.play).filter(x => x.kind === kind && !x.soon)) { rows.push({ ...x, era: t.era + ': ' + t.name }); open.push(o) } }
+  const next = acts.find(t => !brActDone(t.play)), word = kind === 'book' ? 'Books' : 'Beliefs';
+  sheet(`<div class="br-sheet"><span class="tr-new">Side quests · optional</span><h2 style="margin:4px 0 2px">${word}</h2>
+    <p class="sub" style="margin:0 0 10px">${kind === 'book' ? 'Each book opens when you finish the part of the Story it belongs to.' : 'Each topic opens when you finish the part of the Story that raises it.'} ${next ? `Next up: finish ${esc(next.era + ' · ' + next.name)}.` : ''}</p>
+    <div class="br-list">${rows.map((x, i) => branchRow({ ...x, d: (open[i] ? '' : 'After ' + x.era + ' · ') + (x.d || '') }, open[i])).join('') || '<p class="sub">More are being written.</p>'}</div>
+    <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
+    $$('.br-row', s).forEach((r, i) => r.onclick = () => { if (!open[i]) return toast(`Finish ${rows[i].era} to open this side quest.`); openBranch(rows[i]) });
+  });
+}
+// a book or topic page stays reachable while you have that side quest open (so reopening the app lands you back on it),
+// but tapping or swiping to the Books / Beliefs tab always shows the side-quest list first
+const beliefAct = key => Object.keys(BRANCHES).find(k => BRANCHES[k].beliefs.some(x => x.key === key));
+const beliefBranchOpen = key => S.unlockAll || (!!beliefAct(key) && brActDone(beliefAct(key))) || brStarted(key);
+let BR_TAB = false;
+pathOpen = q => q === 'events' || S.unlockAll || (!BR_TAB && (q === 'books' ? bookBranchOpen(curBook()) : beliefBranchOpen(curBelief())));
+{ const wrap = f => function (q) { if (q === 'events' || q === curPath()) return f.apply(this, arguments); BR_TAB = true; try { return f.apply(this, arguments) } finally { BR_TAB = false } };
+  goPath = wrap(goPath); switchPath = wrap(switchPath) }
+lockedPathSheet = q => sideQuestSheet(q === 'books' ? 'book' : 'belief');
+unlockPathSheet = () => {};
+{ const rp = renderPathPage; renderPathPage = function () { const r = rp.apply(this, arguments);
+    try { $$('.dk-t').forEach(b => { const q = b.dataset.path; if (q === 'events') return; b.classList.remove('lk'); $$('.dk-lk', b).forEach(i => i.remove());
+      b.setAttribute('aria-label', `${PATH_META[q].t}: side quests`); b.classList.add('dk-side') }) } catch (e) {}
+    return r } }
+/* ============ START: the first render, once every part of the app has loaded ============ */
 render();
 </script>
 

@@ -17,7 +17,7 @@ function mergeState(newer, older) {
   for (const k of ['setsClaimed', 'goldClaimed', 'starSets']) if (newer[k] || older[k]) r[k] = uni(newer[k], older[k]);
   for (const k of ['xp', 'lessons', 'best', 'goldBest', 'perfBest', 'drillBest']) maxNum(k);
   // collection
-  perKeyMax('cards'); perKeyMax('cardLv');
+  perKeyMax('cards'); perKeyMax('cardLv'); perKeyMax('cardMem');
   // memory: keep the more advanced record of each card/verse
   const rec = v => ((+(v && v.s) || 0) * 1e6) + (+(v && v.last) || 0);
   perKeyBest('srs', rec); perKeyBest('verses', rec); perKeyBest('mem', rec);

@@ -1,0 +1,153 @@
+/* ============ ONE PATH WITH BRANCHES (decided 2 Dec 2026) ============
+   The Story is the one main path. Finishing an act opens its side quests: the books of the Bible that sit in that
+   part of the story, and the belief topics it raises. Side quests are optional, count toward streaks and the League
+   like any lesson, and stay open for good.
+   Trials live only on the Story path. Each one needs a card level; cards level up from practice (lessons about that
+   character), not from talents. */
+
+/* ---- which books and belief topics branch off each act ---- */
+const BRANCHES = {
+  creation: { books: ['Genesis'], beliefs: [{ n: 'The Age of the Earth', d: 'Young earth and old earth views, side by side' }, { n: 'People and Sin' }, { n: 'Does God Exist?' }, { n: 'Science and Faith' }] },
+  promise: { books: ['Job'], beliefs: [{ n: 'Salvation' }] },
+  rescue: { books: ['Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'], beliefs: [{ n: 'The Bible' }] },
+  kingdom: { books: ['Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings', '1 Chronicles', '2 Chronicles', 'Psalm', 'Proverbs', 'Ecclesiastes', 'Song of Solomon'], beliefs: [{ n: 'Why Is There Suffering?' }] },
+  exile: { books: ['Isaiah', 'Jeremiah', 'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Ezra', 'Nehemiah', 'Esther'], beliefs: [{ n: 'Is the Bible Reliable?' }] },
+  jesus: { books: ['Matthew', 'Mark', 'Luke', 'John'], beliefs: [{ key: 'trinity' }, { key: 'resurrection' }, { n: 'Jesus: God and Man' }] },
+  church: { books: ['Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians', 'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter', '1 John', '2 John', '3 John', 'Jude'],
+    beliefs: [{ n: 'The Holy Spirit' }, { n: 'The Church' }, { n: 'Baptism and the Lord’s Supper' }, { n: 'What About Other Religions?' }] },
+  newcreation: { books: ['Revelation'], beliefs: [{ n: 'Last Things' }] },
+};
+const BR_ACTS = () => TRACKS.filter(t => t.play && BRANCHES[t.play]);
+const brActDone = k => S.unlockAll || (() => { try { return trackDone(k) } catch (e) { return false } })();
+const brStarted = k => { try { return trackLevels(k).some(i => S.done.includes(i)) } catch (e) { return false } };
+const bookAct = b => Object.keys(BRANCHES).find(k => BRANCHES[k].books.includes(b));
+// a book side quest opens when its act is finished (or you already started it before branches existed)
+function bookBranchOpen(b) { if (S.unlockAll) return true; const k = bookAct(b); return !!(k && brActDone(k)) || (!!BOOK_TRACK[b] && brStarted(BOOK_TRACK[b])) }
+function beliefTopic(x) { if (!x.key) return { ...x, soon: true }; const t = BELIEF_SHELVES.flatMap(s => s.topics).find(t => t.key === x.key) || {}; return { ...t, ...x, n: x.n || t.n, d: x.d || t.d } }
+function actBranches(k) {
+  const B = BRANCHES[k]; if (!B) return [];
+  return [...B.books.map(b => ({ kind: 'book', b, n: appName(b), soon: !BOOK_TRACK[b], d: (() => { const i = bookIdx(b); return i < 0 ? '' : `Book ${i + 1} of 66 · ${BOOKS66[i][1]} chapters` })() })),
+    ...B.beliefs.map(x => ({ kind: 'belief', ...beliefTopic(x) }))];
+}
+function branchProgress(x) {
+  const k = x.kind === 'book' ? BOOK_TRACK[x.b] : x.key; if (!k) return null;
+  try { const lv = trackLevels(k); return { dn: lv.filter(i => S.done.includes(i)).length, n: lv.length } } catch (e) { return null }
+}
+function openBranch(x) {
+  SFX.tap(); closeSheet();
+  if (x.kind === 'book') { S.path = 'books'; S.book = x.b; learnView = 'books' } else { S.path = 'beliefs'; S.belief = x.key; learnView = 'beliefs' }
+  save(); setTimeout(() => { render(); scrollTo(0, 0) }, 120);
+}
+const BR_ICO = { book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h6v17H6a2 2 0 00-2 2zM20 5a2 2 0 00-2-2h-6v17h6a2 2 0 012 2z" fill="currentColor" opacity=".9"/></svg>',
+  belief: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z" fill="currentColor"/></svg>' };
+function branchRow(x, open) {
+  const p = branchProgress(x), st = x.soon ? 'Coming soon' : !open ? 'Locked' : p && p.dn ? `${p.dn}/${p.n}` : 'Open';
+  return `<button class="br-row ${x.kind} ${x.soon ? 'soon' : open ? 'open' : 'locked'}" type="button" data-kind="${x.kind}" data-b="${esc(x.b || '')}" data-key="${esc(x.key || '')}"><span class="br-ic">${BR_ICO[x.kind]}</span><span class="br-t"><b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span><em>${esc(st)}</em></button>`;
+}
+function bindBranchRows(root, list, open) {
+  $$('.br-row', root).forEach((r, i) => r.onclick = () => { const x = list[i];
+    if (x.soon) return toast(`${x.n} is still being written.`);
+    if (!open) return toast('Finish this act to open its side quests.');
+    openBranch(x) });
+}
+function branchSheet(k) {
+  const t = TRACKS.find(x => x.play === k) || {}, open = brActDone(k), list = actBranches(k);
+  const books = list.filter(x => x.kind === 'book'), beliefs = list.filter(x => x.kind === 'belief');
+  const ready = list.filter(x => !x.soon), soonBooks = books.filter(x => x.soon);
+  sheet(`<div class="br-sheet"><span class="tr-new">Side quests · optional</span><h2 style="margin:4px 0 2px">${esc(t.era || '')}: ${esc(t.name || '')}</h2>
+    <p class="sub" style="margin:0 0 10px">${open ? 'Go deeper into this part of the story. Side quests count toward your streak and the League, and they stay open.' : `Finish ${esc(t.name || 'this act')} to open these.`}</p>
+    <div class="br-list">${ready.map(x => branchRow(x, open)).join('')}${beliefs.filter(x => x.soon).map(x => branchRow(x, open)).join('')}</div>
+    ${soonBooks.length ? `<p class="br-soon"><b>Books coming soon:</b> ${esc(soonBooks.map(x => x.n).join(', '))}</p>` : ''}
+    <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
+    const shown = [...ready, ...beliefs.filter(x => x.soon)]; bindBranchRows(s, shown, open);
+  });
+}
+
+/* ---- the Story map: a side-quest sign at the end of every act ---- */
+function placeBranchNodes() {
+  if (tab !== 'learn' || curPath() !== 'events') return;
+  $$('#main .final-wrap[data-act]').forEach(fw => { const k = fw.dataset.act; if (!BRANCHES[k] || fw.querySelector('.sq-node')) return;
+    const open = brActDone(k), n = actBranches(k).filter(x => !x.soon).length;
+    fw.insertAdjacentHTML('beforeend', `<button class="sq-node ${open ? 'open' : 'locked'}" type="button" data-sq="${k}" aria-label="Side quests for this act${open ? '' : ' (locked)'}"><span class="sq-sign">${open ? BR_ICO.book : I.lock}</span><span class="sq-lab">Side quests${n ? ` · ${n}` : ''}</span></button>`);
+    $('.sq-node', fw).onclick = e => { e.stopPropagation(); SFX.tap(); branchSheet(k) };
+  });
+}
+{ const r0 = render; render = function () { const out = r0.apply(this, arguments); try { if (tab === 'learn') { placeBranchNodes(); setTimeout(placeBranchNodes, 400) } } catch (e) {} return out } }
+
+/* ---- Learn home: one path, plus the side quests you have opened ---- */
+function sideQuestsHome() {
+  const acts = BR_ACTS(), open = acts.filter(t => brActDone(t.play)), list = open.flatMap(t => actBranches(t.play).filter(x => !x.soon));
+  const next = acts.find(t => !brActDone(t.play));
+  return `<div class="panel sq-home"><div class="sq-h"><b>Side quests</b><small>${list.length ? 'Optional branches off the Story. They count toward your streak and League.' : `Finish ${next ? esc(next.era + ': ' + next.name) : 'an act'} to open your first side quest.`}</small></div>
+    ${list.length ? `<div class="br-list">${list.map(x => branchRow(x, true)).join('')}</div>` : ''}</div>`;
+}
+{ const h0 = renderLearnHome; renderLearnHome = function () { const out = h0.apply(this, arguments);
+    const pc = $('#main .pcards'); if (!pc) return out;
+    pc.innerHTML = pathCard('events'); pc.classList.add('one');
+    const lab = pc.previousElementSibling; if (lab && lab.classList.contains('lh-lab')) lab.textContent = 'Your path';
+    pc.insertAdjacentHTML('afterend', sideQuestsHome());
+    $$('.pcard', pc).forEach(b => b.onclick = () => { SFX.tap(); S.path = 'events'; save(); learnView = 'events'; render(); scrollTo(0, 0) });
+    const sq = $('#main .sq-home'); if (sq) { const acts = BR_ACTS().filter(t => brActDone(t.play)); bindBranchRows(sq, acts.flatMap(t => actBranches(t.play).filter(x => !x.soon)), true) }
+    return out } }
+
+/* ---- trials: Story path only, each with a card level to reach ---- */
+// no separate trial menus in the League: trials are met on the path, at their event
+{ const r0 = renderLeague; renderLeague = function () { const out = r0.apply(this, arguments); $$('#main .tr-entry, #main .ch-entry, #main .gv-entry').forEach(e => e.remove()); return out } }
+// later trials need stronger cards: Level 1 at the start of the story, Level 5 for the finale
+function trialNeed(tid) { const i = TRIAL_ORDER.indexOf(tid); if (i < 0) return 0; return Math.min(5, 1 + Math.floor(i * 5 / TRIAL_ORDER.length)) }
+function trialGap(tid, heroes) { const need = trialNeed(tid); if (!need || !heroes.length) return 0; const avg = heroes.reduce((a, h) => a + (h.lv || 1), 0) / heroes.length; return Math.max(0, Math.round((need - avg) * 10) / 10) }
+{ const p0 = placeTrialNodes; placeTrialNodes = function () { const out = p0.apply(this, arguments);
+    $$('#main .trial-node[data-trial]').forEach(n => { if (n.querySelector('.tn-need')) return; const need = trialNeed(n.dataset.trial); if (need) n.insertAdjacentHTML('beforeend', `<span class="tn-need">Lv ${need}</span>`) });
+    return out } }
+{ const t0 = trialPick; trialPick = function (tid) { const out = t0.apply(this, arguments); const need = trialNeed(tid), box = $('.tr-pick'); if (!need || !box) return out;
+    const sub = box.querySelector('.sub'); if (sub) sub.insertAdjacentHTML('afterend', `<p class="tr-need" id="trNeed"></p>`);
+    const paint = () => { const ids = $$('.tr-opt.on', box).map(b => b.dataset.id), el = $('#trNeed'); if (!el) return;
+      const avg = ids.length ? ids.reduce((a, id) => a + cardLv(id), 0) / ids.length : 0, ok = ids.length && avg >= need;
+      el.className = `tr-need ${ids.length ? ok ? 'ok' : 'low' : ''}`;
+      el.innerHTML = `<b>Optional · Level ${need} trial.</b> ${ids.length ? `Your team averages Level ${Math.round(avg * 10) / 10}. ${ok ? 'Ready!' : 'Below the level, so the foe hits harder and your heroes hit softer.'}` : 'Your team’s card levels decide how hard it hits.'} Level cards up by practising lessons about their characters.`;
+      $$('.tr-opt', box).forEach(b => { if (!b.querySelector('.tr-lv')) b.insertAdjacentHTML('beforeend', `<i class="tr-lv">Lv ${cardLv(b.dataset.id)}</i>`) }) };
+    $$('.tr-opt', box).forEach(b => b.addEventListener('click', () => setTimeout(paint, 0)));
+    paint(); return out } }
+
+/* ---- cards level up from practice: lessons about a character earn that card practice points ---- */
+function cardMemAward(lesson) {
+  if (!lesson || lesson._memPaid || !Array.isArray(lesson.items)) return [];
+  lesson._memPaid = true; S.cardMem = S.cardMem || {};
+  const lvl = lesson.level ? levelOf(lesson.level) : null, title = lvl ? lvl.title || '' : '', got = [];
+  for (const c of CHARS) {
+    let pts = 2 * lesson.items.filter(it => it && heroKnows(c.id, it)).length;
+    if (pts && heroKnows(c.id, { q: title })) pts += 3;
+    if (pts) { S.cardMem[c.id] = (S.cardMem[c.id] || 0) + pts; got.push([c.id, pts]) }
+  }
+  return got;
+}
+{ const q0 = questEvent; questEvent = function (ev) { if (ev === 'xp') try { cardMemAward(L) } catch (e) {} return q0.apply(this, arguments) } }
+
+/* ---- the Story / Books / Beliefs switcher: Books and Beliefs are side quests now ----
+   Tapping or swiping to Books or Beliefs lists that kind of side quest instead of opening a separate path.
+   You land on a book or topic page only through a side quest you have opened. */
+function sideQuestSheet(kind) {
+  const acts = BR_ACTS(), rows = [], open = [];
+  for (const t of acts) { const o = brActDone(t.play); for (const x of actBranches(t.play).filter(x => x.kind === kind && !x.soon)) { rows.push({ ...x, era: t.era + ': ' + t.name }); open.push(o) } }
+  const next = acts.find(t => !brActDone(t.play)), word = kind === 'book' ? 'Books' : 'Beliefs';
+  sheet(`<div class="br-sheet"><span class="tr-new">Side quests · optional</span><h2 style="margin:4px 0 2px">${word}</h2>
+    <p class="sub" style="margin:0 0 10px">${kind === 'book' ? 'Each book opens when you finish the part of the Story it belongs to.' : 'Each topic opens when you finish the part of the Story that raises it.'} ${next ? `Next up: finish ${esc(next.era + ' · ' + next.name)}.` : ''}</p>
+    <div class="br-list">${rows.map((x, i) => branchRow({ ...x, d: (open[i] ? '' : 'After ' + x.era + ' · ') + (x.d || '') }, open[i])).join('') || '<p class="sub">More are being written.</p>'}</div>
+    <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div></div>`, s => {
+    $$('.br-row', s).forEach((r, i) => r.onclick = () => { if (!open[i]) return toast(`Finish ${rows[i].era} to open this side quest.`); openBranch(rows[i]) });
+  });
+}
+// a book or topic page stays reachable while you have that side quest open (so reopening the app lands you back on it),
+// but tapping or swiping to the Books / Beliefs tab always shows the side-quest list first
+const beliefAct = key => Object.keys(BRANCHES).find(k => BRANCHES[k].beliefs.some(x => x.key === key));
+const beliefBranchOpen = key => S.unlockAll || (!!beliefAct(key) && brActDone(beliefAct(key))) || brStarted(key);
+let BR_TAB = false;
+pathOpen = q => q === 'events' || S.unlockAll || (!BR_TAB && (q === 'books' ? bookBranchOpen(curBook()) : beliefBranchOpen(curBelief())));
+{ const wrap = f => function (q) { if (q === 'events' || q === curPath()) return f.apply(this, arguments); BR_TAB = true; try { return f.apply(this, arguments) } finally { BR_TAB = false } };
+  goPath = wrap(goPath); switchPath = wrap(switchPath) }
+lockedPathSheet = q => sideQuestSheet(q === 'books' ? 'book' : 'belief');
+unlockPathSheet = () => {};
+{ const rp = renderPathPage; renderPathPage = function () { const r = rp.apply(this, arguments);
+    try { $$('.dk-t').forEach(b => { const q = b.dataset.path; if (q === 'events') return; b.classList.remove('lk'); $$('.dk-lk', b).forEach(i => i.remove());
+      b.setAttribute('aria-label', `${PATH_META[q].t}: side quests`); b.classList.add('dk-side') }) } catch (e) {}
+    return r } }
