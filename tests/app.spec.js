@@ -10,8 +10,11 @@ const PLAYER = {
 // vibrate needs a real tap; Playwright's bundled Chromium has no AAC decoder for the .mp4 sound effects (phones do)
 const NOISE = [/navigator\.vibrate/i, /favicon/i, /Unable to decode audio data/i];
 
-async function boot(page, state = PLAYER) {
+async function boot(page, state = PLAYER, { still = false } = {}) {
   const errors = [];
+  // screenshot tests turn on "reduce motion", which keeps Barley's idle rig (blinks, ear twitches, head sway) and the
+  // characters' poses perfectly still, so every run captures the same frame
+  if (still) await page.emulateMedia({ reducedMotion: 'reduce' });
   page.on('pageerror', e => { if (!NOISE.some(r => r.test(String(e)))) errors.push(String(e)) });
   page.on('console', m => { if (m.type() === 'error' && !NOISE.some(r => r.test(m.text()))) errors.push(m.text()) });
   if (state) await page.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('manna-proto-v1', s); sessionStorage.setItem('seeded', '1') } }, JSON.stringify(state));
@@ -99,7 +102,7 @@ test('the companion follows Barley when he trots to the next lesson', async ({ p
 });
 
 test('the cast and Barley look right', async ({ page }) => {
-  await boot(page);
+  await boot(page, PLAYER, { still: true });
   await expect(page.locator('.is-cur')).toBeVisible();
   await page.evaluate(() => {
     const g = document.createElement('div'); g.id = 'gallery';
@@ -112,7 +115,7 @@ test('the cast and Barley look right', async ({ page }) => {
 });
 
 test('Barley looks right in every mood', async ({ page }) => {
-  await boot(page);
+  await boot(page, PLAYER, { still: true });
   await expect(page.locator('.is-cur')).toBeVisible();
   await page.evaluate(() => {
     const g = document.createElement('div'); g.id = 'barleys';
