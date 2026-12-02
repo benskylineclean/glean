@@ -1,0 +1,37 @@
+/* ============ STREAK CELEBRATION (full screen) ============ */
+.stcel{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;color:#fff;
+  padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  background:radial-gradient(120% 80% at 50% 30%,#5A2A12 0%,#2A1410 45%,#140C0E 100%);animation:stcIn .35s ease-out both}
+.stcel.gold{background:radial-gradient(120% 80% at 50% 30%,#6B4A08 0%,#2E2008 45%,#141008 100%)}
+.stcel.out{animation:stcOut .28s ease-in forwards}
+@keyframes stcIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes stcOut{to{opacity:0;transform:scale(.98)}}
+.stc-in{position:relative;width:min(440px,100%);display:grid;justify-items:center;gap:14px;text-align:center}
+.stc-badge{font:800 12px/1 var(--f-body,inherit);letter-spacing:.12em;text-transform:uppercase;background:#F3B12B;color:#3A2A05;border-radius:999px;padding:7px 14px;animation:stcPop .5s .5s both cubic-bezier(.3,1.6,.5,1)}
+.stc-flame{position:relative;width:min(52vw,210px);aspect-ratio:1;color:#F08A24;filter:drop-shadow(0 0 30px rgba(240,138,36,.55));animation:stcGrow .7s .1s both cubic-bezier(.3,1.5,.5,1),flamepulse 1.4s 1s ease-in-out infinite}
+.stcel.gold .stc-flame{color:#F2C230;filter:drop-shadow(0 0 34px rgba(242,194,48,.6))}
+.stc-flame svg{width:100%;height:100%}
+.stc-num{position:absolute;left:0;right:0;top:52%;font:700 clamp(44px,13vw,64px)/1 var(--f-display,inherit);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.stc-num.flip{animation:stcFlip .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stcFlip{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-14px) scale(1.35)}100%{transform:none}}
+@keyframes stcGrow{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes stcPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.stc-h{margin:0;font-size:clamp(30px,8vw,40px);color:#FFC46B;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.stcel.gold .stc-h{color:#FFE38A}
+.stc-week{display:flex;gap:8px;justify-content:center}
+.stc-d{display:grid;justify-items:center;gap:4px;font:800 12px var(--f-body,inherit);color:rgba(255,255,255,.65)}
+.stc-d i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;color:#fff}
+.stc-d i svg{width:18px;height:18px}
+.stc-d.on i{background:#F08A24;animation:stcPop .4s calc(.9s + var(--k)*.07s) both cubic-bezier(.3,1.6,.5,1)}
+.stcel.gold .stc-d.on i{background:#E0A800}
+.stc-d.today i{box-shadow:0 0 0 3px #FFE38A}
+.stc-d.fut{opacity:.5}
+.stc-say{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.stc-say .mascot{width:96px;height:auto;flex:none}
+.stc-say .bubble{color:var(--ink)}
+.stc-next{margin:0;font-weight:700;color:rgba(255,255,255,.75);font-size:14px}
+.stcel .btn{margin-top:4px}
+.stc-embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.stc-embers i{position:absolute;bottom:-10px;left:var(--x);width:6px;height:6px;border-radius:50%;background:#FFB347;opacity:0;animation:stcEmber calc(4s*var(--s)) var(--d) linear infinite}
+@keyframes stcEmber{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh) translateX(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.stcel,.stc-flame,.stc-num.flip,.stc-badge,.stc-d.on i{animation:none}.stc-embers{display:none}}

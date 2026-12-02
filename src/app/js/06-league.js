@@ -425,7 +425,7 @@ function finish(){
     if(goalHit)setTimeout(()=>{const gb=$('#goalbar');if(!gb)return;gb.classList.add('done');$('#goalLbl').textContent='Daily goal complete!';SFX.coin();const r=gb.getBoundingClientRect();confetti(['#F3B12B','#FFE38A','#FFFFFF'],{x:r.left+r.width/2,y:r.top,n:90,spread:12,up:11,star:true})},950)},1000);
   // End-of-lesson sequence: results → streak → level up → chest
   const steps=[];
-  if(streakUp)steps.push(streakScreen);
+  // the streak now gets its own full-screen celebration the moment it grows (20i-streak-celebrate.js)
   if(lvAfter>lvBefore)steps.push(()=>levelScreen(lvAfter));
   if(advPrize)steps.push(adventPrizeScreen);
   if(lentPrize)steps.push(lentPrizeScreen);
