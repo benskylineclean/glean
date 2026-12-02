@@ -2839,7 +2839,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="5e6dbbc 2026-12-02";</script><script>
+<script>window.GLEAN_VERSION="9936997 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -15178,8 +15178,8 @@ const AGE_BANDS = {
   k4:    { label: 'Ages 4–6',  aud: ['kid', 'both'],   depth: 1, opts: 2, age: 5,  cap: 8 },
   k7:    { label: 'Ages 7–9',  aud: ['kid', 'both'],   depth: 2, opts: 3, age: 8,  cap: 10 },
   k10:   { label: 'Ages 10–12', aud: ['kid', 'both'],  depth: 3, opts: 3, age: 11, cap: 12 },
-  teen:  { label: 'Teen',      aud: ['both', 'adult'], depth: 3, opts: 4, age: 14, cap: 0 },
-  adult: { label: 'Adult',     aud: ['both', 'adult'], depth: 3, opts: 4, age: 18, cap: 0 },
+  teen:  { label: 'Teen',      aud: ['both', 'adult'], depth: 3, opts: 4, age: 14, cap: 12 },
+  adult: { label: 'Adult',     aud: ['both', 'adult'], depth: 3, opts: 4, age: 18, cap: 12 },
 };
 // the age band belongs to the Kid / Grown-up choice already in "Who's learning"
 const KID_BANDS = ['k4', 'k7', 'k10'], GROWN_BANDS = ['teen', 'adult'];
@@ -15199,7 +15199,7 @@ function audFilter(items, b = ageBand()) {
   // depth filter is softer: only applied if enough questions remain
   const shallow = out.filter(it => !isQuestion(it) || itemDepth(it) <= b.depth);
   if (shallow.filter(isQuestion).length >= 4 || shallow.filter(isQuestion).length === out.filter(isQuestion).length) out = shallow;
-  // short sittings for children: drop extra choice questions (never verse steps)
+  // short sittings (about 12 for grown-ups, fewer for children): drop extra choice questions, never verse steps or the new types
   if (b.cap) {
     const extra = out.filter(isQuestion).length - b.cap;
     if (extra > 0) { const drop = new Set(shuffle(out.filter(it => it.t === 'mc' || it.t === 'tf')).slice(0, extra)); out = out.filter(it => !drop.has(it)) }
