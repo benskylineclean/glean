@@ -312,6 +312,8 @@ const RESPONDS={
  10:{q:"If Christ is risen, death doesn't have the last word. What fear does the resurrection answer for you?",pray:["The risen Lord", "A fear you carry", "Being sent to others"],acts:["Share your story of faith with one person","Pray for one nation by name","Encourage a believer who is grieving"]},
 };
 async function passageText(ref){
+  // lesson passages are built into the app (02b-passages.js): instant and offline
+  if(typeof PASSAGES!=='undefined'&&PASSAGES[ref])return PASSAGES[ref].map(([c,v,t])=>({c,v,t}));
   const B=await loadBible(); const m=ref.match(/^(.+) (\d+):(\d+)[–-](?:(\d+):)?(\d+)$/);
   const bk=B.books.find(b=>b[0]===m[1]); const c1=+m[2],v1=+m[3],c2=m[4]?+m[4]:c1,v2=+m[5]; const out=[];
   for(let c=c1;c<=c2;c++){const vs=bk[1][c-1];for(let v=(c===c1?v1:1);v<=(c===c2?v2:vs.length);v++)out.push({c,v,t:vs[v-1]})}

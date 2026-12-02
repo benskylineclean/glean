@@ -211,7 +211,7 @@ function showItem(){
       <div class="passage" id="psg"><p class="sub" style="margin:0">Loading the passage…</p></div>`;
     $('#lf .in').innerHTML=`<button class="btn block" id="cont">I’ve read it</button>`;
     $('#cont').onclick=()=>{narrStop();S.seenBook=S.seenBook||{};S.seenBook[it.book]=1;recordRead(it.ref);questEvent('read');save();SFX.tap();next()};
-    passageText(it.ref).then(vs=>{const p=$('#psg');if(!p)return;p.innerHTML=vs.map((x,i)=>`<span class="vs-p" data-c="${x.c}" data-v="${x.v}"><sup class="vn">${i===0||x.v===1?x.c+':'+x.v:x.v}</sup>${esc(x.t)} </span>`).join('');
+    const loadPsg=()=>passageText(it.ref).then(vs=>{const p=$('#psg');if(!p)return;p.innerHTML=vs.map((x,i)=>`<span class="vs-p" data-c="${x.c}" data-v="${x.v}"><sup class="vn">${i===0||x.v===1?x.c+':'+x.v:x.v}</sup>${esc(x.t)} </span>`).join('');
       const bk=it.ref.replace(/ \d+:.*$/,''),segs=[];vs.forEach(x=>{const g=segs[segs.length-1];if(g&&g.c===x.c)g.to=x.v;else segs.push({book:bk,c:x.c,from:x.v,to:x.v})});
       if(!segs.every(g=>narrFor(g.book,g.c)))return;
       const tools=$('#pstools'),btn=$('#psListen');tools.hidden=false;let state='idle';
@@ -226,7 +226,9 @@ function showItem(){
           onEnd:()=>{clear();state='idle';setBtn(SPEAK_ICO,'Listen again')},
           onError:()=>{clear();state='idle';setBtn(SPEAK_ICO,'Listen');toast('Narration couldn’t load here.')}})};
     })
-      .catch(()=>{const p=$('#psg');if(p)p.innerHTML='<p class="sub" style="margin:0">Couldn’t load the passage. Read it in your own Bible, then continue.</p>'});
+      .catch(()=>{const p=$('#psg');if(!p)return;p.innerHTML='<p class="sub" style="margin:0 0 10px">The passage is taking too long to load. Try again, or read '+esc(it.ref)+' in your own Bible, then continue.</p><button class="btn ghost small" id="psRetry" type="button">Try again</button>';
+        $('#psRetry').onclick=()=>{p.innerHTML='<p class="sub" style="margin:0">Loading the passage…</p>';loadPsg()}});
+    loadPsg();
     return;
   }
   else if(it.t==='respond'){
@@ -251,7 +253,7 @@ function showItem(){
       const out=$('#stepOut');out.hidden=false;
       out.innerHTML=`<div class="say-row">${barley('','kind')}<div class="bubble">${esc(c.r)}</div></div>
         <div class="step-truth"><span class="label">What really happened · ${esc(it.ref.replace('-','–'))}</span><p class="step-hap">${esc(it.happened)}</p><div class="step-psg" id="stepPsg"></div></div>`;
-      passageText(it.ref).then(vs=>{const p=$('#stepPsg');if(p)p.innerHTML=vs.map(x=>`<sup class="vn">${x.v}</sup>${esc(x.t)} `).join('')}).catch(()=>{});
+      const loadPsg=()=>passageText(it.ref).then(vs=>{const p=$('#stepPsg');if(p)p.innerHTML=vs.map(x=>`<sup class="vn">${x.v}</sup>${esc(x.t)} `).join('')}).catch(()=>{});
       $('#lf .in').innerHTML=`<button class="btn block" id="cont">Continue</button>`;
       $('#cont').onclick=()=>{S.stepsSeen=S.stepsSeen||{};S.stepsSeen[it.ref]=1;save();next()};
       setTimeout(()=>{const lb=$('#lb');if(lb)lb.scrollTo({top:out.offsetTop-80,behavior:'smooth'})},250);

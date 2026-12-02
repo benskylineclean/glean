@@ -4,7 +4,7 @@
   "description": "Glean, a daily Bible memory app with Barley the donkey",
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs && node tools/sw.mjs",
+    "build": "node tools/passages.mjs && node tools/build.mjs && node tools/sw.mjs",
     "lint": "eslint build/app.js",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots",

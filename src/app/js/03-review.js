@@ -131,7 +131,13 @@ function createSetSheet(){
 }
 // The full Berean Standard Bible (public domain) ships beside the page as bsb.json and loads only when the picker opens.
 let BIBLE=null;
-async function loadBible(){if(BIBLE)return BIBLE;const r=await fetch('bsb.json');if(!r.ok)throw new Error('Bible text not found');BIBLE=await r.json();return BIBLE}
+// one download at a time, and never wait forever: give up after 20 s so the screen can offer a retry
+let BIBLE_P=null;
+function loadBible(){if(BIBLE)return Promise.resolve(BIBLE);if(BIBLE_P)return BIBLE_P;
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null,timer=setTimeout(()=>ctl&&ctl.abort(),20000);
+  BIBLE_P=fetch('bsb.json',ctl?{signal:ctl.signal}:{}).then(r=>{if(!r.ok)throw new Error('Bible text not found');return r.json()})
+    .then(b=>{BIBLE=b;return b}).finally(()=>{clearTimeout(timer);BIBLE_P=null});
+  return BIBLE_P}
 function addVerseSheet(id){
   sheet(`<h2>Add a verse</h2><p class="sub">Pick the book, chapter and verses. The text fills in from the Berean Standard Bible.</p><div id="pick" class="list"><p class="sub" style="margin:0">Loading the Bible…</p></div>`,async s=>{
     let B; try{B=await loadBible()}catch(e){const p=$('#pick',s);if(p)p.innerHTML='<p class="sub" style="color:var(--coral-d);margin:0">Couldn’t load the Bible text. Close this and try again.</p>';return}
