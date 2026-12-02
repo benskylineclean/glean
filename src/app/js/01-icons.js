@@ -247,6 +247,10 @@ const build=(ref)=>({t:'build',ref});
 const typ=(ref)=>({t:'type',ref});
 const match=(refs)=>({t:'match',refs});
 const persp=(title,intro,views,note)=>({t:'persp',title,intro,views,note});
+// Audience tags (see 25-audience.js): who a question is for, how deep it goes, and an optional minimum age.
+// Untagged questions count as 'both'; depth is guessed from the question type.
+const forKids=x=>({...x,aud:'kid'}), forAdults=x=>({...x,aud:'adult'}), forBoth=x=>({...x,aud:'both'});
+const deep=(n,x)=>({...x,depth:n}), minAge=(n,x)=>({...x,minAge:n});
 
 const P_BAPTISM = persp("Who should be baptized, and how?",
  "Christians agree that Jesus commanded baptism (Matthew 28:19). They disagree about who should receive it, how it is done and what it accomplishes.",

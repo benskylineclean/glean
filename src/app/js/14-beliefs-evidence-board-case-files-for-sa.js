@@ -430,9 +430,9 @@ const lessons = [
   mc("How did David respond when Nathan told him God’s promise?",
     ["He sat before the LORD and asked, “Who am I?”","He boasted to the kings around him","He started building the temple anyway","He asked God for a larger army"],
     "2 Samuel 7:18: “Who am I, O Lord GOD, and what is my house, that You have brought me this far?” Grace does not make God’s people proud; it makes them grateful."),
-  order("David’s great sin and God’s mercy. Put these in order, earliest first.",
+  {minAge:10, ...order("David’s great sin and God’s mercy. Put these in order, earliest first.",
     ["David stays in Jerusalem while his army goes to war","David takes Bathsheba, the wife of Uriah","David has Uriah put where he will be killed in battle","Nathan tells a story and says, “You are that man!”","David confesses, “I have sinned against the LORD”"],
-    "2 Samuel 11:1; 11:4; 11:15; 12:7; 12:13. Even a man after God’s own heart fell into terrible sin. The story shows that Israel’s greatest king also needed a Savior."),
+    "2 Samuel 11:1; 11:4; 11:15; 12:7; 12:13. Even a man after God’s own heart fell into terrible sin. The story shows that Israel’s greatest king also needed a Savior.")},
   step({scene:'palace', ch:'david', role:'You are King David on your throne in Jerusalem.',
     setup:'Nathan the prophet tells you about a rich man with many flocks who stole a poor man’s only little lamb. You burn with anger and say the man deserves to die. Then Nathan looks at you and says, “You are that man!”',
     choices:[
