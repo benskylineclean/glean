@@ -1,0 +1,608 @@
+[
+ {
+  "n": "Adam",
+  "where": "Creation, the Fall, Eden Restored (Gen 1–3)",
+  "desc": "Adam was formed from the dust of the ground and given the breath of life by God (Genesis 2:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1",
+   "8"
+  ]
+ },
+ {
+  "n": "Eve",
+  "where": "Creation, the Fall, Eden Restored (Gen 1–3)",
+  "desc": "Adam named her Eve because she would be the mother of all the living (Genesis 3:20).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1",
+   "8"
+  ]
+ },
+ {
+  "n": "Cain",
+  "where": "Cain and Abel (Gen 4)",
+  "desc": "Adam and Eve's firstborn, a farmer who refused God's warning that sin was crouching at the door, and killed his brother (Genesis 4:7–8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Abel",
+  "where": "Cain and Abel (Gen 4); Hebrews 11:4",
+  "desc": "A shepherd who brought God the best of his flock; by faith he still speaks, though he died (Genesis 4:4; Hebrews 11:4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Seth",
+  "where": "Sin Spreads: the line of promise (Gen 4:25–26)",
+  "desc": "Born after Abel's death; in his day people began to call on the name of the LORD (Genesis 4:25–26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Enoch",
+  "where": "Walked with God (Gen 5:24; Heb 11:5)",
+  "desc": "Enoch walked with God, and then he was no more, because God took him (Genesis 5:24).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Noah",
+  "where": "Noah and the Flood (Gen 6–9)",
+  "desc": "Noah found favor in the eyes of the LORD and built the ark exactly as God commanded (Genesis 6:8, 22).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Noah's wife",
+  "where": "On the ark (Gen 7:7)",
+  "desc": "She went into the ark with Noah and their family, one of eight people saved through the flood (Genesis 7:7; 1 Peter 3:20).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Shem, Ham and Japheth",
+  "where": "Noah's sons, one trio or three figures (Gen 9–10)",
+  "desc": "Noah's three sons; from them the whole earth was filled with people after the flood (Genesis 9:18–19).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Builders of Babel",
+  "where": "The Tower of Babel (Gen 11)",
+  "desc": "They tried to build a tower to the heavens to make a name for themselves, until God scattered them with many languages (Genesis 11:4–9).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1"
+  ]
+ },
+ {
+  "n": "Cherubim at Eden's gate",
+  "where": "Gen 3:24",
+  "desc": "God placed cherubim and a flaming sword east of Eden to guard the way to the tree of life (Genesis 3:24).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "1",
+   "8"
+  ]
+ },
+ {
+  "n": "Abraham",
+  "where": "Call of Abram, Covenant, The Lamb on Moriah",
+  "desc": "Abram believed the LORD, and it was credited to him as righteousness (Genesis 15:6).",
+  "note": "Two looks: Abram setting out, and old Abraham",
+  "sheet": "Elder with Star Staff (counting the stars)",
+  "acts": [
+   "2",
+   "L"
+  ]
+ },
+ {
+  "n": "Sarah",
+  "where": "Promise and Test (Gen 18, 21)",
+  "desc": "Sarah laughed at God’s promise, then laughed for joy when Isaac was born in her old age (Genesis 18:12; 21:6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Lot",
+  "where": "Abram and Lot part ways; Sodom (Gen 13, 19)",
+  "desc": "Abram's nephew, who chose the well-watered plain near Sodom and had to be pulled out by angels (Genesis 13:10–11; 19:16).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Lot's wife",
+  "where": "Gen 19:26; Luke 17:32",
+  "desc": "She looked back at burning Sodom and became a pillar of salt; Jesus said, “Remember Lot's wife” (Genesis 19:26; Luke 17:32).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Melchizedek",
+  "where": "King-priest of Salem (Gen 14; Heb 7)",
+  "desc": "King of Salem and priest of God Most High, who blessed Abram with bread and wine (Genesis 14:18–20; Hebrews 7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2",
+   "B"
+  ]
+ },
+ {
+  "n": "Hagar",
+  "where": "\"The God who sees me\" (Gen 16, 21)",
+  "desc": "Sarah's Egyptian servant, met by God in the desert; she named Him “the God who sees me” (Genesis 16:13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Ishmael",
+  "where": "Gen 16, 21",
+  "desc": "Abraham's son by Hagar; God heard the boy crying and promised to make him a great nation (Genesis 21:17–18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Isaac",
+  "where": "The Lamb on Moriah (Gen 22); Isaac and Rebekah",
+  "desc": "Isaac carried the wood up Mount Moriah, where God provided a ram in his place (Genesis 22:6, 13).",
+  "note": "Two looks: boy carrying wood, grown man",
+  "sheet": "Man in Yellow with Firewood (Moriah)",
+  "acts": [
+   "2",
+   "L"
+  ]
+ },
+ {
+  "n": "Abraham's servant",
+  "where": "Finds Rebekah at the well (Gen 24)",
+  "desc": "He prayed for a sign at the well, and Rebekah came out before he had finished praying (Genesis 24:12–15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Rebekah",
+  "where": "At the well; twins (Gen 24–27)",
+  "desc": "Rebekah offered to draw water for a stranger’s camels, answering his prayer before he finished it (Genesis 24:15, 19).",
+  "note": "",
+  "sheet": "Woman in Orange Headscarf with Jar",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Esau",
+  "where": "Birthright and blessing; brothers reunited (Gen 25–33)",
+  "desc": "Isaac's firstborn, a hunter who sold his birthright for a bowl of stew, and later ran to embrace the brother who cheated him (Genesis 25:33; 33:4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Jacob",
+  "where": "Jacob's Ladder, Wrestling with God, Becomes Israel",
+  "desc": "After wrestling through the night, Jacob received the new name Israel (Genesis 32:28).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Laban",
+  "where": "Gen 29–31",
+  "desc": "Rebekah's brother, who tricked Jacob into marrying Leah first and changed his wages ten times (Genesis 29:25; 31:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Rachel",
+  "where": "Gen 29–35",
+  "desc": "Jacob served seven years for her, and they seemed like only a few days because he loved her (Genesis 29:20).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Leah",
+  "where": "Mother of Judah and Levi (Gen 29)",
+  "desc": "Jacob's first wife; when her son Judah was born she said, “This time I will praise the LORD” (Genesis 29:35).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Joseph, son of Jacob",
+  "where": "Joseph Sold; Joseph Forgives (Gen 37–50)",
+  "desc": "Joseph told the brothers who sold him that God had intended it for good, to preserve many lives (Genesis 50:20).",
+  "note": "Two looks: in the coat, and as ruler of Egypt",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Reuben",
+  "where": "Tries to save Joseph (Gen 37)",
+  "desc": "Jacob's eldest son, who talked his brothers out of killing Joseph and planned to rescue him (Genesis 37:21–22).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Judah",
+  "where": "Offers himself for Benjamin; the kings come from his line (Gen 44, 49)",
+  "desc": "He offered to stay a slave in Benjamin's place, and from his line came King David and Jesus (Genesis 44:33; 49:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2",
+   "4"
+  ]
+ },
+ {
+  "n": "Benjamin",
+  "where": "The silver cup (Gen 44)",
+  "desc": "Jacob's youngest son; Joseph's silver cup was found in his sack (Genesis 44:12).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Joseph's brothers",
+  "where": "Gen 37–45",
+  "desc": "Jealous of the coat and the dreams, they sold Joseph, and years later bowed before him without knowing who he was (Genesis 37:28; 42:6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Ishmaelite traders",
+  "where": "Buy Joseph (Gen 37:28)",
+  "desc": "A caravan headed for Egypt that bought Joseph for twenty pieces of silver (Genesis 37:25–28).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Potiphar",
+  "where": "Gen 39",
+  "desc": "The Egyptian captain of the guard who put Joseph in charge of his whole house, because the LORD was with Joseph (Genesis 39:2–4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Cupbearer and baker",
+  "where": "Dreams in prison (Gen 40)",
+  "desc": "Pharaoh's servants whose dreams Joseph explained in prison; the cupbearer forgot him for two years (Genesis 40; 41:1).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Pharaoh of Joseph's day",
+  "where": "Dreams of cows and grain (Gen 41)",
+  "desc": "He dreamed of seven fat cows and seven thin ones, and made Joseph ruler over all Egypt (Genesis 41:1–41).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Three visitors at Mamre",
+  "where": "Gen 18",
+  "desc": "Abraham ran to welcome three travelers, who promised that Sarah would have a son by the same time next year (Genesis 18:2–10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Angels on Jacob's ladder",
+  "where": "Gen 28:12",
+  "desc": "In Jacob's dream they went up and down a stairway reaching to heaven, with the LORD standing above it (Genesis 28:12–13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "2"
+  ]
+ },
+ {
+  "n": "Moses",
+  "where": "Every Exodus lesson",
+  "desc": "The LORD spoke to Moses face to face, as a man speaks to his friend (Exodus 33:11).",
+  "note": "Looks: baby in a basket, prince, shepherd, old leader",
+  "sheet": "Bearded Man in Turban with Crook",
+  "acts": [
+   "3",
+   "B"
+  ]
+ },
+ {
+  "n": "Aaron",
+  "where": "Let My People Go; Golden Calf; high priest",
+  "desc": "Aaron spoke for Moses, and God chose him and his sons to serve as Israel’s first priests (Exodus 4:16; 28:1).",
+  "note": "Second look: high priest's robes and breastpiece",
+  "sheet": "Bald Elder with Crook",
+  "acts": [
+   "3",
+   "L"
+  ]
+ },
+ {
+  "n": "Miriam",
+  "where": "Watches the basket; song at the sea (Ex 2, 15)",
+  "desc": "After the Red Sea, Miriam the prophetess led the women with tambourines in a song to the LORD (Exodus 15:20–21).",
+  "note": "Two looks: girl, and prophetess with tambourine",
+  "sheet": "Girl in Pink with Basket",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Jochebed",
+  "where": "Hides baby Moses (Ex 2; Heb 11:23)",
+  "desc": "Moses' mother, who hid him for three months and then set him in a basket on the Nile (Exodus 2:2–3; Hebrews 11:23).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Shiphrah and Puah",
+  "where": "The midwives who feared God (Ex 1)",
+  "desc": "Hebrew midwives who feared God more than Pharaoh and let the baby boys live (Exodus 1:17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Pharaoh's daughter",
+  "where": "Finds Moses in the reeds (Ex 2)",
+  "desc": "She found baby Moses crying in the reeds, felt sorry for him and raised him as her son (Exodus 2:6–10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Pharaoh of the Exodus",
+  "where": "Let My People Go; the plagues (Ex 5–14)",
+  "desc": "He said, “Who is the LORD, that I should obey Him?” and hardened his heart through ten plagues (Exodus 5:2).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Pharaoh's magicians",
+  "where": "Ex 7–8",
+  "desc": "They copied the first signs, but at the gnats they admitted, “This is the finger of God” (Exodus 8:19).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Egyptian taskmaster",
+  "where": "Slaves in Egypt (Ex 1, 5)",
+  "desc": "Slave drivers who made Israel build supply cities and then demanded bricks without straw (Exodus 1:11; 5:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Egyptian soldiers and chariots",
+  "where": "Through the Red Sea (Ex 14)",
+  "desc": "Pharaoh's army chased Israel into the sea, and the waters came back over them (Exodus 14:23–28).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Israelite families",
+  "where": "Slaves, Passover, the wilderness, the return",
+  "desc": "Slaves in Egypt who became God's treasured people, rescued, fed in the wilderness and brought home.",
+  "note": "Men, women, children, elders; reused across the Old Testament",
+  "sheet": "",
+  "acts": [
+   "3",
+   "4",
+   "5"
+  ]
+ },
+ {
+  "n": "Jethro",
+  "where": "Moses' father-in-law (Ex 3, 18)",
+  "desc": "Moses' father-in-law, a priest of Midian, who advised him to share the work of judging the people (Exodus 18:17–23).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Zipporah",
+  "where": "Moses' wife (Ex 2, 4)",
+  "desc": "Moses' wife, one of the seven daughters Moses defended at a well in Midian (Exodus 2:16–21).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Joshua",
+  "where": "Moses' helper; the spies; Into the Land",
+  "desc": "Joshua led Israel against Amalek while Moses held up his hands on the hill (Exodus 17:10–13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3",
+   "4"
+  ]
+ },
+ {
+  "n": "Caleb",
+  "where": "The faithful spy (Num 13–14; Josh 14)",
+  "desc": "One of only two spies who said, “We can certainly take it,” and at 85 still asked for the hill country (Numbers 13:30; Joshua 14:10–12).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3",
+   "4"
+  ]
+ },
+ {
+  "n": "Hur",
+  "where": "Holds up Moses' arms (Ex 17)",
+  "desc": "With Aaron he held up Moses' tired hands until sunset so Israel would win the battle (Exodus 17:12).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Bezalel",
+  "where": "Spirit-filled craftsman of the tabernacle (Ex 31)",
+  "desc": "A craftsman God filled with His Spirit and skill to make the tabernacle and the ark (Exodus 31:2–5).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "The twelve spies",
+  "where": "Num 13",
+  "desc": "Sent to explore Canaan; ten said the people were giants and they were grasshoppers (Numbers 13:33).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Balaam",
+  "where": "The prophet and his donkey (Num 22–24)",
+  "desc": "A prophet hired to curse Israel, who could only bless them, and whose donkey saw the angel first (Numbers 22–24).",
+  "note": "Barley's jokes already lean on this story",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Balak, king of Moab",
+  "where": "Num 22–24",
+  "desc": "He paid Balaam to curse Israel and got three blessings instead (Numbers 24:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3"
+  ]
+ },
+ {
+  "n": "Angel of the LORD with a sword",
+  "where": "Blocks Balaam's road (Num 22); stops Abraham (Gen 22)",
+  "desc": "Stood in Balaam's road with a drawn sword, and called to Abraham to stop on Mount Moriah (Numbers 22:31; Genesis 22:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3",
+   "2"
+  ]
+ },
+ {
+  "n": "Priests and Levites",
+  "where": "Tabernacle, temple, singers",
+  "desc": "The tribe set apart to serve at the tabernacle and temple, carry the ark and lead the singing.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "3",
+   "4",
+   "5"
+  ]
+ }
+]

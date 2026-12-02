@@ -1,0 +1,362 @@
+[
+ {
+  "n": "Matthias",
+  "where": "Chosen to replace Judas (Acts 1)",
+  "desc": "Chosen by lot to take Judas's place among the Twelve (Acts 1:26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "James, brother of Jesus",
+  "where": "Leads the Jerusalem church; the letter of James (Acts 15)",
+  "desc": "He did not believe at first, then led the Jerusalem church and wrote, “Faith without works is dead” (John 7:5; James 2:26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Stephen",
+  "where": "Stephen and Philip (Acts 6–7)",
+  "desc": "Stephen, the church’s first martyr, saw Jesus standing at the right hand of God and prayed for the men who stoned him (Acts 7:56, 60).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Philip the evangelist",
+  "where": "Stephen and Philip; the Ethiopian (Acts 8)",
+  "desc": "Philip the evangelist, one of the seven, preached Christ in Samaria and explained Isaiah 53 to an Ethiopian official on a desert road (Acts 8:5, 35).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Ethiopian official",
+  "where": "Reading Isaiah in his chariot (Acts 8)",
+  "desc": "A treasurer reading Isaiah in his chariot who asked, “What prevents me from being baptized?” (Acts 8:36).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Paul",
+  "where": "The Damascus Road; To the Ends of the Earth; 13 letters",
+  "desc": "Paul planted churches across the Roman world and wrote thirteen letters of the New Testament, yet called himself the worst of sinners saved by mercy (1 Timothy 1:15–16).",
+  "note": "Two looks: Saul the Pharisee, Paul the traveler",
+  "sheet": "Bearded Man with Satchel",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Ananias of Damascus",
+  "where": "Lays hands on Saul (Acts 9)",
+  "desc": "Afraid of Saul, he went anyway, laid hands on him and called him “Brother Saul” (Acts 9:13–17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Barnabas",
+  "where": "The First Church; first journey",
+  "desc": "The apostles nicknamed Joseph of Cyprus “Barnabas,” meaning Son of Encouragement, and he welcomed Saul when everyone else was afraid (Acts 4:36; 9:27).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Tabitha (Dorcas)",
+  "where": "Acts 9:36–42",
+  "desc": "A disciple always doing good, who made clothes for widows; Peter raised her to life (Acts 9:36, 40).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Cornelius",
+  "where": "The gospel for Gentiles (Acts 10)",
+  "desc": "A God-fearing Roman centurion whose household received the Holy Spirit while Peter was still speaking (Acts 10:44).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Rhoda",
+  "where": "Forgets to open the door for Peter (Acts 12)",
+  "desc": "So happy to hear Peter's voice that she ran to tell everyone and left him knocking at the gate (Acts 12:13–14).",
+  "note": "",
+  "sheet": "Girl in Red Dress",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "John Mark",
+  "where": "Goes with Paul and Barnabas; Gospel of Mark",
+  "desc": "He left Paul's first journey early, but Paul later called him “useful to me”; he wrote Mark's Gospel (Acts 13:13; 2 Timothy 4:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Silas",
+  "where": "Sings in the Philippian jail (Acts 16)",
+  "desc": "He sang hymns with Paul at midnight in a Philippian prison until an earthquake opened the doors (Acts 16:25–26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Lydia",
+  "where": "Seller of purple cloth (Acts 16)",
+  "desc": "Lydia, a dealer in purple cloth, was the first believer Acts names in Europe; the Lord opened her heart by a riverside in Philippi (Acts 16:14).",
+  "note": "",
+  "sheet": "Woman in Purple Hood with Bag",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Philippian jailer and family",
+  "where": "\"What must I do to be saved?\" (Acts 16)",
+  "desc": "He asked, “What must I do to be saved?” and his whole household believed that night (Acts 16:30–34).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Slave girl at Philippi",
+  "where": "Acts 16:16–18",
+  "desc": "A girl used by her owners for fortune-telling, set free in Jesus' name (Acts 16:16–18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Timothy",
+  "where": "Paul's son in the faith; 1 and 2 Timothy",
+  "desc": "Paul's young helper; “Don't let anyone look down on you because you are young” (1 Timothy 4:12).",
+  "note": "",
+  "sheet": "Boy in Teal with Letter",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Lois and Eunice",
+  "where": "Timothy's grandmother and mother (2 Tim 1:5)",
+  "desc": "Timothy's grandmother and mother, who taught him the Scriptures from childhood (2 Timothy 1:5; 3:15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Priscilla and Aquila",
+  "where": "Tentmakers and teachers (Acts 18)",
+  "desc": "Tentmakers who worked with Paul and explained the way of God more accurately to Apollos (Acts 18:3, 26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Apollos",
+  "where": "Acts 18:24–28",
+  "desc": "A gifted speaker from Alexandria; Paul planted, Apollos watered, but God gave the growth (1 Corinthians 3:6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Luke",
+  "where": "The doctor who wrote Luke and Acts",
+  "desc": "The beloved doctor who carefully investigated everything and wrote Luke and Acts (Colossians 4:14; Luke 1:3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Eutychus",
+  "where": "Falls asleep at the window (Acts 20)",
+  "desc": "He fell asleep during Paul's long sermon and fell from a third-floor window; Paul brought him back (Acts 20:9–10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Gamaliel",
+  "where": "Acts 5:34; Paul's teacher",
+  "desc": "A respected teacher who warned the council that if this movement was from God, they could not stop it (Acts 5:38–39).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Felix, Festus and King Agrippa",
+  "where": "Paul on trial (Acts 24–26)",
+  "desc": "Rulers who heard Paul's defense; Agrippa said, “Do you think you can persuade me so quickly?” (Acts 26:28).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Julius the centurion",
+  "where": "The shipwreck (Acts 27)",
+  "desc": "He guarded Paul on the voyage to Rome and kept the soldiers from killing the prisoners in the shipwreck (Acts 27:3, 43).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Titus",
+  "where": "Titus",
+  "desc": "A Greek coworker Paul left in Crete to set the churches in order (Titus 1:5).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Philemon and Onesimus",
+  "where": "Philemon",
+  "desc": "Paul asked Philemon to welcome back his runaway slave Onesimus as a dear brother (Philemon 1:16).",
+  "note": "A runaway welcomed back as a brother",
+  "sheet": "",
+  "acts": [
+   "7",
+   "B"
+  ]
+ },
+ {
+  "n": "Believers from many nations",
+  "where": "Pentecost crowd; the Gentile churches; Revelation 7",
+  "desc": "A great multitude from every nation, tribe, people and language (Revelation 7:9).",
+  "note": "Mix ages, skin tones and dress",
+  "sheet": "",
+  "acts": [
+   "7",
+   "8"
+  ]
+ },
+ {
+  "n": "Athenians at the Areopagus",
+  "where": "Acts 17",
+  "desc": "Philosophers who loved to hear something new; Paul told them about their altar “to an unknown god” (Acts 17:21–23).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Silversmiths of Ephesus",
+  "where": "The riot (Acts 19)",
+  "desc": "Idol makers who started a riot, shouting “Great is Artemis” for two hours (Acts 19:24, 34).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Angel who frees Peter",
+  "where": "Acts 12",
+  "desc": "Woke Peter in prison, made his chains fall off and led him past the guards (Acts 12:7–10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "7"
+  ]
+ },
+ {
+  "n": "Michael the archangel",
+  "where": "Rev 12; Dan 10–12; Jude 9",
+  "desc": "A chief prince of the angels who protects God's people (Daniel 12:1; Revelation 12:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "8",
+   "5"
+  ]
+ },
+ {
+  "n": "Four living creatures",
+  "where": "Around the throne (Rev 4)",
+  "desc": "Covered in eyes, they never stop saying, “Holy, holy, holy” around God's throne (Revelation 4:8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "8"
+  ]
+ },
+ {
+  "n": "Twenty-four elders",
+  "where": "Lay down their crowns (Rev 4)",
+  "desc": "They lay their crowns before the throne and sing, “You are worthy” (Revelation 4:10–11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "8"
+  ]
+ },
+ {
+  "n": "Angels with trumpets",
+  "where": "Rev 8",
+  "desc": "Seven angels stand before God, each given a trumpet (Revelation 8:2).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "8"
+  ]
+ }
+]

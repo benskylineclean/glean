@@ -129,7 +129,7 @@ const TOUR=[
  {sel:()=>$('#main .is-cur')||$('#main .sb-stop [data-level]'),h:'Your path',p:'This road is the whole Bible story, from Creation to New Creation. The next lesson is always lit up. Reviews along the way bring back what you’ve learned.'},
  {sel:()=>$('.drail'),h:'Daily challenges',p:'Special events, chests and quick challenges live here. Tap any of them for a bonus.'},
  {sel:()=>$('.tabs [data-tab="review"]'),h:'Your verses',p:'Every lesson gives you a memory verse. They come back in Practice a little at a time until they stick for good.'},
- {sel:()=>$('.top .stats'),h:'Streak, talents and hearts',p:'A lesson a day grows your streak. Talents are the coins you earn. Hearts refill over time, so a mistake never stops you for long.'},
+ {sel:()=>$('.top .stats'),h:'Streak, talents and hearts',p:'A lesson a day grows your streak. Talents are the coins you earn. Hearts are new every morning, and every review you finish earns one back.'},
  {sel:()=>$('#topLvl'),h:'Your level',p:'Every lesson earns XP. Level up from Seeker to Listener, Learner and beyond.'},
  {sel:()=>$('#logoBtn'),h:'Your character',p:'Tap here for your profile. Dress your character, and unlock new looks as you finish lessons. The Settings tab inside holds family profiles, reading size, reminders and your account.'},
  {sel:()=>$('#main .chest-node'),h:'Chests and cards',p:'Finish a unit to open a chest. Chests hold Bible character cards. Collect extra copies (plus a few talents) to upgrade a card. Every card adds a lasting XP bonus, and higher levels add more.'},

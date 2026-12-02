@@ -1,0 +1,820 @@
+[
+ {
+  "n": "Rahab",
+  "where": "The scarlet cord (Josh 2, 6; Heb 11:31)",
+  "desc": "She hid Israel's spies in Jericho and tied a scarlet cord in her window; she is named among the faithful (Joshua 2:21; Hebrews 11:31).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Deborah",
+  "where": "Judge under the palm tree (Judg 4–5)",
+  "desc": "A prophet and judge who held court under a palm tree and rallied Israel to battle (Judges 4:4–5).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Barak",
+  "where": "Judg 4",
+  "desc": "He would only go to battle if Deborah went with him, and God gave him the victory (Judges 4:8, 14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Jael",
+  "where": "Judg 4–5",
+  "desc": "A brave woman of the tent country through whom God ended the enemy general Sisera's campaign (Judges 4:21; 5:24).",
+  "note": "Show her bravery, not the tent peg",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Gideon",
+  "where": "The fleece and the 300 (Judg 6–7)",
+  "desc": "Called a mighty warrior while hiding in a winepress; God won the battle with just 300 men (Judges 6:12; 7:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Samson",
+  "where": "Judg 13–16",
+  "desc": "A Nazirite set apart from birth, given great strength by the Spirit of the LORD (Judges 13:5; 14:6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Delilah",
+  "where": "Judg 16",
+  "desc": "She coaxed out the secret of Samson's strength and sold it to the Philistines (Judges 16:5, 17–18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Naomi",
+  "where": "The book of Ruth",
+  "desc": "She left Bethlehem full and came back empty, but God gave her a grandson through Ruth (Ruth 1:21; 4:14–17).",
+  "note": "",
+  "sheet": "Grandmother in Teal with Jar",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Ruth",
+  "where": "Gleaning in the barley harvest (Ruth 2)",
+  "desc": "Ruth the Moabitess told Naomi, “your God will be my God,” and became the great-grandmother of King David (Ruth 1:16; 4:17).",
+  "note": "The app's namesake story",
+  "sheet": "Girl in Red with Golden Leaf (gleaning)",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Boaz",
+  "where": "Kinsman-redeemer (Ruth 2–4)",
+  "desc": "A kind landowner who let Ruth glean extra barley and became her redeemer (Ruth 2:15–16; 4:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Orpah",
+  "where": "Ruth 1",
+  "desc": "Naomi's other daughter-in-law, who kissed her goodbye and went home to Moab (Ruth 1:14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Hannah",
+  "where": "Prays for a son (1 Sam 1–2)",
+  "desc": "She prayed so hard for a son that Eli thought she was drunk; God gave her Samuel (1 Samuel 1:13, 20).",
+  "note": "",
+  "sheet": "Woman in Navy Hood",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Eli",
+  "where": "\"Speak, LORD, for your servant is listening\" (1 Sam 3)",
+  "desc": "The old priest who taught the boy Samuel to answer, “Speak, LORD, for your servant is listening” (1 Samuel 3:9).",
+  "note": "",
+  "sheet": "Bald Elder with Book",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Samuel",
+  "where": "Give Us a King; anoints David",
+  "desc": "As a boy Samuel answered God’s call, “Speak, for Your servant is listening,” and later anointed both Saul and David (1 Samuel 3:10; 16:13).",
+  "note": "Two looks: boy in the temple, old prophet",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Saul",
+  "where": "Israel's first king (1 Sam 9–31)",
+  "desc": "Israel's first king, taller than everyone; he hid among the baggage when he was chosen (1 Samuel 10:22–23).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Jonathan",
+  "where": "David's faithful friend (1 Sam 18–20)",
+  "desc": "Saul's son, who loved David as himself and gave him his own robe and sword (1 Samuel 18:1–4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Jesse",
+  "where": "Father of David (1 Sam 16; Isa 11:1)",
+  "desc": "A Bethlehem farmer with eight sons; God chose the youngest, out with the sheep (1 Samuel 16:11–13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "David",
+  "where": "David and Goliath; A Forever Throne; Psalms",
+  "desc": "God called David “a man after My own heart” (Acts 13:22), and promised that his throne would be established forever (2 Samuel 7:16).",
+  "note": "Two looks: shepherd boy with sling, king with harp",
+  "sheet": "King in Red; young David: Boy in Olive with Satchel",
+  "acts": [
+   "4",
+   "B"
+  ]
+ },
+ {
+  "n": "Goliath",
+  "where": "1 Sam 17",
+  "desc": "A Philistine champion over nine feet tall who mocked the army of the living God (1 Samuel 17:4, 26).",
+  "note": "Big and blustery, not frightening",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Philistine soldiers",
+  "where": "1 Sam 17",
+  "desc": "Israel's long-time enemies on the coast; they ran when their champion fell (1 Samuel 17:51).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Israelite army",
+  "where": "Jericho, Gideon, Goliath",
+  "desc": "The soldiers who marched around Jericho, followed Gideon and trembled before Goliath.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Michal",
+  "where": "1 Sam 18–19",
+  "desc": "Saul's daughter, who loved David and let him down through a window to escape (1 Samuel 18:20; 19:12).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Abigail",
+  "where": "The wise peacemaker (1 Sam 25)",
+  "desc": "A wise woman who rode out with gifts and talked David out of taking revenge (1 Samuel 25:32–33).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Mephibosheth",
+  "where": "Kindness at the king's table (2 Sam 9)",
+  "desc": "Jonathan's son, lame in both feet, whom David welcomed to eat at the king's table always (2 Samuel 9:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Nathan the prophet",
+  "where": "The forever throne; \"You are the man\" (2 Sam 7, 12)",
+  "desc": "He brought God's promise of a forever throne to David, and later told the story that showed David his sin (2 Samuel 7:16; 12:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Bathsheba",
+  "where": "Mother of Solomon (2 Sam 11–12; 1 Kgs 1)",
+  "desc": "Mother of King Solomon, who asked David to keep his promise and make Solomon king (1 Kings 1:17, 30).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Absalom",
+  "where": "2 Sam 15–18",
+  "desc": "David's handsome son who stole the people's hearts and rebelled; David wept, “O Absalom, my son” (2 Samuel 15:6; 18:33).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Solomon",
+  "where": "Solomon's Temple; Proverbs, Ecclesiastes",
+  "desc": "Solomon asked God for an understanding heart and built the temple that the glory of the LORD filled (1 Kings 3:9; 8:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "4",
+   "B"
+  ]
+ },
+ {
+  "n": "Queen of Sheba",
+  "where": "1 Kgs 10",
+  "desc": "She traveled far to test Solomon's wisdom and said, “Not even half was told me” (1 Kings 10:7).",
+  "note": "",
+  "sheet": "Crowned Girl with Treasure Chest",
+  "acts": [
+   "4"
+  ]
+ },
+ {
+  "n": "Rehoboam and Jeroboam",
+  "where": "The kingdom splits (1 Kgs 12)",
+  "desc": "Solomon's son ignored wise advice, and the kingdom split in two, with Jeroboam ruling the north (1 Kings 12).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Elijah",
+  "where": "Fire on Carmel (1 Kgs 17–19)",
+  "desc": "Elijah never died: he went up to heaven in a whirlwind while a chariot of fire passed between him and Elisha (2 Kings 2:11).",
+  "note": "",
+  "sheet": "Brown Monk with Staff",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Ahab",
+  "where": "1 Kgs 16–22",
+  "desc": "A king of Israel who did more evil than any before him and called Elijah “troubler of Israel” (1 Kings 16:30; 18:17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Jezebel",
+  "where": "1 Kgs 18–21",
+  "desc": "Ahab's queen, who led Israel to worship Baal and hunted the LORD's prophets (1 Kings 18:4; 19:2).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Widow of Zarephath and her son",
+  "where": "Flour and oil that did not run out (1 Kgs 17)",
+  "desc": "She shared her last bread with Elijah, and her jar of flour and jug of oil did not run out (1 Kings 17:16).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Prophets of Baal",
+  "where": "Fire on Carmel (1 Kgs 18)",
+  "desc": "Four hundred and fifty of them shouted all day on Mount Carmel, but no one answered (1 Kings 18:26).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Elisha",
+  "where": "Takes up Elijah's cloak (2 Kgs 2–13)",
+  "desc": "Elijah's successor, who asked for a double portion of his spirit and picked up his fallen cloak (2 Kings 2:9, 13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "The Shunammite woman",
+  "where": "2 Kgs 4",
+  "desc": "She built a little room for Elisha, and God gave her a son and raised him back to life (2 Kings 4:10, 35).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Naaman",
+  "where": "Washed seven times in the Jordan (2 Kgs 5)",
+  "desc": "A great Syrian commander with leprosy, healed after dipping seven times in the Jordan (2 Kings 5:14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Naaman's servant girl",
+  "where": "The young girl who pointed him to God (2 Kgs 5)",
+  "desc": "A young Israelite captive who told her mistress that God's prophet could heal Naaman (2 Kings 5:2–3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Jonah",
+  "where": "Running from God; Nineveh (Jonah 1–4)",
+  "desc": "He ran from God's call to Nineveh, was swallowed by a great fish and learned that God cares even for enemies (Jonah 1:17; 4:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Hezekiah",
+  "where": "2 Kgs 18–20; Isa 36–39",
+  "desc": "A king who spread the enemy's threatening letter before the LORD and prayed (2 Kings 19:14–19).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Isaiah",
+  "where": "A New Covenant; Immanuel; the Suffering Servant",
+  "desc": "Isaiah is quoted in the New Testament more than almost any other prophet, and Jesus read from his scroll in Nazareth (Luke 4:17).",
+  "note": "",
+  "sheet": "Elder in Blue with Scroll",
+  "acts": [
+   "5",
+   "A",
+   "L",
+   "B"
+  ]
+ },
+ {
+  "n": "Josiah",
+  "where": "The boy king who found the Book of the Law (2 Kgs 22)",
+  "desc": "Became king at eight; when the lost Book of the Law was found, he tore his robes and led the nation back to God (2 Kings 22:1, 11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Jeremiah",
+  "where": "Jerusalem Falls; A New Covenant; Lamentations",
+  "desc": "Jeremiah was called “the weeping prophet,” yet he bought a field during a siege to show God would bring His people back (Jeremiah 32:15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Baruch",
+  "where": "Jeremiah's scribe (Jer 36)",
+  "desc": "Jeremiah's scribe, who wrote down every word the prophet spoke and read it aloud (Jeremiah 36:4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Ebed-melech",
+  "where": "Pulls Jeremiah from the cistern (Jer 38)",
+  "desc": "An Ethiopian official who pulled Jeremiah out of a muddy cistern with ropes and old rags (Jeremiah 38:11–13).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Nebuchadnezzar",
+  "where": "Daniel 1–4",
+  "desc": "King of Babylon who took Jerusalem, built a golden statue and finally praised the King of heaven (Daniel 3:1; 4:37).",
+  "note": "",
+  "sheet": "Old King in Purple Crown",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Daniel",
+  "where": "Faithful in Babylon; the lions' den",
+  "desc": "Daniel served kings of Babylon and Persia for about seventy years and still prayed three times a day toward Jerusalem (Daniel 6:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Shadrach, Meshach and Abednego",
+  "where": "The fiery furnace (Dan 3)",
+  "desc": "Three friends who would not bow to the statue; a fourth figure walked with them in the furnace (Daniel 3:18, 25).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Belshazzar",
+  "where": "The writing on the wall (Dan 5)",
+  "desc": "A Babylonian king who saw a hand write on the wall during his feast; that night his kingdom fell (Daniel 5:5, 30).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Darius the Mede",
+  "where": "Dan 6",
+  "desc": "He was tricked into the law that sent Daniel to the lions, and ran to the den at dawn (Daniel 6:14, 19).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Ezekiel",
+  "where": "The valley of dry bones (Ezek 37)",
+  "desc": "A priest in exile who saw God's glory by a river and a valley of dry bones come to life (Ezekiel 1; 37).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Cyrus of Persia",
+  "where": "Lets the exiles go home (Ezra 1; Isa 45)",
+  "desc": "The king God named through Isaiah, who let the exiles go home to rebuild the temple (Isaiah 45:1; Ezra 1:1–3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Esther",
+  "where": "\"For such a time as this\" (Esther 4)",
+  "desc": "A Jewish orphan who became queen and risked her life to save her people: “If I perish, I perish” (Esther 4:16).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Mordecai",
+  "where": "Esther 2–10",
+  "desc": "Esther's cousin, who raised her and told her she may have come to the kingdom “for such a time as this” (Esther 4:14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Haman",
+  "where": "Esther 3–7",
+  "desc": "The king's proud official who plotted to destroy the Jews and was hanged on his own gallows (Esther 3:6; 7:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "King Xerxes",
+  "where": "Holds out the golden scepter (Esther 5)",
+  "desc": "The Persian king who held out his golden scepter to Esther when she came without being called (Esther 5:2).",
+  "note": "",
+  "sheet": "King in Purple with Scepter",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Zerubbabel",
+  "where": "Rebuilds the temple (Ezra 3; Hag 2)",
+  "desc": "Governor who led the first return and laid the temple foundation: “Not by might nor by power, but by My Spirit” (Zechariah 4:6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Ezra",
+  "where": "Coming Home; reads the Law (Ezra 7; Neh 8)",
+  "desc": "A scribe who set his heart to study, obey and teach God's law, and read it aloud to all the people (Ezra 7:10; Nehemiah 8:3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Nehemiah",
+  "where": "Coming Home: the walls (Neh 1–6)",
+  "desc": "Nehemiah was cupbearer to the king of Persia, and he led the people to rebuild Jerusalem’s wall in just fifty-two days (Nehemiah 6:15).",
+  "note": "",
+  "sheet": "Bearded Man in Purple with Letter (the king's letters)",
+  "acts": [
+   "5",
+   "B"
+  ]
+ },
+ {
+  "n": "Sanballat",
+  "where": "Mocks the wall builders (Neh 4)",
+  "desc": "He mocked Nehemiah's builders, so they worked with a tool in one hand and a weapon in the other (Nehemiah 4:1, 17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Babylonian and Persian court",
+  "where": "Soldiers, officials, wise men",
+  "desc": "The officials, guards and wise men around the kings who ruled God's people in exile.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Seraphim",
+  "where": "Isaiah's call: \"Holy, holy, holy\" (Isa 6)",
+  "desc": "Six-winged beings calling, “Holy, holy, holy is the LORD of hosts,” in Isaiah's vision (Isaiah 6:2–3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "5"
+  ]
+ },
+ {
+  "n": "Job",
+  "where": "Job",
+  "desc": "A blameless man who lost everything and still said, “I know that my Redeemer lives” (Job 19:25).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Job's three friends",
+  "where": "Eliphaz, Bildad and Zophar (Job 2)",
+  "desc": "Eliphaz, Bildad and Zophar sat silently with Job for seven days, then spoke a lot of wrong answers (Job 2:13; 42:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Asaph and the temple singers",
+  "where": "Psalms",
+  "desc": "Asaph was one of David's chief musicians; twelve psalms carry his name (1 Chronicles 16:5).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Hosea and Gomer",
+  "where": "Hosea 1–3",
+  "desc": "God told Hosea to keep loving his unfaithful wife, a picture of God's love for His wandering people (Hosea 3:1).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Joel",
+  "where": "Joel; quoted at Pentecost",
+  "desc": "He promised God would pour out His Spirit on all people, and Peter quoted him at Pentecost (Joel 2:28; Acts 2:16–17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Amos",
+  "where": "The shepherd-prophet (Amos 7:14)",
+  "desc": "A shepherd and fig farmer who called for justice to roll on like a river (Amos 5:24; 7:14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Obadiah",
+  "where": "Obadiah",
+  "desc": "The shortest book in the Old Testament, a warning to proud Edom (Obadiah 1:3–4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Micah",
+  "where": "Bethlehem prophecy (Mic 5:2); Advent day 7",
+  "desc": "He named little Bethlehem as the birthplace of Israel's ruler and asked what the LORD requires (Micah 5:2; 6:8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B",
+   "A"
+  ]
+ },
+ {
+  "n": "Nahum",
+  "where": "Nahum",
+  "desc": "He announced the fall of Nineveh, and that the LORD is good, a refuge in times of trouble (Nahum 1:7).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Habakkuk",
+  "where": "\"The righteous shall live by faith\" (Hab 2:4)",
+  "desc": "He questioned God, waited at his watchpost, and heard, “The righteous shall live by his faith” (Habakkuk 2:1, 4).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Zephaniah",
+  "where": "Zephaniah",
+  "desc": "He wrote that the LORD rejoices over His people with singing (Zephaniah 3:17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Haggai",
+  "where": "Haggai",
+  "desc": "He urged the returned exiles to stop building their own houses and finish God's temple (Haggai 1:4, 8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Zechariah the prophet",
+  "where": "The king on a donkey (Zech 9:9)",
+  "desc": "He saw that Jerusalem's king would come humble, riding on a donkey (Zechariah 9:9).",
+  "note": "Different person from John the Baptist's father",
+  "sheet": "",
+  "acts": [
+   "B",
+   "L"
+  ]
+ },
+ {
+  "n": "Malachi",
+  "where": "The messenger (Mal 3:1); Advent day 10",
+  "desc": "The last Old Testament prophet, who promised a messenger to prepare the way of the Lord (Malachi 3:1).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B",
+   "A"
+  ]
+ },
+ {
+  "n": "Jude",
+  "where": "Jude",
+  "desc": "A brother of James who urged believers to contend for the faith (Jude 1:1, 3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Scribe copying scrolls",
+  "where": "Copied with Care (Beliefs)",
+  "desc": "Copyists who counted letters to keep every copy of Scripture accurate.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ },
+ {
+  "n": "Archaeologist",
+  "where": "Dug from the Ground (Beliefs)",
+  "desc": "A modern digger who finds the places, seals and inscriptions the Bible talks about.",
+  "note": "The only modern character",
+  "sheet": "",
+  "acts": [
+   "B"
+  ]
+ }
+]

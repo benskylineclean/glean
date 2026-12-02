@@ -1,0 +1,25 @@
+/* ============ HEARTS SCREEN: new every morning ============ */
+.hx-head{text-align:center;display:grid;gap:6px;justify-items:center}
+.hx-head h2{margin:2px 0 0}
+.hx-head .sub{margin:0}
+.hx-row{display:flex;gap:6px;justify-content:center}
+.hx{width:30px;height:30px;color:var(--line);display:block}
+.hx.on{color:var(--coral)}
+.hx svg{width:100%;height:100%}
+.hx-ways{display:grid;gap:8px;margin:14px 0}
+.hx-way{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;background:var(--surface-2);border-radius:14px;padding:10px 12px}
+.hx-way b{display:block;font-size:15px}
+.hx-way small{display:block;color:var(--muted);font-size:13px;font-weight:600;line-height:1.35}
+.hx-ic{width:30px;height:30px;color:var(--gold-d)}
+.hx-ic svg{width:100%;height:100%}
+.hx-way.mercy{background:var(--gold-soft)}
+.hx-way.mercy small{font-style:italic}
+.hx-way.review{background:var(--coral-soft)}
+.hx-way.review .hx-ic{color:var(--coral)}
+.hx-timer{font-variant-numeric:tabular-nums;color:var(--gold-d)}
+.btn.gold svg{width:18px;height:18px;vertical-align:-3px}
+.hx-out{max-width:420px;margin:0 auto}
+.hx-out .hx-ways{width:100%}
+.hx-earn{display:flex;gap:10px;align-items:center;width:100%;margin-top:10px;text-align:left;background:var(--coral-soft);border:0;border-radius:14px;padding:10px 12px;font:600 14px/1.35 inherit;color:var(--ink);cursor:pointer}
+.hx-earn svg{width:26px;height:26px;flex:none;color:var(--coral)}
+.hx-earn b{font-weight:800}

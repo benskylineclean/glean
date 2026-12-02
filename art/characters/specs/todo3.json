@@ -1,0 +1,820 @@
+[
+ {
+  "n": "Zechariah the priest",
+  "where": "Advent days 11, 12 and 18 (Luke 1)",
+  "desc": "An old priest who doubted Gabriel's news and could not speak until his son John was named (Luke 1:20, 63–64).",
+  "note": "Father of John the Baptist; struck silent",
+  "sheet": "",
+  "acts": [
+   "A",
+   "6"
+  ]
+ },
+ {
+  "n": "Elizabeth",
+  "where": "Mary visits Elizabeth (Luke 1)",
+  "desc": "Mother of John the Baptist. She called Mary “the mother of my Lord” (Luke 1:43).",
+  "note": "",
+  "sheet": "Grandmother in Teal with Jar",
+  "acts": [
+   "A"
+  ]
+ },
+ {
+  "n": "Gabriel",
+  "where": "Visits Zechariah and Mary; Daniel 8–9",
+  "desc": "The angel who announced the births of John the Baptist and Jesus (Luke 1:19, 26–33).",
+  "note": "",
+  "sheet": "Angel with Halo",
+  "acts": [
+   "A",
+   "5"
+  ]
+ },
+ {
+  "n": "Mary, mother of Jesus",
+  "where": "Advent, the cross, Pentecost",
+  "desc": "Answered the angel, “I am the Lord's servant” (Luke 1:38).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A",
+   "6",
+   "7"
+  ]
+ },
+ {
+  "n": "Joseph of Nazareth",
+  "where": "Joseph's Dream; the road to Bethlehem",
+  "desc": "A righteous man who obeyed God's messages in dreams (Matthew 1:19–24).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A",
+   "6"
+  ]
+ },
+ {
+  "n": "The shepherds",
+  "where": "Good News of Great Joy (Luke 2)",
+  "desc": "The first people told of the Savior's birth, by an angel at night (Luke 2:8–20).",
+  "note": "",
+  "sheet": "Bearded Shepherd with Crook",
+  "acts": [
+   "A",
+   "6"
+  ]
+ },
+ {
+  "n": "Heavenly host",
+  "where": "\"Glory to God in the highest\" (Luke 2:13)",
+  "desc": "A great company of angels who sang, “Glory to God in the highest” over Bethlehem's fields (Luke 2:13–14).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A"
+  ]
+ },
+ {
+  "n": "Simeon",
+  "where": "Simeon and Anna (Luke 2)",
+  "desc": "Promised by the Holy Spirit that he would see the Lord's Christ before he died (Luke 2:25–35).",
+  "note": "",
+  "sheet": "Bald Elder with Book",
+  "acts": [
+   "A"
+  ]
+ },
+ {
+  "n": "Anna",
+  "where": "Simeon and Anna (Luke 2)",
+  "desc": "An elderly prophetess who gave thanks and spoke about Jesus to all awaiting redemption (Luke 2:36–38).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A"
+  ]
+ },
+ {
+  "n": "The Magi",
+  "where": "Follow the star (Matt 2)",
+  "desc": "Followed a star and brought gold, frankincense and myrrh (Matthew 2:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A",
+   "6"
+  ]
+ },
+ {
+  "n": "Herod the Great",
+  "where": "The Magi (Matt 2)",
+  "desc": "The king who was troubled by the Magi's question, “Where is He who has been born King of the Jews?” (Matthew 2:2–3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A",
+   "6"
+  ]
+ },
+ {
+  "n": "Baby John",
+  "where": "John Is Born (Luke 1:57)",
+  "desc": "Everyone expected him to be named Zechariah, but his father wrote, “His name is John” (Luke 1:59–63).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "A"
+  ]
+ },
+ {
+  "n": "John the Baptist",
+  "where": "Baptism; \"Behold the Lamb of God\"",
+  "desc": "Called Jesus “the Lamb of God, who takes away the sin of the world” (John 1:29).",
+  "note": "",
+  "sheet": "Brown Monk with Staff (alt)",
+  "acts": [
+   "6",
+   "A",
+   "L"
+  ]
+ },
+ {
+  "n": "Peter",
+  "where": "Calling the Twelve; denial and restoration; Pentecost",
+  "desc": "Confessed “You are the Christ, the Son of the living God” and was restored after his denial (Matthew 16:16; John 21).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7",
+   "8",
+   "L"
+  ]
+ },
+ {
+  "n": "Andrew",
+  "where": "Brings Peter to Jesus (John 1)",
+  "desc": "Brought his brother Simon Peter to Jesus (John 1:40–42).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "James, son of Zebedee",
+  "where": "One of the inner three; first apostle martyred (Acts 12)",
+  "desc": "A fisherman Jesus called a “Son of Thunder,” one of the three who saw the Transfiguration (Mark 3:17; 9:2).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7"
+  ]
+ },
+ {
+  "n": "John the Apostle",
+  "where": "The beloved disciple; Revelation",
+  "desc": "“The disciple whom Jesus loved”; took Mary into his home at Jesus' request (John 19:26–27).",
+  "note": "Second look: old John on Patmos",
+  "sheet": "Elder in Blue with Letter (old John)",
+  "acts": [
+   "6",
+   "7",
+   "8",
+   "B"
+  ]
+ },
+ {
+  "n": "Philip the apostle",
+  "where": "\"Come and see\" (John 1:43–46)",
+  "desc": "From Bethsaida; he told Nathanael, “Come and see,” and asked Jesus to show them the Father (John 1:46; 14:8).",
+  "note": "Different person from Philip the evangelist",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Nathanael (Bartholomew)",
+  "where": "Under the fig tree (John 1)",
+  "desc": "He asked whether anything good could come from Nazareth, then called Jesus the Son of God (John 1:46, 49).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Matthew",
+  "where": "Leaves his tax booth (Matt 9)",
+  "desc": "Left his tax booth when Jesus said “Follow Me” (Matthew 9:9).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "B"
+  ]
+ },
+ {
+  "n": "Thomas",
+  "where": "\"My Lord and my God!\" (John 20)",
+  "desc": "Doubted, then declared “My Lord and my God!” (John 20:28).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "James, son of Alphaeus",
+  "where": "One of the Twelve",
+  "desc": "One of the twelve apostles, listed in every gospel list of the Twelve (Matthew 10:3).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Thaddeus (Judas, son of James)",
+  "where": "One of the Twelve",
+  "desc": "One of the Twelve, who asked Jesus at the Last Supper why He would show Himself to them and not the world (John 14:22).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Simon the Zealot",
+  "where": "One of the Twelve",
+  "desc": "One of the twelve apostles, called the Zealot (Luke 6:15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Judas Iscariot",
+  "where": "The Last Supper; the betrayal",
+  "desc": "The disciple who kept the money bag and betrayed Jesus for thirty pieces of silver (John 12:6; Matthew 26:15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Salome, mother of James and John",
+  "where": "At the cross and the tomb (Mark 15–16)",
+  "desc": "She followed Jesus from Galilee, watched at the cross and brought spices to the tomb (Mark 15:40; 16:1).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Mary Magdalene",
+  "where": "Risen! (John 20)",
+  "desc": "The first to see the risen Jesus (John 20:11–18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Joanna and the women at the tomb",
+  "where": "Luke 24:10",
+  "desc": "Joanna, wife of Herod's steward, supported Jesus and was among the first told “He is risen” (Luke 8:3; 24:10).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Martha",
+  "where": "Lazarus, Come Out!; Raised and Judged",
+  "desc": "Confessed “You are the Christ, the Son of God” before Lazarus was raised (John 11:27).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "8",
+   "L"
+  ]
+ },
+ {
+  "n": "Mary of Bethany",
+  "where": "A Beautiful Deed (John 12; Lent day 37)",
+  "desc": "She sat at Jesus' feet to listen, and later poured costly perfume on Him; He called it a beautiful thing (Luke 10:39; Mark 14:6).",
+  "note": "",
+  "sheet": "Woman in Pink Headscarf with Jar",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Lazarus",
+  "where": "Lazarus, Come Out! (John 11)",
+  "desc": "Raised after four days in the tomb (John 11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "8",
+   "L"
+  ]
+ },
+ {
+  "n": "Nicodemus",
+  "where": "Born again (John 3)",
+  "desc": "Pharisee who came at night and heard “You must be born again”; later helped bury Jesus (John 3; 19:39).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Woman at the well",
+  "where": "Living water (John 4)",
+  "desc": "A Samaritan woman who met Jesus at noon, heard of living water and brought her whole town to Him (John 4:14, 39).",
+  "note": "",
+  "sheet": "Woman in Orange Headscarf with Jar (alt)",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Jairus and his daughter",
+  "where": "\"Little girl, get up!\" (Mark 5)",
+  "desc": "A synagogue leader whose twelve-year-old daughter heard Jesus say, “Little girl, get up” (Mark 5:41–42).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Woman who touched his cloak",
+  "where": "Mark 5:25–34",
+  "desc": "After twelve years of bleeding, she touched His cloak in the crowd and heard, “Your faith has healed you” (Mark 5:34).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Paralyzed man and four friends",
+  "where": "Through the roof (Mark 2)",
+  "desc": "His friends dug through a roof to lower him down to Jesus (Mark 2:4–5).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Centurion with great faith",
+  "where": "Luke 7:1–10",
+  "desc": "A Roman officer who said, “Just say the word, and my servant will be healed” (Luke 7:7–9).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Widow of Nain and her son",
+  "where": "Luke 7:11–17",
+  "desc": "Jesus stopped a funeral, told the mother “Don't cry,” and gave her son back alive (Luke 7:13–15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Boy with five loaves and two fish",
+  "where": "Feeding the 5,000 (John 6)",
+  "desc": "His small lunch fed five thousand men, with twelve baskets left over (John 6:9–13).",
+  "note": "",
+  "sheet": "Boy in Orange with Satchel",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Man born blind",
+  "where": "John 9",
+  "desc": "Jesus put mud on his eyes and sent him to wash; he said, “I was blind, but now I see” (John 9:7, 25).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Bartimaeus",
+  "where": "Blind Bartimaeus (Lent day 30)",
+  "desc": "Blind beggar who cried “Son of David, have mercy on me!” and received his sight (Mark 10:46–52).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Zacchaeus",
+  "where": "Zacchaeus Comes Down (Lent day 31)",
+  "desc": "Chief tax collector of Jericho who promised to repay anyone he cheated four times over (Luke 19:8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Rich young ruler",
+  "where": "Treasure in Heaven (Mark 10)",
+  "desc": "He asked how to inherit eternal life and went away sad, because he had great wealth (Mark 10:17, 22).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "The ten lepers",
+  "where": "Only One Came Back (Luke 17; Lent day 10)",
+  "desc": "Ten were healed on the road; only one, a Samaritan, came back to thank Jesus (Luke 17:15–16).",
+  "note": "The one who returned is a Samaritan",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Woman who anointed his feet",
+  "where": "Forgiven Much (Luke 7; Lent day 12)",
+  "desc": "She wet Jesus' feet with her tears; He said her many sins were forgiven, for she loved much (Luke 7:38, 47).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Simon the Pharisee",
+  "where": "Forgiven Much (Luke 7)",
+  "desc": "He invited Jesus to dinner but gave Him no water for His feet, and heard the story of two debtors (Luke 7:40–44).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Widow with two small coins",
+  "where": "Mark 12:41–44",
+  "desc": "Jesus said her two tiny coins were more than all the rich gifts, because she gave everything (Mark 12:43–44).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Children Jesus blessed",
+  "where": "Mark 10:13–16",
+  "desc": "The disciples tried to send them away; Jesus took them in His arms and blessed them (Mark 10:14–16).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "The father who runs",
+  "where": "The Father Runs (Luke 15; Lent day 14)",
+  "desc": "In Jesus' parable, he saw his son a long way off, ran to him and threw his arms around him (Luke 15:20).",
+  "note": "Parable character",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "The prodigal son",
+  "where": "Luke 15",
+  "desc": "He wasted his inheritance, ended up feeding pigs and came home rehearsing an apology (Luke 15:13–19).",
+  "note": "Parable character",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "The older brother",
+  "where": "The Older Brother (Lent day 15)",
+  "desc": "He stayed home and worked hard, but would not come in to the party for his brother (Luke 15:28–30).",
+  "note": "Parable character",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "The good Samaritan",
+  "where": "Parables and the Lost (Luke 10)",
+  "desc": "In Jesus' parable, the one who stopped, bandaged a stranger's wounds and paid for his care (Luke 10:33–35).",
+  "note": "Parable character; also the man on the road",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Pharisee and tax collector praying",
+  "where": "Two Men Praying (Luke 18; Lent day 16)",
+  "desc": "One prayed about himself; the other beat his chest and said, “God, have mercy on me, a sinner” (Luke 18:11–13).",
+  "note": "Parable characters",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Woman with the lost coin",
+  "where": "The Lost Sheep and Coin (Lent day 13)",
+  "desc": "She lit a lamp and swept the house until she found her one lost coin, then threw a party (Luke 15:8–9).",
+  "note": "Parable character",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Faithful servants (the talents)",
+  "where": "Faithful Servants (Lent day 32)",
+  "desc": "Servants trusted with their master's money; the faithful ones heard, “Well done, good and faithful servant” (Matthew 25:21).",
+  "note": "Parable characters",
+  "sheet": "Boy in Blue Cap with Gold Coin",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "The wise and foolish builders",
+  "where": "The Sermon on the Mount (Matt 7)",
+  "desc": "One built on rock and one on sand; only one house stood when the storm came (Matthew 7:24–27).",
+  "note": "Parable characters",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Wicked tenants",
+  "where": "The Beloved Son (Lent day 36)",
+  "desc": "In Jesus' parable, they beat the owner's servants and killed his beloved son (Mark 12:1–8).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Pharisees and scribes",
+  "where": "Questioning Jesus across the Gospels",
+  "desc": "Experts in the law who watched Jesus closely and argued about the Sabbath, washing and taxes.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7"
+  ]
+ },
+ {
+  "n": "Sadducees",
+  "where": "Mark 12; Acts 4",
+  "desc": "Temple leaders who said there is no resurrection, and tried to trap Jesus with a riddle about it (Mark 12:18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7"
+  ]
+ },
+ {
+  "n": "Tax collectors and sinners",
+  "where": "Not the Healthy (Lent day 11)",
+  "desc": "People others avoided; Jesus ate with them, saying He came for the sick, not the healthy (Mark 2:16–17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Money changers",
+  "where": "A House of Prayer (Lent day 35)",
+  "desc": "Jesus overturned their tables: “My house shall be called a house of prayer” (Mark 11:15–17).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Palm Sunday crowd",
+  "where": "The King on a Colt (Lent day 34)",
+  "desc": "They spread cloaks and branches on the road and shouted, “Hosanna! Blessed is He who comes” (Mark 11:8–9).",
+  "note": "",
+  "sheet": "Girl in Purple with Palm Leaf, Girl in Green Hood with Palm Leaf, Blonde Girl with Palm Leaf, Elder with Headband and Palm Leaf",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Herod Antipas",
+  "where": "Luke 23:6–12",
+  "desc": "Ruler of Galilee who beheaded John the Baptist and mocked Jesus at His trial (Mark 6:27; Luke 23:11).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Caiaphas",
+  "where": "One Man for the People (John 11; Lent day 21)",
+  "desc": "The high priest who said it was better for one man to die for the people, not knowing he was prophesying (John 11:49–51).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Annas",
+  "where": "John 18:13",
+  "desc": "Former high priest and Caiaphas's father-in-law, who questioned Jesus first (John 18:13, 19).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Malchus",
+  "where": "His ear is healed (Luke 22; John 18)",
+  "desc": "The high priest's servant whose ear Peter cut off; Jesus touched it and healed him (John 18:10; Luke 22:51).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Servant girl at the fire",
+  "where": "Peter's denial (Mark 14)",
+  "desc": "She said, “You were with Jesus,” and Peter denied knowing Him (Mark 14:67–68).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Pontius Pilate",
+  "where": "The trial (John 18–19)",
+  "desc": "Roman governor who asked, “What is truth?” and washed his hands, but handed Jesus over (John 18:38; Matthew 27:24).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Barabbas",
+  "where": "Mark 15",
+  "desc": "A prisoner the crowd chose to free instead of Jesus (Mark 15:15).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Simon of Cyrene",
+  "where": "Carries the cross (Mark 15)",
+  "desc": "Made to carry Jesus' cross; father of Alexander and Rufus (Mark 15:21).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Roman soldiers",
+  "where": "The arrest, the cross, the tomb guard, Paul's journeys",
+  "desc": "The empire's troops: they arrested, mocked and guarded, and some came to faith.",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7"
+  ]
+ },
+ {
+  "n": "Thief on the cross",
+  "where": "\"Today you will be with me in paradise\" (Luke 23)",
+  "desc": "He asked, “Jesus, remember me,” and heard, “Today you will be with me in paradise” (Luke 23:42–43).",
+  "note": "The second criminal can be a support figure",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Centurion at the cross",
+  "where": "\"Surely this man was the Son of God\" (Mark 15:39)",
+  "desc": "Seeing how Jesus died, he said, “Surely this man was the Son of God!” (Mark 15:39).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Joseph of Arimathea",
+  "where": "The Waiting Saturday (Lent day 40)",
+  "desc": "A council member who boldly asked Pilate for Jesus' body and laid it in his own new tomb (Mark 15:43–46).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "L"
+  ]
+ },
+ {
+  "n": "Angels at the empty tomb",
+  "where": "Risen! (Luke 24; John 20)",
+  "desc": "“Why do you look for the living among the dead? He is not here; He has risen!” (Luke 24:5–6).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "Cleopas and his friend",
+  "where": "The Emmaus road (Luke 24)",
+  "desc": "Two disciples walking to Emmaus whose hearts burned as Scripture was opened to them (Luke 24:18, 32).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6"
+  ]
+ },
+ {
+  "n": "The Sanhedrin",
+  "where": "Jesus' trial; Peter, Stephen and Paul before the council",
+  "desc": "Jerusalem's ruling council, which tried Jesus and later ordered the apostles to stop speaking His name (Acts 4:18).",
+  "note": "",
+  "sheet": "",
+  "acts": [
+   "6",
+   "7"
+  ]
+ }
+]

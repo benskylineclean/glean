@@ -406,7 +406,7 @@ function finish(){
     <div class="goalbar" id="goalbar"><div class="row" style="justify-content:space-between"><span class="label" id="goalLbl">Daily goal</span><b>${Math.min(S.dayXp,S.goal)}/${S.goal} XP</b></div><div class="xpbar"><i id="gbar" style="width:${Math.min(100,goalBefore/S.goal*100)}%"></i></div></div>
     <p class="sub" style="margin:0">${[mult>1.001?`XP × ${mult.toFixed(2)} (${[boosted?'Double XP':'',L.bonus?'Golden Scroll':'',xpMult()>1?'card bonus':''].filter(Boolean).join(' + ')})`:'',
       newVerses.length?`New memory verse: ${newVerses.join(', ')}. It comes back for review tomorrow.`:'',
-      L.review?'+1 heart for reviewing.':'' ].filter(Boolean).join('<br>')}</p>
+      L.review?`+1 heart for reviewing (you have ${S.hearts} of 5).`:'' ].filter(Boolean).join('<br>')}</p>
     <div class="list" style="width:100%" id="endbtns"></div></div>`;
   if(firstTime)justDone=L.level;
   SFX.fanfare(); countUp($('#lesson'));
