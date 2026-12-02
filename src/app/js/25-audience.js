@@ -27,7 +27,8 @@ const audOk = (it, b) => !isQuestion(it) && !it.aud && !it.minAge ? true : b.aud
 
 // verse steps every sitting keeps; a question's identity for "seen" counts
 const CAP_KEEP = ['blank', 'build', 'type', 'speak'];
-const qKey = it => String(it.q || it.title || (it.t + ':' + (it.ref || it.lv || ''))).slice(0, 80);
+// objection and order questions often share a prompt ("What is the strongest response?"), so their objection or first event joins the key
+const qKey = it => String((it.obj ? it.obj.slice(0, 40) + '|' : '') + (it.q || it.title || (it.t + ':' + (it.ref || it.lv || ''))) + (it.t === 'order' && it.items ? '|' + it.items[0] : '')).slice(0, 120);
 function audFilter(items, b = ageBand()) {
   let out = items.filter(it => audOk(it, b));
   // depth filter is softer: only applied if enough questions remain
