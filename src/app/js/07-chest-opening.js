@@ -603,7 +603,7 @@ function profileExtras(){
    <label class="label" for="restSel">Weekly rest day</label><select class="field" id="restSel"><option value="">None</option>${days.map((d,i)=>`<option value="${i}" ${S.restDay===i?'selected':''}>${d}</option>`).join('')}</select>
    <small class="shop-s">Missing your rest day never breaks your streak. “Six days you shall labor, but on the seventh day you shall rest” (Exodus 34:21).</small></div>
   <h3 class="label" style="margin:22px 0 8px">Journal</h3>
-  ${S.journal.length?`<div class="list">${S.journal.slice(0,30).map(j=>`<div class="verse-row"><div class="row"><b class="ref">${esc(j.title)}</b><small style="margin-left:auto;color:var(--muted);font-weight:700">${new Date(j.t).toLocaleDateString()}</small></div>${j.note?`<p style="color:var(--ink)">${esc(j.note)}</p>`:''}${j.act?`<p><b>This week:</b> ${esc(j.act)}</p>`:''}</div>`).join('')}</div>`:'<p class="sub">Your reflections from the end of each lesson show up here.</p>'}`;
+  ${S.journal.length?`<div class="list">${S.journal.slice(0,30).map(j=>`<div class="verse-row"><div class="row"><b class="ref">${esc(j.title)}</b><small style="margin-left:auto;color:var(--muted);font-weight:700">${new Date(j.t).toLocaleDateString()}</small></div>${j.note?`<p style="color:var(--ink)">${esc(j.note)}</p>`:''}${j.act?`<p><b>This week:</b> ${esc(j.act)}</p>`:''}${j.prayed?'<p style="margin:0;color:var(--violet);font-weight:700">Took a quiet minute to pray</p>':''}</div>`).join('')}</div>`:'<p class="sub">Your reflections from the end of each lesson show up here.</p>'}`;
 }
 function profileBind(){
   $('#buyFreeze').onclick=()=>{if(S.gems<1000)return toast('Mercy Days cost 1,000 talents. Keep going!');S.gems-=1000;S.freezes++;save();SFX.coin();render();toast('Mercy Day ready')};

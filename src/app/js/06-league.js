@@ -235,6 +235,7 @@ function showItem(){
     return;
   }
   else if(it.t==='respond'){
+    if(typeof respondStep==='function'){respondStep(it,body,kicker);return}
     body.innerHTML=`${kicker('Respond')}<div class="say-row">${barley('','kind')}<div class="bubble">Knowing is good. Living it is better. Take a minute with this.</div></div>
       <div class="respond-card"><span class="label">Reflect</span><p class="rq">${esc(it.q)}</p><textarea class="field" id="jn" rows="3" placeholder="Write a thought (optional, saved to your journal)"></textarea></div>
       <div class="respond-card"><span class="label">This week I will…</span><div class="acts">${it.acts.map((a,i)=>`<button class="act" data-a="${i}">${esc(a)}</button>`).join('')}</div></div>

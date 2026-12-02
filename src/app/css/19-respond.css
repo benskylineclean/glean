@@ -1,0 +1,33 @@
+/* ============ RESPOND: three calm steps ============ */
+.rs-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 4px}
+.rs-steps span{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.rs-steps span b,.rs-steps span svg{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--surface-2);color:var(--muted)}
+.rs-steps span.on{color:var(--ink)}
+.rs-steps span.on b{background:var(--primary);color:#fff}
+.rs-steps span.done{color:var(--primary-d)}
+.rs-steps span.done svg{background:var(--primary-soft);color:var(--primary-d);padding:3px}
+.rs-steps i{flex:0 0 14px;height:2px;background:var(--line);border-radius:1px}
+.rs-pane{display:flex;flex-direction:column;gap:12px;animation:rsIn .35s ease-out both}
+@keyframes rsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rs-q{margin:0;font-family:var(--f-display);font-size:22px;font-weight:600;line-height:1.3;text-wrap:balance}
+.rs-sub{margin:-6px 0 0;color:var(--muted);font-style:italic}
+.rs-note{min-height:120px}
+.act.own{border-style:dashed;color:var(--muted)}
+.act.own.sel{color:var(--ink)}
+.rs-hint{margin:0;font-size:13.5px}
+.rs-pray{border-radius:20px;padding:16px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--violet) 16%,var(--surface)) 0%,var(--surface) 70%);border:2px solid color-mix(in srgb,var(--violet) 30%,var(--line))}
+.rs-pray .pp{display:grid;gap:10px}
+.rs-pray .pp-row{transition:opacity .5s,transform .5s}
+.rs-pray .pp-row.now .pp-chip{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 16%,var(--surface));box-shadow:0 0 0 4px color-mix(in srgb,var(--violet) 14%,transparent)}
+.rs-pray:has(.pp-row.now) .pp-row:not(.now){opacity:.45}
+.rs-min{display:flex;align-items:center;gap:10px;width:100%;background:none;border:2px dashed color-mix(in srgb,var(--violet) 45%,var(--line));border-radius:14px;padding:10px 12px;font:800 15px var(--f-body);color:var(--violet);cursor:pointer;text-align:left}
+.rs-min svg{width:32px;height:32px;transform:rotate(-90deg);flex:none}
+.rs-min .pt-fg{transition:stroke-dashoffset .25s linear}
+.rs-min.run{border-style:solid}
+.rs-min.done{border-style:solid;background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.rs-barley{display:flex;justify-content:center}
+.rs-barley .mascot{width:88px;height:auto;opacity:.95}
+#lf .in.rs-two{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:stretch}
+#lf .in.rs-two .btn{width:auto;margin:0}
+#lf .in.rs-two #rsSkip{padding-inline:18px}
+@media (prefers-reduced-motion:reduce){.rs-pane{animation:none}}
