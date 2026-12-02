@@ -14,3 +14,7 @@
 .fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
 .drail .dr-idea .dr-ic{color:#9A6A00;background:#FFE38A}
 .drail .dr-idea .dr-ic svg{width:30px;height:30px}
+.fb-cameo .cameo-n{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
+.fb-cameo>svg,.fb-cameo>.cf,.fb-cameo>:first-child{animation:cameoIn .45s var(--spring) both}
+@keyframes cameoIn{from{opacity:0;transform:translateY(18px) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.fb-cameo>:first-child{animation:none}}

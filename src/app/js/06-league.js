@@ -298,6 +298,7 @@ function doCheck(it){
   if(r.ok){line=L.lastWrong?pick(COMEBACK):(L.combo>=3&&!MILESTONE.includes(L.combo)&&Math.random()<.5)?pick(ONFIRE):(isVerse&&Math.random()<.6)?pick(VERSE_PRAISE):pick(PRAISE);mood=pick(['happy','cheer','proud']);L.wrongStreak=0}
   else{line=pick(WRONG);mood='kind';L.wrongStreak++}
   if(it.by)line=pick(r.ok?CH_RIGHT:CH_WRONG);
+  const cameo=!r.ok&&!it.by&&typeof mistakeCameo==='function'?mistakeCameo():null;
   L.lastWrong=!r.ok;
   if(r.ok&&[5,10,15,20].includes(L.combo))L.moment={type:'combo',n:L.combo};
   else if(!r.ok&&L.wrongStreak>=2&&!L.kindShown){L.moment={type:'kind'};L.kindShown=true}
@@ -311,7 +312,7 @@ function doCheck(it){
   if(!it.retried){if(it.srsId)(L.sres||(L.sres={}))[it.srsId]=r.ok;if(it.vref)(L.vres||(L.vres={}))[it.vref]=r.ok;if(it.newId)(L.nres||(L.nres={}))[it.newId]=r.ok}
   foot.className='lesson-foot '+(r.ok?'good':'bad');
   foot.innerHTML=`<div class="in"><div class="fb-h">${r.ok?I.check.replace('<svg','<svg width="28" height="28"'):I.x.replace('<svg','<svg width="26" height="26"')} ${r.ok?pick(['Nice!','Well done!','Correct!','Excellent!','Amen!','You got it!']):'Not quite'}${r.ok&&MILESTONE.includes(L.combo)?`<span class="fb-combo">${I.flame}${L.combo} in a row!</span>`:''}</div>
-    <div class="fb-say">${it.by?charFull(it.by,r.ok?'cheer':'kind'):barley('',mood)}<div class="bubble">${esc(line)}</div></div>
+    <div class="fb-say${cameo?' fb-cameo':''}">${cameo?charFull(cameo.id,'kind'):it.by?charFull(it.by,r.ok?'cheer':'kind'):barley('',mood)}<div class="bubble">${cameo?`<b class="cameo-n">${esc(cameo.n)}</b>${esc(cameo.line)}`:esc(line)}</div></div>
     <div class="learn-card">
       ${picked?`<div class="lc-you"><span class="label">You answered</span><b>${esc(picked)}</b>${whyNot?`<p>${esc(whyNot)}</p>`:''}</div>`:''}
       ${r.ans&&(!r.ok||isVerse||it.t==='mc')?`<div class="lc-ans"><span class="label">${isVerse?'The verse':r.ok?'Your answer is right':'Correct answer'}</span><b>${esc(r.ans)}</b></div>`:''}
