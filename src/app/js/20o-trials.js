@@ -157,15 +157,15 @@ function trialPick(tid) {
   while (pool.length < 4 && extra.length) pool.push(extra.shift());
   pool = pool.filter(id => LOOK[id] && CHARS.find(c => c.id === id));
   const tag = id => id === T.hero && !mine.includes(id) ? 'Guest' : !mine.includes(id) ? 'Loaned' : '';
-  let sel = pool.includes(T.hero) ? [T.hero] : [];
-  const how = T.giant ? `Right answers strike. Questions from God’s Word hit ${esc(T.name)} twice as hard.` : { strike: 'Right answers strike. Bring its strength to zero.', escape: 'Right answers move Israel forward. Wrong answers let the chariots catch up.', survive: 'Hold your courage until dawn. Right answers steady the team.' }[T.mode];
-  sheet(`<div class="tr-pick"><h2 style="margin:0">${esc(T.name)}</h2><p class="sub" style="margin:2px 0 10px">${how} Pick 3 heroes. ${T.hero ? `${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.` : esc(T.pickTip || '')}</p>
+  let sel = pool.includes(T.hero) ? [T.hero] : []; const N = T.team || 3;
+  const how = T.how || (T.giant ? `Right answers strike. Questions from God’s Word hit ${esc(T.name)} twice as hard.` : { strike: 'Right answers strike. Bring its strength to zero.', escape: 'Right answers move Israel forward. Wrong answers let the chariots catch up.', survive: 'Hold your courage until dawn. Right answers steady the team.' }[T.mode]);
+  sheet(`<div class="tr-pick"><h2 style="margin:0">${esc(T.name)}</h2><p class="sub" style="margin:2px 0 10px">${how} ${T.twist ? `<b class="tr-twist">${esc(T.twist)}</b> ` : ''}Pick ${N} heroes. ${T.hero ? `${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.` : esc(T.pickTip || '')}</p>
     <div class="tr-grid">${pool.map(id => { const c = CHARS.find(x => x.id === id), p = trialPower(id);
       return `<button class="tr-opt r-${c.r}" data-id="${id}" type="button" aria-pressed="false"><span class="tr-o-fig">${charFull(id, '')}</span><b>${esc(c.n)}</b>${roleTag(p)}<em>${esc(p.name)}</em>${tag(id) ? `<i class="tr-tag">${tag(id)}</i>` : ''}${id === T.hero ? '<i class="tr-tag bonus">Story bonus</i>' : ''}</button>` }).join('')}</div>
-    <div class="list" style="margin-top:12px"><button class="btn block" id="trStart" type="button" disabled>Pick 3 heroes</button><button class="btn ghost block" data-close type="button">Not now</button></div></div>`, s => {
+    <div class="list" style="margin-top:12px"><button class="btn block" id="trStart" type="button" disabled>Pick ${N} heroes</button><button class="btn ghost block" data-close type="button">Not now</button></div></div>`, s => {
     const paint = () => { $$('.tr-opt', s).forEach(b => { const on = sel.includes(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
-      const st = $('#trStart', s); st.disabled = sel.length !== 3; st.textContent = sel.length === 3 ? 'Begin the trial!' : `Pick ${3 - sel.length} more` };
-    $$('.tr-opt', s).forEach(b => b.onclick = () => { const id = b.dataset.id; if (sel.includes(id)) sel = sel.filter(x => x !== id); else if (sel.length < 3) sel.push(id); SFX.tap(); paint() });
+      const st = $('#trStart', s); st.disabled = sel.length !== N; st.textContent = sel.length === N ? 'Begin the trial!' : `Pick ${N - sel.length} more` };
+    $$('.tr-opt', s).forEach(b => b.onclick = () => { const id = b.dataset.id; if (sel.includes(id)) sel = sel.filter(x => x !== id); else if (sel.length < N) sel.push(id); SFX.tap(); paint() });
     $('#trStart', s).onclick = () => { closeSheet(); trialBattle(tid, sel.slice()) };
     paint();
   });
@@ -190,7 +190,7 @@ function trialQuestions(T) {
 }
 
 function trialBattle(tid, ids) {
-  const T = TRIALS[tid], M = T.mode, still = !motionOK();
+  const T = TRIALS[tid], M = T.mode, STRIKE = M === 'strike' || M === 'score', still = !motionOK();
   const B = { hp: T.hp, courage: M === 'escape' ? 60 : 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(T), qi: 0, busy: false, over: false,
     heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
   const ov = document.createElement('div'); ov.className = `tr-ov m-${M}${T.giant ? ' m-giant' : ''}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
@@ -215,11 +215,13 @@ function trialBattle(tid, ids) {
     $('#trFa', ov).style.width = Math.min(100, B.faith) + '%'; $('#trFaith', ov).hidden = B.faith < 100 || B.over;
     if (M === 'escape') { const p = 1 - B.hp / T.hp, w = $('#trWalk', ov), c = $('#trChar', ov);
       if (w) w.setAttribute('transform', `translate(0 ${-78 * p})`); if (c) c.setAttribute('transform', `translate(0 ${-Math.max(0, (78 * p) - (B.courage / 100) * 70 + 10)})`) }
+    if (M === 'score') { const sc = Math.round(T.hp - B.hp), left = Math.max(0, T.limit - B.turn - (B.busy ? 1 : 0));
+      $('#trHp', ov).style.width = Math.min(100, sc / T.target * 100) + '%'; $('#trHpT', ov).textContent = `Score ${sc} · ${left} answer${left === 1 ? '' : 's'} left` }
     if (M === 'survive') { const sky = $('#trSky', ov), p = 1 - B.hp / T.hp; if (sky) { sky.setAttribute('fill', p > .8 ? '#FFD36E' : '#E8E6F2'); sky.setAttribute('cy', 12 + p * 6) }
       ov.style.setProperty('--dawn', p.toFixed(2)) }
   }
   function paintTeam() {
-    const act = B.turn % 3;
+    const act = B.turn % B.heroes.length;
     $('#trTeam', ov).innerHTML = B.heroes.map((h, i) => `<div class="tr-hero r-${h.c.r} ${i === act ? 'act' : ''}" id="trH${i}"><span class="tr-h-fig">${charFull(h.id, i === act ? 'cheer' : '')}</span><b>${esc(trName(h))}</b>${roleTag(h.p)}
       <span class="tr-pips">${[0, 1].map(k => `<i class="${k < h.charge ? 'on' : ''}"></i>`).join('')}</span>
       <button class="tr-pow ${h.charge >= 2 ? 'ready' : ''}" data-i="${i}" type="button" ${h.charge >= 2 && !B.over ? '' : 'disabled'} title="${esc(powerDesc(h.p))}">${esc(h.p.name)}</button></div>`).join('');
@@ -232,14 +234,14 @@ function trialBattle(tid, ids) {
   }
   const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1));
   function progress(n) {   // strike: damage; escape: distance covered
-    B.hp -= n; fx(M === 'strike' ? `−${n}` : `+${n} forward`, 'dmg'); if (M === 'strike') shake('trGiant');
-    if (B.hp > 0 && Math.random() < .5) say(pick(T.hurt)); bars(); if (B.hp <= 0) setTimeout(win, 500)
+    B.hp -= n; fx(STRIKE ? `−${n}` : `+${n} forward`, 'dmg'); if (STRIKE) shake('trGiant');
+    if (B.hp > 0 && Math.random() < .5) say(pick(T.hurt)); bars(); if (B.hp <= 0 && M !== 'score') setTimeout(win, 500)
   }
   const heal = n => { B.courage = clamp(B.courage + n); fx(`+${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'heal') };
   function usePower(i) {
     const h = B.heroes[i]; if (h.charge < 2 || B.over) return; h.charge = 0; SFX.reveal && SFX.reveal('epic');
     const p = h.p;
-    if (p.kind === 'hit') { fx(`${trName(h)}: ${p.name}!`, 'pow'); if (M === 'strike') progress(dmg(h, p.v)); else if (M === 'escape') progress(dmg(h, p.v * .6)); else heal(dmg(h, p.v * .8)) }
+    if (p.kind === 'hit') { fx(`${trName(h)}: ${p.name}!`, 'pow'); if (STRIKE) progress(dmg(h, p.v)); else if (M === 'escape') progress(dmg(h, p.v * .6)); else heal(dmg(h, p.v * .8)) }
     else if (p.kind === 'heal') heal(p.v);
     else if (p.kind === 'shield') { B.shield += p.v; fx(`Shield ×${p.v}`, 'heal') }
     else if (p.kind === 'seer') { B.reveal += p.v - 1; fx('Wrong answers cleared!', 'heal'); clearWrong() }
@@ -252,7 +254,7 @@ function trialBattle(tid, ids) {
     const card = document.createElement('div'); card.className = 'tr-verse'; card.innerHTML = `<span>${esc(T.verse.ref)}</span><b>“${esc(T.verse.text)}”</b>`; ov.appendChild(card);
     SFX.fanfare(); bars();
     setTimeout(() => { card.remove();
-      if (M === 'strike') progress(50);
+      if (STRIKE) progress(50);
       else if (M === 'escape') { heal(30); progress(25) }
       else { B.shield += 3; heal(20); fx('The lions’ mouths are shut!', 'pow'); say(pick(T.hurt)) }
       bars() }, still ? 400 : 1500);
@@ -260,13 +262,16 @@ function trialBattle(tid, ids) {
   function ask() {
     if (B.over) return;
     if (B.qi >= B.qs.length) B.qs = B.qs.concat(trialQuestions(T));
-    const h = B.heroes[B.turn % 3];
+    const h = B.heroes[B.turn % B.heroes.length];
     if (Math.random() < .45) { for (let k = B.qi; k < Math.min(B.qs.length, B.qi + 8); k++) if (heroKnows(h.id, B.qs[k])) { [B.qs[B.qi], B.qs[k]] = [B.qs[k], B.qs[B.qi]]; break } }
     const it = B.qs[B.qi++]; B.cur = it; B.knows = heroKnows(h.id, it);
     const opts = it.t === 'tf' ? [['True', it.ans === true], ['False', it.ans === false]] : shuffle(it.opts.map((o, k) => [o, k === 0]));
     $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(trName(h))}${/s$/.test(trName(h)) ? "’" : "’s"} turn${B.knows ? '<span class="tr-knows">Knows this story · ×2</span>' : it.sword ? '<span class="tr-knows sword">God’s Word · ×2</span>' : ''}${it.due ? '<span class="tr-due">Review card</span>' : ''}</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok]) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
     $$('.tr-o', ov).forEach(b => b.onclick = () => answer(b, b.dataset.ok === '1'));
+    if (T.fog) { const o = $('.tr-opts', ov); o.classList.add('fogged'); o.insertAdjacentHTML('beforeend', '<button class="tr-fog" type="button">Tap to clear the fog</button>'); $('.tr-fog', ov).onclick = e => { e.currentTarget.remove(); o.classList.remove('fogged') } }
     if (B.reveal > 0) { B.reveal--; clearWrong() }
+    clearTimeout(B.tm);
+    if (T.timer) { $('#trQ', ov).insertAdjacentHTML('afterbegin', `<div class="tr-timer"><i style="animation-duration:${T.timer}s"></i></div>`); B.tm = setTimeout(() => { if (!B.busy && !B.over) { fx('Time’s up!', 'ouch'); answer(null, false) } }, T.timer * 1000) }
     B.busy = false;
   }
   function clearWrong() {
@@ -283,23 +288,24 @@ function trialBattle(tid, ids) {
     B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
   }
   function answer(btn, ok) {
-    if (B.busy || B.over) return; B.busy = true;
+    if (B.busy || B.over) return; B.busy = true; clearTimeout(B.tm); const fog = $('.tr-fog', ov); if (fog) fog.click();
     $$('.tr-o', ov).forEach(b => { b.disabled = true; if (b.dataset.ok === '1') b.classList.add('right') });
-    const h = B.heroes[B.turn % 3], mult = B.knows || (B.cur && B.cur.sword) ? 2 : 1; grade(B.cur, ok);
-    if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % 3));
+    const h = B.heroes[B.turn % B.heroes.length], mult = B.knows || (B.cur && B.cur.sword) ? 2 : 1; grade(B.cur, ok);
+    if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % B.heroes.length));
       if (B.knows) fx(`${trName(h)} knows this one!`, 'pow');
       if (M === 'survive') heal(6 * mult); else progress(dmg(h, TRIAL_RAR_DMG[h.c.r] || 8) * mult) }
-    else { btn.classList.add('wrong'); SFX.wrong(); hurt(T.hit) }
+    else { if (btn) btn.classList.add('wrong'); SFX.wrong(); hurt(T.hit) }
     // escape: the chariots gain a little every turn; survive: the night passes every turn
     if (M === 'escape' && !B.over && B.hp > 0) B.courage -= T.drift;
     if (M === 'survive' && !B.over) { B.hp -= 1; if (ok && Math.random() < .5) say(pick(T.hurt)) }
     bars();
-    if (B.courage <= 0) return setTimeout(lose, 600);
+    if (B.courage <= 0) return setTimeout(M === 'score' ? finishScore : lose, 600);
+    if (M === 'score' && B.turn + 1 >= T.limit) { B.turn++; return setTimeout(finishScore, 600) }
     if (M === 'survive' && B.hp <= 0) return setTimeout(win, 500);
     B.turn++; paintTeam();
     setTimeout(ask, still ? 600 : 1100);
   }
-  function end(html) { B.over = true; if (B.reviewed && typeof questEvent === 'function') { try { questEvent('review', B.reviewed) } catch (e) {} }
+  function end(html) { B.over = true; clearTimeout(B.tm); if (B.reviewed && typeof questEvent === 'function') { try { questEvent('review', B.reviewed) } catch (e) {} }
     if (B.reviewed) html = html.replace('</h2>', `</h2><p class="tr-rev">${B.reviewed} review card${B.reviewed === 1 ? '' : 's'} practiced</p>`); bars(); paintTeam(); const e = document.createElement('div'); e.className = 'tr-end'; e.innerHTML = html; $('.tr-in', ov).appendChild(e); }
   let firstWin = false;
   function win() {
@@ -313,12 +319,19 @@ function trialBattle(tid, ids) {
     end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>${esc(T.winTitle)}</h2><p>${esc(T.winLine)} You finished with ${Math.max(0, Math.round(B.courage))} ${M === 'escape' ? 'lead' : 'courage'} left.</p>${extra}${gems ? `<p class="tr-reward">${I.gem}<b>+${gems} talents</b>${firstWin ? ' · first win!' : ''}</p>` : '<p class="tr-reward muted">Today’s trial rewards are used up. Play on for practice!</p>'}<div class="list">${chest ? '<button class="btn gold block" id="trChest" type="button">Open your Golden Chest</button>' : ''}<button class="btn ${chest ? 'ghost' : ''} block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
+  function finishScore() {
+    if (B.over) return;
+    const sc = Math.round(T.hp - B.hp) + Math.max(0, Math.round(B.courage)), r = T.onScore(sc);
+    SFX.fanfare(); if (!still && r.good) confetti(undefined, { y: innerHeight * .3, n: 120, spread: 14, up: 13, star: true });
+    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>Score: ${sc}</h2>${r.html}<div class="list">${r.chest ? '<button class="btn gold block" id="trChest" type="button">Open your Golden Chest</button>' : ''}<button class="btn ${r.chest ? 'ghost' : ''} block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    wireEnd();
+  }
   function lose() {
     if (B.over) return;
     end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
-  const close = () => { ov.remove(); document.body.style.overflow = ''; render() };
+  const close = () => { clearTimeout(B.tm); ov.remove(); document.body.style.overflow = ''; render() };
   function wireEnd() {
     $('#trAgain', ov).onclick = () => { ov.remove(); document.body.style.overflow = ''; trialBattle(tid, ids.slice()) };
     $('#trDone', ov).onclick = close;

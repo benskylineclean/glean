@@ -119,3 +119,28 @@
 .tr-knows.sword{background:#7B5CEF}
 .tr-reward.muted{opacity:.7;font-size:14px}
 .gv-st1{display:inline-grid;color:#F3B12B}.gv-st1 svg{width:16px;height:16px}
+/* twists: timer, fog */
+.tr-timer{height:6px;border-radius:999px;background:#E9DFC6;overflow:hidden;margin:0 0 6px}
+.tr-timer i{display:block;height:100%;background:linear-gradient(90deg,#EE5D57,#F3B12B);transform-origin:0 50%;animation:trTime linear forwards}
+@keyframes trTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.tr-opts{position:relative}
+.tr-opts.fogged .tr-o{filter:blur(7px);opacity:.6}
+.tr-fog{position:absolute;inset:-4px;border:0;border-radius:16px;background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.95),rgba(220,226,236,.92));color:#4A5568;font:inherit;font-weight:900;font-size:15px;letter-spacing:.02em;cursor:pointer;display:grid;place-items:center}
+.tr-twist{display:inline-block;color:#fff;background:#7B5CEF;border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px}
+.gv-twist{margin:-4px 0 8px;font-size:12.5px;font-weight:800;color:#7B5CEF}
+.gv-total{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-weight:800;color:#3B3561}
+.gv-rank{margin-top:12px}.gv-rank.locked{background:#ECEAF2;color:#8A849C}.gv-rank span svg{width:12px;height:12px}
+.gv-row .tr-row-txt em svg{width:12px;height:12px}
+/* weekly Champion's Trial */
+.ch-entry{margin:12px 0;background:linear-gradient(135deg,#1F3A5E,#3B6AA0);color:#EEF5FF;border:0;display:flex;flex-direction:column;gap:8px}
+.ch-head{display:flex;flex-direction:column;gap:1px}.ch-head b{font-size:17px}.ch-head small{color:#CFE0F5;font-size:12.5px}
+.ch-row{display:flex;gap:12px;align-items:flex-start}.ch-txt{min-width:0;flex:1}
+.ch-txt .sub{color:#D8E6F7;margin:0 0 8px;font-size:13.5px}
+.ch-bar{position:relative;height:22px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden}
+.ch-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#F3B12B,#FFE38A)}
+.ch-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:900;line-height:22px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ch-mine{margin:6px 0;font-size:13px}.ch-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ch-goal{margin:6px 0}.ch-goal .tr-bar{position:relative;height:22px;border-radius:999px;background:#E9DFC6;overflow:hidden}
+.ch-goal .tr-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#F3B12B,#FFE38A)}
+.ch-goal .tr-bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:900;line-height:22px;color:#3A2834}
+@media (prefers-reduced-motion:reduce){.tr-timer i{animation-timing-function:linear}}
