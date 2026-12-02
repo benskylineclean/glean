@@ -18,7 +18,7 @@ const bandKey = () => { const kid = S.learner === 'kid', ok = kid ? KID_BANDS : 
   return ok.includes(S.ageBand) ? S.ageBand : kid ? 'k7' : 'adult' };
 const ageBand = () => AGE_BANDS[bandKey()];
 // questions are the items you answer; reading, reflection, scenes and cameos always stay
-const QUESTION_T = ['mc', 'tf', 'order', 'blank', 'build', 'type', 'match', 'persp'];
+const QUESTION_T = ['mc', 'tf', 'order', 'blank', 'build', 'type', 'match', 'persp', 'refq', 'pairs', 'sort', 'list', 'tline', 'speak'];
 const isQuestion = it => it && QUESTION_T.includes(it.t);
 const itemAud = it => it.aud || (it.t === 'persp' ? 'adult' : 'both');
 const itemDepth = it => it.depth || (it.t === 'persp' || it.kick ? 3 : it.t === 'order' ? 2 : 1);
