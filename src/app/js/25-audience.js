@@ -25,15 +25,25 @@ const itemDepth = it => it.depth || (it.t === 'persp' || it.kick ? 3 : it.t === 
 // content filter: never shown to the wrong audience, even if that leaves a lesson short
 const audOk = (it, b) => !isQuestion(it) && !it.aud && !it.minAge ? true : b.aud.includes(itemAud(it)) && (!it.minAge || b.age >= it.minAge);
 
+// verse steps every sitting keeps; a question's identity for "seen" counts
+const CAP_KEEP = ['blank', 'build', 'type', 'speak'];
+const qKey = it => String(it.q || it.title || (it.t + ':' + (it.ref || it.lv || ''))).slice(0, 80);
 function audFilter(items, b = ageBand()) {
   let out = items.filter(it => audOk(it, b));
   // depth filter is softer: only applied if enough questions remain
   const shallow = out.filter(it => !isQuestion(it) || itemDepth(it) <= b.depth);
   if (shallow.filter(isQuestion).length >= 4 || shallow.filter(isQuestion).length === out.filter(isQuestion).length) out = shallow;
-  // short sittings (about 12 for grown-ups, fewer for children): drop extra choice questions, never verse steps or the new types
+  // short sittings (12 for grown-ups, fewer for children). The lesson's verse steps and warm-up reviews always stay.
+  // Other questions take turns: each attempt keeps the ones seen least, so replays cycle through the whole pool.
   if (b.cap) {
-    const extra = out.filter(isQuestion).length - b.cap;
-    if (extra > 0) { const drop = new Set(shuffle(out.filter(it => it.t === 'mc' || it.t === 'tf')).slice(0, extra)); out = out.filter(it => !drop.has(it)) }
+    const extra = out.filter(isQuestion).length - b.cap, lv = L && L.level, seen = lv != null ? ((S.qSeen || {})[lv] || {}) : {};
+    if (extra > 0) {
+      const cand = shuffle(out.filter(it => isQuestion(it) && !CAP_KEEP.includes(it.t) && !it.warm));
+      cand.sort((a, c) => (seen[qKey(c)] || 0) - (seen[qKey(a)] || 0));
+      const drop = new Set(cand.slice(0, extra)); out = out.filter(it => !drop.has(it));
+    }
+    if (lv != null) { S.qSeen = S.qSeen || {}; const m = S.qSeen[lv] = S.qSeen[lv] || {};
+      out.filter(it => isQuestion(it) && !it.warm).forEach(it => { const k = qKey(it); m[k] = (m[k] || 0) + 1 }); save() }
   }
   // fewer answer choices for young children: keep the right answer plus a few wrong ones
   if (b.opts < 4) out = out.map(it => it.t === 'mc' && Array.isArray(it.opts) && it.opts.length > b.opts && !it.order
