@@ -76,12 +76,76 @@ function goliathSVG() {
     <path d="M76 44 v22" stroke="#c9963a" stroke-width="5"/>
   </svg>`;
 }
+/* ---- three story trials, three different ways to win ----
+   strike: bring the foe's strength to zero (Goliath)
+   escape: reach the far shore before the chariots close the gap (the Red Sea)
+   survive: keep your courage through the night; dawn comes no matter what (the Lions' Den) */
+Object.assign(TRIALS.goliath, { mode: 'strike', lessons: [543], act: 'kingdom', story: /1 Samuel 1[67]|Goliath|David/, short: 'Defeat the giant', art: () => goliathSVG(),
+  winTitle: 'The giant falls!', winLine: '“The battle is the LORD’s.”', loseLine: 'Even David practiced on lions and bears first (1 Samuel 17:34–37).' });
+TRIALS.sea = { id: 'sea', mode: 'escape', name: 'The Red Sea', place: 'The Red Sea', ref: 'Exodus 14', hp: 200, hit: 18, drift: 3, hero: 'moses', bonus: 1.5, lessons: [533, 806], act: 'rescue',
+  story: /Exodus 1[2-5]|Red Sea|Pharaoh|Moses/, short: 'Escape the chariots', art: () => seaSVG(),
+  verse: { ref: 'Exodus 14:14', text: 'The LORD will fight for you; you need only to be still.' },
+  taunts: ['After them! Chariots, forward!', 'They are trapped by the sea!', 'Faster! Do not let them reach the far side!', 'Pharaoh will have his slaves back!'],
+  hurt: ['The wheels are stuck in the mud!', 'The pillar of cloud blocks the way!', 'Our chariots are slipping!', 'Turn back! The LORD fights for them!'],
+  winTitle: 'Safe on the far shore!', winLine: '“The LORD will fight for you.”', loseLine: 'Israel was afraid at the sea too (Exodus 14:10). God made a way anyway. Try again.' };
+TRIALS.lions = { id: 'lions', mode: 'survive', name: 'The Lions’ Den', place: 'The Lions’ Den, Babylon', ref: 'Daniel 6', hp: 10, hit: 22, hero: 'daniel', bonus: 1.5, lessons: [553], act: 'exile',
+  story: /Daniel|Babylon|Darius|lions?/i, short: 'Survive until dawn', art: () => lionsSVG(),
+  verse: { ref: 'Daniel 6:22', text: 'My God sent His angel and shut the mouths of the lions.' },
+  taunts: ['Grrrr…', 'The lions are pacing.', 'A low growl in the dark.', 'Eyes glint in the shadows.'],
+  hurt: ['The lions settle down.', 'A lion yawns and lies down.', 'Quiet in the den.', 'The growling stops.'],
+  winTitle: 'Dawn breaks!', winLine: '“My God sent His angel and shut the mouths of the lions.”', loseLine: 'Daniel prayed three times a day, every day (Daniel 6:10). Faithfulness grows with practice. Try again.' };
+const TRIAL_ORDER = ['sea', 'goliath', 'lions'];
+const trialOpen = tid => TRIALS[tid].lessons.some(id => (S.done || []).includes(id)) || (typeof S !== 'undefined' && S.unlockAll);
+const trialRec = tid => (S.trials || {})[tid];
+
+function seaSVG() {
+  return `<svg class="tr-sea" viewBox="0 0 220 140" aria-hidden="true">
+    <rect width="220" height="140" fill="#E9D9A8"/>
+    <path d="M0 0 h60 q-8 40 4 70 q-10 40 0 70 H0z" fill="#2F7FC4"/><path d="M220 0 h-60 q8 40-4 70 q10 40 0 70 H220z" fill="#2F7FC4"/>
+    <path d="M58 10 q-6 30 4 60 q-8 30 0 60" fill="none" stroke="#9FD3FF" stroke-width="4" stroke-linecap="round"/><path d="M162 10 q6 30-4 60 q8 30 0 60" fill="none" stroke="#9FD3FF" stroke-width="4" stroke-linecap="round"/>
+    ${[20, 46, 80, 110].map(y => `<path d="M8 ${y} q10-6 20 0 t20 0" fill="none" stroke="#7CC0F2" stroke-width="2.5"/><path d="M174 ${y + 8} q10-6 20 0 t20 0" fill="none" stroke="#7CC0F2" stroke-width="2.5"/>`).join('')}
+    <rect x="100" y="0" width="20" height="10" fill="#C9B98A" opacity=".6"/>
+    <g id="trChar" class="tr-chariot"><rect x="92" y="122" width="34" height="12" rx="3" fill="#7A5A3A"/><circle cx="98" cy="136" r="5" fill="#3A2834"/><circle cx="120" cy="136" r="5" fill="#3A2834"/></g>
+    <g id="trWalk" class="tr-walk">${[0, 1, 2, 3, 4].map(i => `<circle cx="${96 + i * 7}" cy="${86 + (i % 2) * 6}" r="4.5" fill="${['#A8436B', '#24508F', '#5F6F2E', '#9A4A2C', '#E0C27A'][i]}"/>`).join('')}</g>
+    <path d="M110 8 l-6 -6 h12z" fill="#2FA36B"/>
+  </svg>`;
+}
+function lionsSVG() {
+  const lion = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s}) ${f ? 'scale(-1 1)' : ''}"><ellipse cx="0" cy="10" rx="22" ry="11" fill="#C98A3A"/><circle cx="-18" cy="-2" r="14" fill="#8A4F1E"/><circle cx="-18" cy="-2" r="9" fill="#D9A050"/><circle cx="-21" cy="-4" r="1.6" fill="#2A1A10"/><circle cx="-15" cy="-4" r="1.6" fill="#2A1A10"/><path d="M-18 1 l-2 2 h4z" fill="#2A1A10"/><path d="M20 8 q12-2 10 -12" fill="none" stroke="#C98A3A" stroke-width="3"/></g>`;
+  return `<svg class="tr-den" viewBox="0 0 220 140" aria-hidden="true">
+    <rect width="220" height="140" fill="#2A2238"/><path d="M0 0 h220 v30 q-110 30 -220 0z" fill="#3A3150"/>
+    <circle cx="110" cy="-6" r="34" fill="#3A3150"/><circle id="trSky" cx="110" cy="12" r="14" fill="#E8E6F2" opacity=".85"/>
+    <path d="M0 140 v-30 q110 -20 220 0 v30z" fill="#4A3B2E"/>
+    <g id="trLions">${lion(50, 108, 1, false)}${lion(170, 110, 1, true)}${lion(112, 122, .8, false)}</g>
+  </svg>`;
+}
 function trialsCard() {
-  const rec = (S.trials || {}).goliath;
-  return `<div class="panel tr-entry"><div class="tr-e-art">${goliathSVG()}</div><div class="tr-e-txt"><span class="tr-new">New · Prototype</span><b>Trials: Goliath</b><p class="sub">Pick 3 character cards and face the giant. Right answers power your heroes.${rec ? ` You’ve won ${rec.wins} time${rec.wins === 1 ? '' : 's'}.` : ''}</p><button class="btn small" id="trGo" type="button">Face the giant</button></div></div>`;
+  const won = TRIAL_ORDER.filter(t => trialRec(t)).length;
+  return `<div class="panel tr-entry"><div class="tr-e-art">${goliathSVG()}</div><div class="tr-e-txt"><span class="tr-new">New · Prototype</span><b>Story Trials</b><p class="sub">Your cards face the Red Sea, Goliath and the lions’ den. ${won ? `${won} of ${TRIAL_ORDER.length} won.` : 'Each one plays differently.'}</p><button class="btn small" id="trGo" type="button">Choose a trial</button></div></div>`;
+}
+function trialsList() {
+  sheet(`<h2 style="margin:0 0 4px">Story Trials</h2><p class="sub" style="margin:0 0 10px">Each trial appears on your Story path after its lesson. Your first win opens a Golden Chest.</p>
+    <div class="tr-list">${TRIAL_ORDER.map(t => { const T = TRIALS[t], rec = trialRec(t);
+      return `<button class="tr-row" data-t="${t}" type="button"><span class="tr-row-art">${T.art()}</span><span class="tr-row-txt"><b>${esc(T.name)}</b><small>${esc(T.short)} · ${esc(T.ref)}</small>${rec ? `<em class="won">${I.check} Won ${rec.wins}×</em>` : trialOpen(t) ? '<em class="open">Ready</em>' : '<em>Practice run</em>'}</span></button>` }).join('')}</div>
+    <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close type="button">Close</button></div>`, s => {
+    $$('.tr-row', s).forEach(b => b.onclick = () => { SFX.tap(); closeSheet(); setTimeout(() => trialPick(b.dataset.t), 120) });
+  });
 }
 { const r0 = renderLeague; renderLeague = function () { const out = r0.apply(this, arguments); const seg = $('#main .seg');
-    if (seg && !$('#trGo')) { seg.insertAdjacentHTML('afterend', trialsCard()); $('#trGo').onclick = () => { SFX.tap(); trialPick('goliath') } } return out } }
+    if (seg && !$('#trGo')) { seg.insertAdjacentHTML('afterend', trialsCard()); $('#trGo').onclick = () => { SFX.tap(); trialsList() } } return out } }
+
+// the Story path: a trial marker beside the lesson it comes from
+function placeTrialNodes() {
+  for (const t of TRIAL_ORDER) { const T = TRIALS[t];
+    for (const lv of T.lessons) { const b = $(`#main .sb-stop [data-level="${lv}"]`); const stop = b && b.closest('.sb-stop'); if (!stop || stop.querySelector('.trial-node')) continue;
+      const open = trialOpen(t), rec = trialRec(t), right = !(parseFloat(stop.style.left) > 66);
+      stop.insertAdjacentHTML('beforeend', `<button class="trial-node ${right ? 'r' : 'l'} ${open ? 'open' : 'locked'} ${rec ? 'won' : ''}" data-trial="${t}" type="button" aria-label="Trial: ${esc(T.name)}${open ? '' : ' (locked)'}"><span class="tn-art">${T.art()}</span><span class="tn-lab">${rec ? I.check : open ? 'Trial' : I.lock}</span></button>`);
+      $('.trial-node', stop).onclick = e => { e.stopPropagation(); SFX.tap();
+        if (open) trialPick(t);
+        else sheet(`<div class="center" style="gap:8px"><div class="tr-lock-art">${T.art()}</div><h2 style="margin:0">Trial: ${esc(T.name)}</h2><p class="sub" style="margin:0">Finish “${esc((levelOf(T.lessons[0]) || {}).title || 'this lesson')}” to unlock this trial. ${esc(T.short)}!</p><button class="btn ghost block" data-close type="button">OK</button></div>`) };
+    } }
+}
+{ const r0 = render; render = function () { const out = r0.apply(this, arguments); try { if (tab === 'learn') { placeTrialNodes(); setTimeout(placeTrialNodes, 400) } } catch (e) {} return out } }
 
 function trialPick(tid) {
   const T = TRIALS[tid];
@@ -92,39 +156,45 @@ function trialPick(tid) {
   pool = pool.filter(id => LOOK[id] && CHARS.find(c => c.id === id));
   const tag = id => id === T.hero && !mine.includes(id) ? 'Guest' : !mine.includes(id) ? 'Loaned' : '';
   let sel = pool.includes(T.hero) ? [T.hero] : [];
-  sheet(`<div class="tr-pick"><h2 style="margin:0">Choose your team</h2><p class="sub" style="margin:2px 0 10px">Pick 3 heroes to face ${esc(T.name)}. ${T.hero ? `${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.` : ''}</p>
+  const how = { strike: 'Right answers strike. Bring its strength to zero.', escape: 'Right answers move Israel forward. Wrong answers let the chariots catch up.', survive: 'Hold your courage until dawn. Right answers steady the team.' }[T.mode];
+  sheet(`<div class="tr-pick"><h2 style="margin:0">${esc(T.name)}</h2><p class="sub" style="margin:2px 0 10px">${how} Pick 3 heroes. ${esc(CHARS.find(c => c.id === T.hero).n)} gets a story bonus here.</p>
     <div class="tr-grid">${pool.map(id => { const c = CHARS.find(x => x.id === id), p = trialPower(id);
       return `<button class="tr-opt r-${c.r}" data-id="${id}" type="button" aria-pressed="false"><span class="tr-o-fig">${charFull(id, '')}</span><b>${esc(c.n)}</b>${roleTag(p)}<em>${esc(p.name)}</em>${tag(id) ? `<i class="tr-tag">${tag(id)}</i>` : ''}${id === T.hero ? '<i class="tr-tag bonus">Story bonus</i>' : ''}</button>` }).join('')}</div>
     <div class="list" style="margin-top:12px"><button class="btn block" id="trStart" type="button" disabled>Pick 3 heroes</button><button class="btn ghost block" data-close type="button">Not now</button></div></div>`, s => {
     const paint = () => { $$('.tr-opt', s).forEach(b => { const on = sel.includes(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
-      const st = $('#trStart', s); st.disabled = sel.length !== 3; st.textContent = sel.length === 3 ? `Face ${T.name}!` : `Pick ${3 - sel.length} more` };
+      const st = $('#trStart', s); st.disabled = sel.length !== 3; st.textContent = sel.length === 3 ? 'Begin the trial!' : `Pick ${3 - sel.length} more` };
     $$('.tr-opt', s).forEach(b => b.onclick = () => { const id = b.dataset.id; if (sel.includes(id)) sel = sel.filter(x => x !== id); else if (sel.length < 3) sel.push(id); SFX.tap(); paint() });
     $('#trStart', s).onclick = () => { closeSheet(); trialBattle(tid, sel.slice()) };
     paint();
   });
 }
 
-function trialQuestions() {
-  const done = new Set(S.done || []), seen = new Set(), due = [], rest = [];
+function trialQuestions(T) {
+  const done = new Set(S.done || []), seen = new Set(), due = [], story = [], rest = [];
   const ok = it => it && !seen.has(it.q) && ((it.t === 'mc' && it.opts && it.opts.length >= 2) || (it.t === 'tf' && typeof it.ans === 'boolean'));
   // 1. practice cards that are due: playing a trial counts as review
   for (const id of shuffle(dueFactIds())) { try { const it = srsItem(id); if (ok(it)) { seen.add(it.q); due.push({ ...it, due: true }) } } catch (e) {} }
-  // 2. questions from lessons you've finished (and this trial's own story); known cards keep their id so results feed review
-  const take = l => (l.items || []).forEach((it, i) => { const id = `${l.id}-${i}`; if (ok(it)) { seen.add(it.q); rest.push(S.srs && S.srs[id] ? { ...it, srsId: id } : it) } });
-  LEVELS.filter(l => done.has(l.id) || (l.verses || []).some(v => /^1 Samuel 17/.test(v))).forEach(take);
-  if (due.length + rest.length < 20) shuffle(LEVELS).slice(0, 30).forEach(take);
-  return [...due, ...shuffle(rest)];
+  // 2. this trial's own story, then lessons you've finished; known cards keep their id so results feed review
+  const take = (l, into) => (l.items || []).forEach((it, i) => { const id = `${l.id}-${i}`; if (ok(it)) { seen.add(it.q); into.push(S.srs && S.srs[id] ? { ...it, srsId: id } : it) } });
+  const isStory = l => T && (T.lessons.includes(l.id) || (l.verses || []).some(v => T.story.test(v)) || T.story.test(l.title || ''));
+  LEVELS.filter(isStory).forEach(l => take(l, story));
+  LEVELS.filter(l => done.has(l.id)).forEach(l => take(l, rest));
+  if (due.length + story.length + rest.length < 20) shuffle(LEVELS).slice(0, 30).forEach(l => take(l, rest));
+  // mix: due reviews first, with a story question every third turn
+  const s = shuffle(story), r = shuffle(rest), out = [...due];
+  while (s.length || r.length) { if (s.length) out.push(s.shift()); if (r.length) out.push(r.shift()); if (r.length) out.push(r.shift()) }
+  return out;
 }
 
 function trialBattle(tid, ids) {
-  const T = TRIALS[tid], still = !motionOK();
-  const B = { hp: T.hp, courage: 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(), qi: 0, busy: false, over: false,
+  const T = TRIALS[tid], M = T.mode, still = !motionOK();
+  const B = { hp: T.hp, courage: M === 'escape' ? 60 : 100, faith: 0, shield: 0, reveal: 0, graded: new Set(), reviewed: 0, knows: false, cur: null, turn: 0, qs: trialQuestions(T), qi: 0, busy: false, over: false,
     heroes: ids.map(id => { const c = CHARS.find(x => x.id === id); return { id, c, p: trialPower(id), charge: 0, lv: cardLv(id) } }) };
-  const ov = document.createElement('div'); ov.className = 'tr-ov'; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
+  const ov = document.createElement('div'); ov.className = `tr-ov m-${M}`; ov.id = 'trOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `Trial: ${T.name}`);
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   ov.innerHTML = `<div class="tr-in">
-    <div class="tr-top"><button class="tr-x" id="trX" type="button" aria-label="Leave the trial">${I.x}</button><div><b>${esc(T.place)}</b><small>${esc(T.ref)}</small></div></div>
-    <div class="tr-foe"><div class="tr-bar hp"><i id="trHp"></i><span id="trHpT"></span></div><div class="tr-foe-row"><div class="tr-giant-wrap" id="trGiant">${goliathSVG()}</div><div class="bubble tr-taunt" id="trTaunt">${esc(pick(T.taunts))}</div></div></div>
+    <div class="tr-top"><button class="tr-x" id="trX" type="button" aria-label="Leave the trial">${I.x}</button><div><b>${esc(T.place)}</b><small>${esc(T.ref)} · ${esc(T.short)}</small></div></div>
+    <div class="tr-foe"><div class="tr-bar hp"><i id="trHp"></i><span id="trHpT"></span></div><div class="tr-foe-row"><div class="tr-giant-wrap" id="trGiant">${T.art()}</div><div class="bubble tr-taunt" id="trTaunt">${esc(pick(T.taunts))}</div></div></div>
     <div class="tr-q" id="trQ"></div>
     <div class="tr-team" id="trTeam"></div>
     <div class="tr-meters"><div class="tr-bar cour"><i id="trCo"></i><span id="trCoT"></span></div><div class="tr-faith"><div class="tr-bar faith"><i id="trFa"></i><span>Faith</span></div><button class="btn small gold" id="trFaith" type="button" hidden>${I.star}<span>Faith move</span></button></div></div>
@@ -132,25 +202,42 @@ function trialBattle(tid, ids) {
   const fx = (txt, cls = '') => { const f = $('#trFx', ov); const e = document.createElement('div'); e.className = 'tr-pop ' + cls; e.textContent = txt; f.appendChild(e); setTimeout(() => e.remove(), still ? 900 : 1300) };
   const shake = id => { const el = $('#' + id, ov); if (!el || still) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit') };
   const say = t => { const b = $('#trTaunt', ov); b.textContent = t; if (!still) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop') } };
+  const clamp = v => Math.max(0, Math.min(100, v));
   function bars() {
-    $('#trHp', ov).style.width = Math.max(0, B.hp / T.hp * 100) + '%'; $('#trHpT', ov).textContent = `${T.name} ${Math.max(0, Math.round(B.hp))}`;
-    $('#trCo', ov).style.width = Math.max(0, B.courage) + '%'; $('#trCoT', ov).textContent = `Courage ${Math.max(0, Math.round(B.courage))}${B.shield ? ` · Shield ×${B.shield}` : ''}`;
+    const left = Math.max(0, Math.round(B.hp));
+    $('#trHp', ov).style.width = (M === 'strike' ? B.hp / T.hp * 100 : 100 - B.hp / T.hp * 100) + '%';
+    $('#trHpT', ov).textContent = M === 'strike' ? `${T.name} ${left}` : M === 'escape' ? (left ? `Far shore: ${left} to go` : 'Safe across!') : (left ? `Dawn in ${left} question${left === 1 ? '' : 's'}` : 'Dawn!');
+    $('#trCo', ov).style.width = clamp(B.courage) + '%';
+    $('#trCoT', ov).textContent = `${M === 'escape' ? 'Lead on the chariots' : 'Courage'} ${Math.max(0, Math.round(B.courage))}${B.shield ? ` · Shield ×${B.shield}` : ''}`;
     $('#trFa', ov).style.width = Math.min(100, B.faith) + '%'; $('#trFaith', ov).hidden = B.faith < 100 || B.over;
+    if (M === 'escape') { const p = 1 - B.hp / T.hp, w = $('#trWalk', ov), c = $('#trChar', ov);
+      if (w) w.setAttribute('transform', `translate(0 ${-78 * p})`); if (c) c.setAttribute('transform', `translate(0 ${-Math.max(0, (78 * p) - (B.courage / 100) * 70 + 10)})`) }
+    if (M === 'survive') { const sky = $('#trSky', ov), p = 1 - B.hp / T.hp; if (sky) { sky.setAttribute('fill', p > .8 ? '#FFD36E' : '#E8E6F2'); sky.setAttribute('cy', 12 + p * 6) }
+      ov.style.setProperty('--dawn', p.toFixed(2)) }
   }
   function paintTeam() {
     const act = B.turn % 3;
     $('#trTeam', ov).innerHTML = B.heroes.map((h, i) => `<div class="tr-hero r-${h.c.r} ${i === act ? 'act' : ''}" id="trH${i}"><span class="tr-h-fig">${charFull(h.id, i === act ? 'cheer' : '')}</span><b>${esc(trName(h))}</b>${roleTag(h.p)}
       <span class="tr-pips">${[0, 1].map(k => `<i class="${k < h.charge ? 'on' : ''}"></i>`).join('')}</span>
-      <button class="tr-pow ${h.charge >= 2 ? 'ready' : ''}" data-i="${i}" type="button" ${h.charge >= 2 && !B.over ? '' : 'disabled'} title="${esc(h.p.desc)}">${esc(h.p.name)}</button></div>`).join('');
+      <button class="tr-pow ${h.charge >= 2 ? 'ready' : ''}" data-i="${i}" type="button" ${h.charge >= 2 && !B.over ? '' : 'disabled'} title="${esc(powerDesc(h.p))}">${esc(h.p.name)}</button></div>`).join('');
     $$('.tr-pow', ov).forEach(b => b.onclick = () => usePower(+b.dataset.i));
   }
+  // what a power means in each kind of trial
+  function powerDesc(p) {
+    if (p.kind === 'hit') return M === 'strike' ? p.desc : M === 'escape' ? `Pushes Israel forward ${Math.round(p.v * .6)}.` : `Stands firm: +${Math.round(p.v * .8)} courage.`;
+    return p.desc;
+  }
   const dmg = (h, base) => Math.round(base * (1 + .1 * (h.lv - 1)) * (h.id === T.hero ? T.bonus : 1));
-  function hitFoe(n, who) { B.hp -= n; fx(`−${n}`, 'dmg'); shake('trGiant'); if (B.hp > 0 && Math.random() < .6) say(pick(T.hurt)); bars(); if (B.hp <= 0) setTimeout(win, 500) }
+  function progress(n) {   // strike: damage; escape: distance covered
+    B.hp -= n; fx(M === 'strike' ? `−${n}` : `+${n} forward`, 'dmg'); if (M === 'strike') shake('trGiant');
+    if (B.hp > 0 && Math.random() < .5) say(pick(T.hurt)); bars(); if (B.hp <= 0) setTimeout(win, 500)
+  }
+  const heal = n => { B.courage = clamp(B.courage + n); fx(`+${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'heal') };
   function usePower(i) {
     const h = B.heroes[i]; if (h.charge < 2 || B.over) return; h.charge = 0; SFX.reveal && SFX.reveal('epic');
     const p = h.p;
-    if (p.kind === 'hit') { fx(`${trName(h)}: ${p.name}!`, 'pow'); hitFoe(dmg(h, p.v), h) }
-    else if (p.kind === 'heal') { B.courage = Math.min(100, B.courage + p.v); fx(`+${p.v} courage`, 'heal') }
+    if (p.kind === 'hit') { fx(`${trName(h)}: ${p.name}!`, 'pow'); if (M === 'strike') progress(dmg(h, p.v)); else if (M === 'escape') progress(dmg(h, p.v * .6)); else heal(dmg(h, p.v * .8)) }
+    else if (p.kind === 'heal') heal(p.v);
     else if (p.kind === 'shield') { B.shield += p.v; fx(`Shield ×${p.v}`, 'heal') }
     else if (p.kind === 'seer') { B.reveal += p.v - 1; fx('Wrong answers cleared!', 'heal'); clearWrong() }
     else if (p.kind === 'charge') { B.heroes.forEach((x, k) => { if (k !== i) x.charge = 2 }); fx('Powers charged!', 'heal') }
@@ -160,16 +247,21 @@ function trialBattle(tid, ids) {
   $('#trFaith', ov).onclick = () => {
     if (B.faith < 100 || B.over) return; B.faith = 0;
     const card = document.createElement('div'); card.className = 'tr-verse'; card.innerHTML = `<span>${esc(T.verse.ref)}</span><b>“${esc(T.verse.text)}”</b>`; ov.appendChild(card);
-    SFX.fanfare(); setTimeout(() => { card.remove(); hitFoe(50); bars() }, still ? 400 : 1500); bars();
+    SFX.fanfare(); bars();
+    setTimeout(() => { card.remove();
+      if (M === 'strike') progress(50);
+      else if (M === 'escape') { heal(30); progress(25) }
+      else { B.shield += 3; heal(20); fx('The lions’ mouths are shut!', 'pow'); say(pick(T.hurt)) }
+      bars() }, still ? 400 : 1500);
   };
   function ask() {
     if (B.over) return;
-    if (B.qi >= B.qs.length) { B.qs = B.qs.concat(trialQuestions()); }
+    if (B.qi >= B.qs.length) B.qs = B.qs.concat(trialQuestions(T));
     const h = B.heroes[B.turn % 3];
     if (Math.random() < .45) { for (let k = B.qi; k < Math.min(B.qs.length, B.qi + 8); k++) if (heroKnows(h.id, B.qs[k])) { [B.qs[B.qi], B.qs[k]] = [B.qs[k], B.qs[B.qi]]; break } }
     const it = B.qs[B.qi++]; B.cur = it; B.knows = heroKnows(h.id, it);
     const opts = it.t === 'tf' ? [['True', it.ans === true], ['False', it.ans === false]] : shuffle(it.opts.map((o, k) => [o, k === 0]));
-    $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(trName(h))}’s turn${B.knows ? '<span class="tr-knows">Knows this story · ×2</span>' : ''}${it.due ? '<span class="tr-due">Review card</span>' : ''}</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok], k) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
+    $('#trQ', ov).innerHTML = `<p class="tr-who">${esc(trName(h))}’s turn${B.knows ? '<span class="tr-knows">Knows this story · ×2</span>' : ''}${it.due ? '<span class="tr-due">Review card</span>' : ''}</p><p class="tr-qt">${esc(it.q)}</p><div class="tr-opts ${it.t === 'tf' ? 'tf' : ''}">${opts.map(([o, ok]) => `<button class="tr-o" data-ok="${ok ? 1 : 0}" type="button">${esc(o)}</button>`).join('')}</div>`;
     $$('.tr-o', ov).forEach(b => b.onclick = () => answer(b, b.dataset.ok === '1'));
     if (B.reveal > 0) { B.reveal--; clearWrong() }
     B.busy = false;
@@ -183,35 +275,56 @@ function trialBattle(tid, ids) {
     if (!it || !it.srsId || B.graded.has(it.srsId) || !S.srs || !S.srs[it.srsId]) return;
     B.graded.add(it.srsId); schedule(S.srs[it.srsId], ok); B.reviewed++; save();
   }
+  function hurt(n) {
+    if (B.shield) { B.shield--; fx('Blocked!', 'heal'); say(M === 'survive' ? 'The lion backs away.' : M === 'escape' ? 'The pillar of cloud holds them back!' : 'What?! Blocked?'); return }
+    B.courage -= n; fx(`−${n} ${M === 'escape' ? 'lead' : 'courage'}`, 'ouch'); say(pick(T.taunts)); shake('trTeam');
+  }
   function answer(btn, ok) {
     if (B.busy || B.over) return; B.busy = true;
     $$('.tr-o', ov).forEach(b => { b.disabled = true; if (b.dataset.ok === '1') b.classList.add('right') });
-    const h = B.heroes[B.turn % 3]; grade(B.cur, ok);
-    if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % 3)); hitFoe(dmg(h, TRIAL_RAR_DMG[h.c.r] || 8) * (B.knows ? 2 : 1), h); if (B.knows) fx(`${trName(h)} knows this one!`, 'pow') }
-    else { btn.classList.add('wrong'); SFX.wrong();
-      if (B.shield) { B.shield--; fx('Blocked!', 'heal'); say('What?! Blocked?') }
-      else { B.courage -= T.hit; fx(`−${T.hit} courage`, 'ouch'); say(pick(T.taunts)); shake('trTeam') }
-      bars(); if (B.courage <= 0) return setTimeout(lose, 600) }
+    const h = B.heroes[B.turn % 3], mult = B.knows ? 2 : 1; grade(B.cur, ok);
+    if (ok) { SFX.correct(); h.charge = Math.min(2, h.charge + 1); B.faith = Math.min(100, B.faith + 25); shake('trH' + (B.turn % 3));
+      if (B.knows) fx(`${trName(h)} knows this one!`, 'pow');
+      if (M === 'survive') heal(6 * mult); else progress(dmg(h, TRIAL_RAR_DMG[h.c.r] || 8) * mult) }
+    else { btn.classList.add('wrong'); SFX.wrong(); hurt(T.hit) }
+    // escape: the chariots gain a little every turn; survive: the night passes every turn
+    if (M === 'escape' && !B.over && B.hp > 0) B.courage -= T.drift;
+    if (M === 'survive' && !B.over) { B.hp -= 1; if (ok && Math.random() < .5) say(pick(T.hurt)) }
+    bars();
+    if (B.courage <= 0) return setTimeout(lose, 600);
+    if (M === 'survive' && B.hp <= 0) return setTimeout(win, 500);
     B.turn++; paintTeam();
     setTimeout(ask, still ? 600 : 1100);
   }
   function end(html) { B.over = true; if (B.reviewed && typeof questEvent === 'function') { try { questEvent('review', B.reviewed) } catch (e) {} }
     if (B.reviewed) html = html.replace('</h2>', `</h2><p class="tr-rev">${B.reviewed} review card${B.reviewed === 1 ? '' : 's'} practiced</p>`); bars(); paintTeam(); const e = document.createElement('div'); e.className = 'tr-end'; e.innerHTML = html; $('.tr-in', ov).appendChild(e); }
+  let firstWin = false;
   function win() {
     if (B.over) return;
-    S.trials = S.trials || {}; const rec = S.trials[tid] || { wins: 0 }; const first = !rec.wins; rec.wins++; S.trials[tid] = rec;
-    const gems = first ? 40 : 10; S.gems += gems; save();
-    $('#trGiant', ov).classList.add('down'); SFX.fanfare(); if (!still) confetti(undefined, { y: innerHeight * .3, n: 160, spread: 16, up: 15, star: true });
-    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>The giant falls!</h2><p>“The battle is the LORD’s.” You won with ${Math.max(0, Math.round(B.courage))} courage left.</p><p class="tr-reward">${I.gem}<b>+${gems} talents</b>${first ? ' · first win!' : ''}</p><div class="list"><button class="btn block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    S.trials = S.trials || {}; const rec = S.trials[tid] || { wins: 0 }; firstWin = !rec.wins; rec.wins++; rec.best = Math.max(rec.best || 0, Math.round(B.courage)); S.trials[tid] = rec;
+    const gems = firstWin ? 40 : 10; S.gems += gems; save();
+    $('#trGiant', ov).classList.add(M === 'strike' ? 'down' : 'done'); SFX.fanfare(); if (!still) confetti(undefined, { y: innerHeight * .3, n: 160, spread: 16, up: 15, star: true });
+    end(`<div class="tr-end-card">${barley('pop-in', 'cheer')}<h2>${esc(T.winTitle)}</h2><p>${esc(T.winLine)} You finished with ${Math.max(0, Math.round(B.courage))} ${M === 'escape' ? 'lead' : 'courage'} left.</p><p class="tr-reward">${I.gem}<b>+${gems} talents</b>${firstWin ? ' · first win!' : ''}</p><div class="list">${firstWin ? '<button class="btn gold block" id="trChest" type="button">Open your Golden Chest</button>' : ''}<button class="btn ${firstWin ? 'ghost' : ''} block" id="trAgain" type="button">Play again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
   function lose() {
     if (B.over) return;
-    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>Even David practiced on lions and bears first (1 Samuel 17:34–37). Every question you face makes you stronger. No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
+    end(`<div class="tr-end-card">${barley('pop-in', 'kind')}<h2>Not this time</h2><p>${esc(T.loseLine)} No hearts lost.</p><div class="list"><button class="btn block" id="trAgain" type="button">Try again</button><button class="btn ghost block" id="trDone" type="button">Done</button></div></div>`);
     wireEnd();
   }
   const close = () => { ov.remove(); document.body.style.overflow = ''; render() };
-  function wireEnd() { $('#trAgain', ov).onclick = () => { ov.remove(); document.body.style.overflow = ''; trialBattle(tid, ids.slice()) }; $('#trDone', ov).onclick = close; setTimeout(() => $('#trAgain', ov).focus(), 60) }
+  function wireEnd() {
+    $('#trAgain', ov).onclick = () => { ov.remove(); document.body.style.overflow = ''; trialBattle(tid, ids.slice()) };
+    $('#trDone', ov).onclick = close;
+    const ch = $('#trChest', ov); if (ch) ch.onclick = () => { ov.remove(); document.body.style.overflow = ''; openChest('gold', () => render()) };
+    setTimeout(() => ($('#trChest', ov) || $('#trAgain', ov)).focus(), 60);
+  }
   $('#trX', ov).onclick = close;
   bars(); paintTeam(); ask();
 }
+// sync: keep the best trial record from either copy
+{ const m0 = mergeState; mergeState = function (newer, older) { const r = m0(newer, older);
+    if (newer && older && (newer.trials || older.trials)) { const t = { ...(older.trials || {}) };
+      for (const [k, v] of Object.entries(newer.trials || {})) { const o = t[k] || {}; t[k] = { wins: Math.max(+v.wins || 0, +o.wins || 0), best: Math.max(+v.best || 0, +o.best || 0) } }
+      r.trials = t }
+    return r } }

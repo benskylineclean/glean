@@ -70,3 +70,30 @@
 .tr-o.gone{opacity:.25;text-decoration:line-through}
 .tr-o.hint{border-color:#7B5CEF;box-shadow:0 0 0 3px rgba(123,92,239,.25)}
 .tr-rev{color:#13A398;font-weight:800}
+/* story trials: list, path markers, scenes */
+.tr-list{display:grid;gap:8px}
+.tr-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;border:2px solid #E3D7B8;background:#FFF8E6;color:#3A2834;font:inherit;text-align:left;cursor:pointer}
+.tr-row-art{flex:none;width:84px;height:60px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#3E5634}
+.tr-row-art svg{width:100%;height:100%}
+.tr-row-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.tr-row-txt b{font-size:16px}.tr-row-txt small{opacity:.75;font-size:12.5px}
+.tr-row-txt em{font-style:normal;font-size:11.5px;font-weight:800;color:#8A7A5A;display:flex;gap:4px;align-items:center}
+.tr-row-txt em.open{color:#F08A24}.tr-row-txt em.won{color:#2FA36B}.tr-row-txt em svg{width:13px;height:13px}
+.trial-node{position:absolute;top:50%;transform:translateY(-50%);width:66px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:3;font:inherit}
+.trial-node.r{left:calc(100% + 14px)}.trial-node.l{right:calc(100% + 14px)}
+.trial-node .tn-art{width:62px;height:48px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:#3E5634;border:3px solid #F3C94B;box-shadow:0 4px 0 #A8791C}
+.trial-node .tn-art svg{width:100%;height:100%}
+.trial-node .tn-lab{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#5A3A00;background:#F3C94B;border-radius:999px;padding:1px 8px}
+.trial-node .tn-lab svg{width:12px;height:12px}
+.trial-node.open:not(.won) .tn-art{animation:trGlow 1.6s ease-in-out infinite}
+.trial-node.locked .tn-art{filter:grayscale(.85) brightness(.75);border-color:#9AA39A;box-shadow:0 4px 0 #59625A}
+.trial-node.locked .tn-lab{background:#9AA39A;color:#fff}
+.trial-node.won .tn-art{border-color:#2FA36B;box-shadow:0 4px 0 #1D6B4A}.trial-node.won .tn-lab{background:#2FA36B;color:#fff}
+.tr-lock-art{width:180px;height:115px;border-radius:16px;overflow:hidden;filter:grayscale(.6)}.tr-lock-art svg{width:100%;height:100%}
+.tr-ov.m-escape .tr-giant-wrap,.tr-ov.m-survive .tr-giant-wrap{width:150px;height:96px;border-radius:14px;overflow:hidden;border:3px solid rgba(255,255,255,.25)}
+.tr-ov.m-escape{background:radial-gradient(ellipse at 50% 0,#3D7FB6 0,#2B5E8C 40%,#18334D 100%)}
+.tr-ov.m-survive{--dawn:0;background:linear-gradient(180deg,color-mix(in srgb,#F2B56B calc(var(--dawn)*100%),#2A2238) 0,#1A1526 100%)}
+.tr-ov.m-escape .tr-bar.hp i{background:linear-gradient(90deg,#2FA36B,#9FE8C4)}
+.tr-ov.m-survive .tr-bar.hp i{background:linear-gradient(90deg,#F08A24,#FFD36E)}
+.tr-walk,.tr-chariot{transition:transform .6s ease}
+.tr-giant-wrap.done{animation:none}
+.tr-ov.m-escape .tr-taunt.bubble,.tr-ov.m-survive .tr-taunt.bubble{margin-bottom:24px}
