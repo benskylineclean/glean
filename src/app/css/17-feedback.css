@@ -14,7 +14,22 @@
 .fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
 .drail .dr-idea .dr-ic{color:#9A6A00;background:#FFE38A}
 .drail .dr-idea .dr-ic svg{width:30px;height:30px}
-.fb-cameo .cameo-n{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
-.fb-cameo>svg,.fb-cameo>.cf,.fb-cameo>:first-child{animation:cameoIn .45s var(--spring) both}
-@keyframes cameoIn{from{opacity:0;transform:translateY(18px) scale(.85)}}
-@media (prefers-reduced-motion:reduce){.fb-cameo>:first-child{animation:none}}
+.cameo-pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:90px 16px 24px max(16px,env(safe-area-inset-left,0px));background:rgba(8,14,20,.55);animation:cpFade .25s ease both}
+.cameo-card{position:relative;width:min(360px,100%);background:#FFF8E6;color:#3A2834;border-radius:24px;padding:18px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 4px #EE5D57;animation:cpIn .5s var(--spring) both}
+.cameo-card .cp-fig{position:relative;width:150px;height:170px;margin:-4px auto 18px;display:grid;place-items:end center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.cameo-card .cp-fig::before{content:'';position:absolute;left:5px;right:5px;bottom:0;height:140px;border-radius:50%;background:radial-gradient(circle,#FFE38A 0,#F3C94B 70%);box-shadow:0 0 0 4px #FFF8E6;z-index:-1}
+.cameo-card .cp-fig>*{width:100%;height:100%}
+.cameo-card .cp-tag{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B06A00}
+.cameo-card h3{margin:2px 0 8px;font-size:24px}
+.cameo-card p{margin:0 0 14px;font-size:16.5px;line-height:1.45;font-weight:600}
+.cameo-card .btn{width:100%}
+@keyframes cpFade{from{opacity:0}}
+@keyframes cpIn{from{opacity:0;transform:translateY(40px) scale(.8) rotate(-3deg)}}
+.cameo-pop.out{animation:cpFade .2s ease reverse both}
+@media (prefers-reduced-motion:reduce){.cameo-pop,.cameo-card{animation:none}}
+.cameo-card .cp-wrong{position:absolute;left:50%;top:-22px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#EE5D57;color:#fff;font-weight:900;font-size:17px;padding:8px 18px 8px 12px;border-radius:999px;box-shadow:0 4px 0 #B83B36;white-space:nowrap;z-index:2}
+.cameo-card .cp-wrong svg{width:20px;height:20px}
+.cameo-card .cp-ans{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:#E6F7EF;color:#1D6B4A;text-align:left}
+.cameo-card .cp-ans span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.cameo-card .cp-ans b{font-size:16px}
+.cameo-card{padding-top:30px}

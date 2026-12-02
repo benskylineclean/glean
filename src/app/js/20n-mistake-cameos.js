@@ -68,3 +68,15 @@ function mistakeCameo() {
   const id = pick(ids); _cameoLast = id;
   return { id, n: MISTAKE_CAMEOS[id].n, line: pick(MISTAKE_CAMEOS[id].l) };
 }
+function showCameo(c) {
+  const old = $('#cameoPop'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.className = 'cameo-pop'; ov.id = 'cameoPop';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${c.n} has a word for you`);
+  ov.innerHTML = `<div class="cameo-card"><div class="cp-wrong">${I.x}<span>Not quite</span></div><div class="cp-fig">${charFull(c.id, 'kind')}</div>${c.ans ? `<div class="cp-ans"><span>Correct answer</span><b>${esc(c.ans)}</b></div>` : ''}<div class="cp-tag">Been there too</div><h3>${esc(c.n)}</h3><p>${esc(c.line)}</p><button class="btn" id="cpOk" type="button">Thanks, ${esc(c.n)}!</button></div>`;
+  document.body.appendChild(ov); SFX.tap && SFX.tap();
+  const close = () => { if (!ov.isConnected) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 200) };
+  $('#cpOk', ov).onclick = e => { e.stopPropagation(); close() };
+  ov.onclick = e => { if (e.target === ov) close() };
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close() } });
+  setTimeout(() => $('#cpOk', ov) && $('#cpOk', ov).focus({ preventScroll: true }), 60);
+}

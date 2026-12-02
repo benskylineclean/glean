@@ -2428,10 +2428,25 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 .fb-link{margin-top:6px;background:none;border:0;color:var(--muted);font:700 13.5px inherit;text-decoration:underline;cursor:pointer;padding:6px}
 .drail .dr-idea .dr-ic{color:#9A6A00;background:#FFE38A}
 .drail .dr-idea .dr-ic svg{width:30px;height:30px}
-.fb-cameo .cameo-n{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
-.fb-cameo>svg,.fb-cameo>.cf,.fb-cameo>:first-child{animation:cameoIn .45s var(--spring) both}
-@keyframes cameoIn{from{opacity:0;transform:translateY(18px) scale(.85)}}
-@media (prefers-reduced-motion:reduce){.fb-cameo>:first-child{animation:none}}
+.cameo-pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:90px 16px 24px max(16px,env(safe-area-inset-left,0px));background:rgba(8,14,20,.55);animation:cpFade .25s ease both}
+.cameo-card{position:relative;width:min(360px,100%);background:#FFF8E6;color:#3A2834;border-radius:24px;padding:18px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 4px #EE5D57;animation:cpIn .5s var(--spring) both}
+.cameo-card .cp-fig{position:relative;width:150px;height:170px;margin:-4px auto 18px;display:grid;place-items:end center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.cameo-card .cp-fig::before{content:'';position:absolute;left:5px;right:5px;bottom:0;height:140px;border-radius:50%;background:radial-gradient(circle,#FFE38A 0,#F3C94B 70%);box-shadow:0 0 0 4px #FFF8E6;z-index:-1}
+.cameo-card .cp-fig>*{width:100%;height:100%}
+.cameo-card .cp-tag{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B06A00}
+.cameo-card h3{margin:2px 0 8px;font-size:24px}
+.cameo-card p{margin:0 0 14px;font-size:16.5px;line-height:1.45;font-weight:600}
+.cameo-card .btn{width:100%}
+@keyframes cpFade{from{opacity:0}}
+@keyframes cpIn{from{opacity:0;transform:translateY(40px) scale(.8) rotate(-3deg)}}
+.cameo-pop.out{animation:cpFade .2s ease reverse both}
+@media (prefers-reduced-motion:reduce){.cameo-pop,.cameo-card{animation:none}}
+.cameo-card .cp-wrong{position:absolute;left:50%;top:-22px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#EE5D57;color:#fff;font-weight:900;font-size:17px;padding:8px 18px 8px 12px;border-radius:999px;box-shadow:0 4px 0 #B83B36;white-space:nowrap;z-index:2}
+.cameo-card .cp-wrong svg{width:20px;height:20px}
+.cameo-card .cp-ans{margin:0 0 10px;padding:8px 12px;border-radius:14px;background:#E6F7EF;color:#1D6B4A;text-align:left}
+.cameo-card .cp-ans span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.cameo-card .cp-ans b{font-size:16px}
+.cameo-card{padding-top:30px}
 /* ============ STREAK CELEBRATION (full screen) ============ */
 .stcel{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;color:#fff;
   padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
@@ -2541,7 +2556,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="df0dd95 2026-12-02";</script><script>
+<script>window.GLEAN_VERSION="4851f61 2026-12-02";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -4520,7 +4535,7 @@ function doCheck(it){
   if(r.ok){line=L.lastWrong?pick(COMEBACK):(L.combo>=3&&!MILESTONE.includes(L.combo)&&Math.random()<.5)?pick(ONFIRE):(isVerse&&Math.random()<.6)?pick(VERSE_PRAISE):pick(PRAISE);mood=pick(['happy','cheer','proud']);L.wrongStreak=0}
   else{line=pick(WRONG);mood='kind';L.wrongStreak++}
   if(it.by)line=pick(r.ok?CH_RIGHT:CH_WRONG);
-  const cameo=!r.ok&&!it.by&&typeof mistakeCameo==='function'?mistakeCameo():null;
+  {const cameo=!r.ok&&!it.by&&typeof mistakeCameo==='function'?mistakeCameo():null;if(cameo)setTimeout(()=>showCameo({...cameo,ans:r.ans}),350)}
   L.lastWrong=!r.ok;
   if(r.ok&&[5,10,15,20].includes(L.combo))L.moment={type:'combo',n:L.combo};
   else if(!r.ok&&L.wrongStreak>=2&&!L.kindShown){L.moment={type:'kind'};L.kindShown=true}
@@ -4534,7 +4549,7 @@ function doCheck(it){
   if(!it.retried){if(it.srsId)(L.sres||(L.sres={}))[it.srsId]=r.ok;if(it.vref)(L.vres||(L.vres={}))[it.vref]=r.ok;if(it.newId)(L.nres||(L.nres={}))[it.newId]=r.ok}
   foot.className='lesson-foot '+(r.ok?'good':'bad');
   foot.innerHTML=`<div class="in"><div class="fb-h">${r.ok?I.check.replace('<svg','<svg width="28" height="28"'):I.x.replace('<svg','<svg width="26" height="26"')} ${r.ok?pick(['Nice!','Well done!','Correct!','Excellent!','Amen!','You got it!']):'Not quite'}${r.ok&&MILESTONE.includes(L.combo)?`<span class="fb-combo">${I.flame}${L.combo} in a row!</span>`:''}</div>
-    <div class="fb-say${cameo?' fb-cameo':''}">${cameo?charFull(cameo.id,'kind'):it.by?charFull(it.by,r.ok?'cheer':'kind'):barley('',mood)}<div class="bubble">${cameo?`<b class="cameo-n">${esc(cameo.n)}</b>${esc(cameo.line)}`:esc(line)}</div></div>
+    <div class="fb-say">${it.by?charFull(it.by,r.ok?'cheer':'kind'):barley('',mood)}<div class="bubble">${esc(line)}</div></div>
     <div class="learn-card">
       ${picked?`<div class="lc-you"><span class="label">You answered</span><b>${esc(picked)}</b>${whyNot?`<p>${esc(whyNot)}</p>`:''}</div>`:''}
       ${r.ans&&(!r.ok||isVerse||it.t==='mc')?`<div class="lc-ans"><span class="label">${isVerse?'The verse':r.ok?'Your answer is right':'Correct answer'}</span><b>${esc(r.ans)}</b></div>`:''}
@@ -13399,6 +13414,18 @@ function mistakeCameo() {
   if (!ids.length) return null;
   const id = pick(ids); _cameoLast = id;
   return { id, n: MISTAKE_CAMEOS[id].n, line: pick(MISTAKE_CAMEOS[id].l) };
+}
+function showCameo(c) {
+  const old = $('#cameoPop'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.className = 'cameo-pop'; ov.id = 'cameoPop';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${c.n} has a word for you`);
+  ov.innerHTML = `<div class="cameo-card"><div class="cp-wrong">${I.x}<span>Not quite</span></div><div class="cp-fig">${charFull(c.id, 'kind')}</div>${c.ans ? `<div class="cp-ans"><span>Correct answer</span><b>${esc(c.ans)}</b></div>` : ''}<div class="cp-tag">Been there too</div><h3>${esc(c.n)}</h3><p>${esc(c.line)}</p><button class="btn" id="cpOk" type="button">Thanks, ${esc(c.n)}!</button></div>`;
+  document.body.appendChild(ov); SFX.tap && SFX.tap();
+  const close = () => { if (!ov.isConnected) return; ov.classList.add('out'); setTimeout(() => ov.remove(), 200) };
+  $('#cpOk', ov).onclick = e => { e.stopPropagation(); close() };
+  ov.onclick = e => { if (e.target === ov) close() };
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close() } });
+  setTimeout(() => $('#cpOk', ov) && $('#cpOk', ov).focus({ preventScroll: true }), 60);
 }
 /* ============ MOTION RIG: one set of reactions every character shares (GSAP), tuned by personality ============ */
 const RIG=(()=>{
