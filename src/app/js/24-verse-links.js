@@ -5,7 +5,24 @@
 const QREF_BOOKS = (() => { const n = BOOKS66.map(b => b[0]); return [...new Set([...n, 'Psalms', 'Song of Songs'])].sort((a, b) => b.length - a.length) })();
 const QREF_RE = new RegExp(`\\b(${QREF_BOOKS.map(b => b.replace(/ /g, '\\s')).join('|')})\\s(\\d{1,3}):(\\d{1,3})(?:[–-](?:(\\d{1,3}):)?(\\d{1,3}))?`, 'g');
 function linkRefs(html) { return html.replace(QREF_RE, m => `<button class="qref" type="button" data-ref="${m}">${m}</button>`) }
-{ const a0 = askQ; askQ = function (it) { const h = a0.apply(this, arguments); return h.replace(/(<div class="q">)([\s\S]*?)(<\/div>)/, (_, o, t, c) => o + linkRefs(t) + c) } }
+// every question screen draws its text its own way, so links are added to the page itself after it draws
+function qText(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim() }
+function linkQuestion(el) {
+  if (el.dataset.ql) return; el.dataset.ql = '1';
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+  let found = false;
+  for (const t of nodes) { if (t.parentElement.closest('button')) continue; const s = t.nodeValue; QREF_RE.lastIndex = 0; if (!QREF_RE.test(s)) continue; QREF_RE.lastIndex = 0;
+    const span = document.createElement('span'); span.innerHTML = linkRefs(esc(s)); t.replaceWith(...span.childNodes); found = true }
+  QREF_RE.lastIndex = 0;
+  // no reference in the question: point to the first verse its explanation cites
+  const it = typeof L !== 'undefined' && L && L.items ? L.items[L.idx] : null;
+  if (!found && it && it.ex && it.q && qText(el).startsWith(String(it.q).replace(/\s+/g, ' ').trim().slice(0, 20))) {
+    QREF_RE.lastIndex = 0; const m = QREF_RE.exec(it.ex); QREF_RE.lastIndex = 0;
+    if (m) el.insertAdjacentHTML('beforeend', `<button class="qref qref-chip" type="button" data-ref="${m[0]}">${BR_ICO.book}<span>Look it up: ${m[0]}</span></button>`);
+  }
+}
+new MutationObserver(() => { for (const el of document.querySelectorAll('#lesson .q:not([data-ql]), #lesson .rq:not([data-ql]), .tr-qt:not([data-ql])')) try { linkQuestion(el) } catch (e) {} })
+  .observe(document.body, { childList: true, subtree: true });
 
 // the verse text: memory verses and lesson passages are built in; anything else comes from the full Bible (bsb.json)
 async function refVerses(ref) {
