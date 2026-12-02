@@ -1,0 +1,7 @@
+/* ============ FIRST-LETTER TYPING IN LESSONS ============ */
+.lt-stages{display:flex;align-items:center;gap:6px;margin:-4px 0 2px}
+.lt-stages i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.lt-stages i.done{background:var(--primary)}
+.lt-stages i.on{background:var(--sky)}
+.lt-stages span{font-size:13px;font-weight:800;color:var(--muted);margin-left:4px}
+.lt-msg{display:grid;gap:10px;background:var(--surface-2);border-radius:14px;padding:12px 14px;font-weight:600}

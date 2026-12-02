@@ -63,6 +63,8 @@ function startLesson(opts){
   else if(opts.bonus){ const pool=LEVELS.filter(l=>S.done.includes(l.id)).flatMap(l=>l.items.filter(i=>!['persp','step'].includes(i.t))); items=shuffle(pool).slice(0,7) }
   else{
     items=levelOf(opts.level).items.map((x,i)=>(x.t==='mc'||x.t==='tf')?{...x,newId:`${opts.level}-${i}`}:x);
+    // first-letter typing of the lesson's verse (3 rounds), right after its other verse steps
+    {const vref=(levelOf(opts.level).verses||[])[0];if(vref&&VERSES[vref]&&typeof lettersStep==='function'){let at=-1;items.forEach((x,i)=>{if((x.ref===vref||x.vref===vref)&&['blank','build','type'].includes(x.t))at=i});items.splice(at>=0?at+1:items.length,0,{t:'letters',ref:vref,retried:true})}}
     // Warm-up: a few due review questions from earlier lessons before new material
     let warm=[];
     if(!S.done.includes(opts.level))warm=shuffle(dueFactIds()).slice(0,3).map(id=>({...srsItem(id),warm:true}));
@@ -167,6 +169,7 @@ function showItem(){
     paint();
     it.check=()=>({ok:norm(line.map(n=>bank[n].c).join(' '))===norm(VERSES[it.ref]),ans:VERSES[it.ref]});
   }
+  else if(it.t==='letters'){lettersStep(it,body,kicker,enable)}
   else if(it.t==='type'){
     const v=VERSES[it.ref];
     body.innerHTML=`${kicker('Type the verse from memory')}<div class="q">${it.ref}</div><label class="label" for="ty">Your answer</label><textarea id="ty" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Start typing…"></textarea><button class="btn ghost small" id="hintBtn" style="align-self:flex-start">Show first letters</button><div class="hint" id="hint" hidden>${esc(v.split(' ').map(w=>w.replace(/([A-Za-z])[A-Za-z']*/, (m,a)=>a+'_'.repeat(Math.min(m.length-1,6)))).join(' '))}</div>`;
