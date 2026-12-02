@@ -49,7 +49,7 @@ function openChest(tier,done,pre){
   function reveal(i){
     const ctr=$('.center',ov);
     if(i>=loot.length){
-      ctr.innerHTML=`<h1>You got</h1><div class="loot-sum">${loot.map(l=>`<span>${l.k==='gems'?`+${l.n} talents`:l.k==='boost'?'Double XP ×2 lessons':l.k==='scroll'?'Golden Scroll':esc(l.c.n)+` (${l.c.r})`}</span>`).join('')}</div><button class="btn gold" id="collect">Collect</button>`;
+      ctr.innerHTML=`<h1>You got</h1><div class="loot-sum">${loot.map(l=>l.k==='gems'?`<div class="ls-i"><span class="ls-ico c-gem">${I.gem}</span><b>+${l.n}</b><em>talents</em></div>`:l.k==='boost'?`<div class="ls-i"><span class="ls-ico" style="color:var(--primary)">${I.bolt}</span><b>Double XP</b><em>2 lessons</em></div>`:l.k==='scroll'?`<div class="ls-i"><span class="ls-ico c-gold">${I.scroll}</span><b>Golden Scroll</b><em>bonus lesson</em></div>`:`<div class="ls-i r-${l.c.r}"><span class="ls-med">${charMedal(l.c.id)}</span><b>${esc(l.c.n)}</b><em>${l.c.r}${l.dupe?' · +1':' · new!'}</em></div>`).join('')}</div><button class="btn gold" id="collect">Collect</button>`;
       SFX.fanfare();confetti(undefined,{y:innerHeight*.35,n:110,spread:15,up:13});
       $('#collect',ov).onclick=()=>{ov.remove();document.body.style.overflow='';done&&done()};$('#collect',ov).focus();return;
     }
