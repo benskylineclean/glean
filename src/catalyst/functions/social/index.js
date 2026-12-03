@@ -23,7 +23,8 @@ const q = s => "'" + String(s).replace(/'/g, "''") + "'";
 const rowsOf = (r, t) => (r || []).map(x => x[t] || x);
 const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : null } catch (e) {}
   return { pid: p.pid, name: p.name, look, kid: p.kid === true || p.kid === 'true', week_key: int(p.week_key), week_xp: int(p.week_xp),
-    streak: int(p.streak), xp: int(p.xp), verses: int(p.verses), lessons: int(p.lessons), last_day: int(p.last_day) } };
+    streak: int(p.streak), xp: int(p.xp), verses: int(p.verses), lessons: int(p.lessons), last_day: int(p.last_day),
+    prev_key: int(p.prev_key), prev_xp: int(p.prev_xp), won: int(p.won), top3: int(p.top3), faithful: int(p.faithful), champ_key: int(p.champ_key) } };
 
 module.exports = (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end() }
@@ -57,8 +58,11 @@ module.exports = (req, res) => {
           const name = cleanName(b.name); if (name.length < 2) return send(res, 400, { ok: false, error: 'Pick a name of 2 letters or more' });
           const s = b.stats || {}, sl = safeLook(b.look), look = sl ? JSON.stringify(sl) : '';
           const row = { name, look, kid: !!b.kid, week_key: int(s.week_key), week_xp: int(s.week_xp, 100000), streak: int(s.streak, 100000),
-            xp: int(s.xp), verses: int(s.verses, 100000), lessons: int(s.lessons, 100000), last_day: int(s.last_day) };
+            xp: int(s.xp), verses: int(s.verses, 100000), lessons: int(s.lessons, 100000), last_day: int(s.last_day),
+            won: int(s.won, 10000), top3: int(s.top3, 10000), faithful: int(s.faithful, 10000), champ_key: int(s.champ_key) };
           const cur = await player(me);
+          // a new week: keep last week's final score so friends can see who won
+          if (cur && int(cur.week_key) && row.week_key && int(cur.week_key) !== row.week_key) { row.prev_key = int(cur.week_key); row.prev_xp = int(cur.week_xp) }
           if (cur) { await ds.table('Players').updateRow({ ROWID: cur.ROWID, ...row }); return send(res, 200, { ok: true, me: { ...pub({ ...cur, ...row, look }), code: cur.code } }) }
           for (let i = 0; i < 6; i++) {
             const code = Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join('');

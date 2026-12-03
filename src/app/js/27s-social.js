@@ -16,11 +16,18 @@
   const PRESETS = ['Mustard Seed', 'Joyful Sparrow', 'Brave Lion', 'Bright Lamp', 'Little Lamb', 'Olive Branch'];
 
   /* ---- the week: Sunday to Saturday, by this device's calendar ---- */
+  const FAITH_XP = 50, PRIZE = [300, 150, 75], SHOW_UP = 25;
   const weekKey = () => { const dn = dayNum(now()); return dn - ((dn + 4) % 7) };   // day 3 (4 Jan 1970) was a Sunday
   function weekRoll() {
     const wk = weekKey(); if (S.weekKey === wk) return;
     // first time here: weekXp had never reset, so keep only today's XP for this week
-    if (S.weekKey == null) S.weekXp = S.dayXpDay === dayNum(now()) ? (S.dayXp || 0) : 0; else S.weekXp = 0;
+    if (S.weekKey == null) S.weekXp = S.dayXpDay === dayNum(now()) ? (S.dayXp || 0) : 0;
+    else { const k = S.weekKey, x = S.weekXp || 0;
+      S.lastWeek = { key: k, xp: x };
+      // Faithful: weeks in a row with at least 50 XP (a skipped week breaks it)
+      if (x >= FAITH_XP) { S.faithful = (S.faithLast === k - 7 ? (S.faithful || 0) : 0) + 1; S.faithLast = k; S.faithBest = Math.max(S.faithBest || 0, S.faithful) } else S.faithful = 0;
+      if (wk - k === 7) S.review = { key: k, xp: x };   // the Week in review shows once friends' scores load
+      S.weekXp = 0 }
     S.weekKey = wk;
   }
   { const f0 = finish; finish = function () { weekRoll(); return f0.apply(this, arguments) } }
@@ -30,6 +37,12 @@
   function markTab() { const b = $('.tab[data-tab="league"]'), d = SOC.data; if (!b || !d) return;
     const n = (d.incoming || []).length + (d.nudges || []).length, old = $('.dot', b);
     if (!n) { if (old) old.remove(); return } if (old) old.textContent = n; else b.insertAdjacentHTML('beforeend', `<span class="dot">${n}</span>`) }
+
+  TROPHIES.push(
+    { sh: 'Faithfulness', id: 'champ1', n: 'Champion', d: 'Win a week in your Friends League', ref: '1 Corinthians 9:24', c: 'b', ic: 'crown', t: () => (S.won || 0) >= 1 },
+    { sh: 'Faithfulness', id: 'champ5', n: 'Run to Win', d: 'Win 5 weeks in your Friends League', ref: 'Hebrews 12:1', c: 's', ic: 'crown', t: () => (S.won || 0) >= 5 },
+    { sh: 'Faithfulness', id: 'champ25', n: 'Crown of Life', d: 'Win 25 weeks in your Friends League', ref: 'James 1:12', c: 'g', ic: 'crown', t: () => (S.won || 0) >= 25 },
+    { sh: 'Faithfulness', id: 'faith4', n: 'Faithful Month', d: 'Earn 50 XP four weeks in a row', ref: 'Lamentations 3:23', c: 'b', ic: 'flame', t: () => (S.faithBest || 0) >= 4 });
 
   /* ---- talking to the server ---- */
   const SOC = { data: null, loading: false, err: null, pending: null, pushT: 0, at: 0 };
@@ -45,13 +58,20 @@
     if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
     return j;
   }
+  // the Faithful streak still counts while this week is under way
+  const liveFaith = () => S.faithLast === weekKey() - 7 || (S.weekXp || 0) >= FAITH_XP ? (S.faithful || 0) : 0;
+  const CROWN = '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor" stroke="#7A5200" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>';
+  const lastWk = () => weekKey() - 7;
+  const crowned = p => p && p.champ_key === lastWk();
+  const crown = on => on ? `<span class="fr-crown" title="Champion last week">${CROWN}</span>` : '';
   const myStats = () => { const hide = soc$().hide;
-    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0 } };
+    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0,
+      won: S.won || 0, top3: S.top3 || 0, faithful: liveFaith(), champ_key: S.champKey || 0 } };
   const meBody = () => ({ name: soc$().name, look: avOf(famMe()), kid: isKid(), stats: myStats() });
   async function refresh(quiet) {
     if (!myPid() || !soc$().name) return;
     SOC.loading = true; SOC.err = null; SOC.at = Date.now(); if (!quiet) paint();
-    try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code; save() }
+    try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code; save(); setTimeout(weekReview, 300) }
     catch (e) { SOC.err = e.message }
     SOC.loading = false; paint(); markTab();
   }
@@ -112,7 +132,7 @@
     if (!hide) rows.push({ me: true, name: soc$().name, x: S.weekXp || 0 });
     rows.sort((a, b) => b.x - a.x || (a.me ? -1 : 1));
     return `<div class="panel" style="padding:8px">${rows.length ? rows.map((r, i) => `<button class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-fr="${esc(r.pid)}"`}>
-      <span class="lb-rank">${i + 1}</span>${r.me ? myPortrait(36) : friendPortrait(r, 36)}<b>${esc(r.me ? 'You' : r.name)}</b><span class="lb-xp">${r.x} XP</span></button>`).join('')
+      <span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? myPortrait(36) : friendPortrait(r, 36)}${crown(r.me ? S.champKey === lastWk() : crowned(r))}</span><b>${esc(r.me ? 'You' : r.name)}</b><span class="lb-xp">${r.x} XP</span></button>`).join('')
       : `<p class="sub" style="margin:8px">No one has played this week yet. Finish a lesson to take the lead!</p>`}</div>`;
   }
   function friendsHTML() {
@@ -125,6 +145,7 @@
       ${nudgeCards(d)}
       ${req ? `<div class="panel list" style="margin-bottom:12px"><span class="label">Friend requests</span>${req}</div>` : ''}
       ${SOC.data ? leagueHTML(d) : `<div class="panel"><p class="sub" style="margin:0">${SOC.loading ? 'Loading your friends…' : ''}</p></div>`}
+      ${recordHTML({ won: S.won || 0, top3: S.top3 || 0, faithful: liveFaith() }, 'Your record')}
       <div class="panel list" style="margin-top:12px"><span class="label">Add a friend</span>
         <p class="sub" style="margin:0">Share your code with someone you know. They type it in, or open your link.</p>
         <div class="fr-code"><b>${code ? esc(code) : '······'}</b><button class="btn small" id="frShare" ${code ? '' : 'disabled'}>Share link</button></div>
@@ -133,6 +154,49 @@
       <p class="sub" style="margin:14px 4px 4px">${n ? `${n} friend${n === 1 ? '' : 's'} · tap a friend to cheer them on` : 'No friends yet. Your code is the only way to find you.'}</p>
       <div class="panel list" style="margin-top:8px"><label class="row fr-opt"><input type="checkbox" id="frHide" ${soc$().hide ? 'checked' : ''}><span>Hide me from the League<small>Friends still see your streak, not your weekly XP.</small></span></label>
         <button class="btn ghost small" id="frRename">Change my friend name (${esc(soc$().name)})</button></div>`;
+  }
+
+  /* ---- Week in review: last week's final standings, prizes and the crown ---- */
+  function recordHTML(r, label) {
+    return `<div class="fr-rec"><span class="label" style="margin:0 0 6px">${label}</span><div class="fr-rec-row">
+      <div><b>${r.won || 0}</b><small>Weeks won</small></div><div><b>${r.top3 || 0}</b><small>Top 3</small></div><div><b>${r.faithful || 0}</b><small>Faithful weeks</small></div></div></div>` }
+  const lastXpOf = (f, k) => f.week_key === k ? f.week_xp : f.prev_key === k ? f.prev_xp : 0;
+  function standings(k, myXp) {
+    const hide = soc$().hide;
+    const rows = ((SOC.data || {}).friends || []).filter(f => f.week_key !== 0).map(f => ({ ...f, x: lastXpOf(f, k) })).filter(f => f.x > 0);
+    if (!hide && myXp > 0) rows.push({ me: true, name: 'You', x: myXp });
+    rows.sort((a, b) => b.x - a.x);
+    let place = 0, prev = null; rows.forEach((r, i) => { if (r.x !== prev) { place = i + 1; prev = r.x } r.place = place });   // ties share a place
+    return rows;
+  }
+  function weekReview() {
+    const R = S.review; if (!R || !SOC.data) return;
+    // wait for any open popup or lesson to close first
+    if ($('.scrim') || $('#lesson') || $('.overlay')) { clearTimeout(SOC.revT); SOC.revT = setTimeout(weekReview, 2000); return }
+    S.reviewDone = S.reviewDone || {};
+    if (R.key !== lastWk() || S.reviewDone[R.key]) { S.review = null; save(); return }
+    const rows = standings(R.key, R.xp), me = rows.find(r => r.me), real = rows.length >= 2, champ = real && rows[0].x >= FAITH_XP;
+    const iWon = !!(me && champ && me.place === 1), podium = !!(me && real && me.place <= 3 && me.x >= FAITH_XP);
+    const prize = (podium ? PRIZE[me.place - 1] : 0) + (R.xp >= FAITH_XP ? SHOW_UP : 0);
+    S.reviewDone[R.key] = true; S.review = null;
+    if (iWon) { S.won = (S.won || 0) + 1; S.champKey = R.key }
+    if (podium) S.top3 = (S.top3 || 0) + 1;
+    if (prize) S.gems += prize;
+    save(); soc('me', meBody()).catch(() => {});
+    if (!rows.length && !prize) return;   // a quiet week with no one playing: nothing to show
+    const top = rows.slice(0, 5), gap = me && me.place > 1 ? rows[0].x - me.x : 0;
+    const line = iWon ? 'You’re the champion of the week! Your crown shows in the League all week.'
+      : me && podium ? `You finished ${['', '1st', '2nd', '3rd'][me.place]}${gap ? `, ${gap} XP behind ${esc(rows[0].name.replace(/\.$/, ''))}` : ''}. Well done!`
+      : me ? `You finished ${me.place}${['th', 'st', 'nd', 'rd'][me.place % 10 > 3 || [11, 12, 13].includes(me.place % 100) ? 0 : me.place % 10]} with ${me.x} XP. A new week starts today.`
+      : soc$().hide ? 'You were hidden from the League last week.' : 'A new week starts today. Every lesson counts!';
+    if (iWon || podium) { SFX.fanfare(); confetti(['#F3B12B', '#FFFFFF', '#4AAEF0'], { n: iWon ? 160 : 90, star: iWon }) }
+    sheet(`<div class="center" style="gap:6px">${iWon ? `<span class="fr-pw big">${myPortrait(84)}${crown(true)}</span>` : barley('', 'happy')}<h2 style="margin:0">Week in review</h2><p class="sub" style="margin:0">${line}</p></div>
+      ${top.length ? `<div class="panel" style="padding:6px;margin-top:12px">${top.map(r => `<div class="lb-row ${r.me ? 'me' : ''}"><span class="lb-rank">${r.place}</span><span class="fr-pw">${r.me ? myPortrait(32) : friendPortrait(r, 32)}${crown(champ && r.place === 1)}</span><b>${esc(r.name)}</b><span class="lb-xp">${r.x} XP</span></div>`).join('')}</div>` : ''}
+      ${!champ && rows.length ? `<p class="sub" style="margin:10px 2px 0;font-size:13px">No champion this week: it takes at least 2 players and ${FAITH_XP} XP to win.</p>` : ''}
+      ${prize ? `<div class="fr-prize">${I.gem || ''}<b>+${prize} talents</b><small>${[podium ? `${['', '1st', '2nd', '3rd'][me.place]} place ${PRIZE[me.place - 1]}` : '', R.xp >= FAITH_XP ? `showing up ${SHOW_UP}` : ''].filter(Boolean).join(' · ')}</small></div>` : ''}
+      ${liveFaith() > 1 ? `<p class="sub" style="margin:10px 2px 0">${I.flame || ''} ${liveFaith()} faithful weeks in a row.</p>` : ''}
+      <div class="list" style="margin-top:14px"><button class="btn block" data-close>Start the new week</button></div>`);
+    paint();
   }
 
   /* ---- drawing the League tab ---- */
@@ -144,6 +208,7 @@
       const si = $('#frSignIn'); if (si) si.onclick = () => openSignIn('in'); return }
     if (!soc$().name) { m.innerHTML = `<h1 class="h-sec">Friends League</h1>${nameHTML()}`; bindName(); return }
     m.innerHTML = friendsHTML(); bindFriends();
+    if (S.review && SOC.data) { clearTimeout(SOC.revT); SOC.revT = setTimeout(weekReview, 400) }
     // check for new requests and notes each time the tab opens (at most every 20 seconds)
     if (!SOC.loading && (!SOC.data && !SOC.err || Date.now() - SOC.at > 20000)) refresh(true);
     if (SOC.pending && soc$().code) { const c = SOC.pending; SOC.pending = null; setTimeout(() => offerAdd(c), 200) }
@@ -210,12 +275,13 @@
   function friendSheet(pid) {
     const f = ((SOC.data || {}).friends || []).find(x => x.pid === pid); if (!f) return;
     const active = f.last_day && dayNum(now()) - f.last_day <= 1, wk = f.week_key === weekKey();
-    sheet(`<div class="center" style="gap:6px">${friendPortrait(f, 84)}<h2 style="margin:0">${esc(f.name)}</h2>
+    sheet(`<div class="center" style="gap:6px"><span class="fr-pw big">${friendPortrait(f, 84)}${crown(crowned(f))}</span><h2 style="margin:0">${esc(f.name)}</h2>${crowned(f) ? '<p class="sub" style="margin:0;color:var(--gold-d,#B8860B);font-weight:800">Champion last week</p>' : ''}
         <p class="sub" style="margin:0">${active ? 'Played today or yesterday' : f.last_day ? `Last played ${days(dayNum(now()) - f.last_day)} ago` : 'Just getting started'}</p></div>
       <div class="grid2 fr-stats"><div class="tile"><span class="c-flame">${I.flame}</span><div><b>${f.streak}</b><small>Day streak</small></div></div>
         <div class="tile"><span class="c-gold">${I.bolt}</span><div><b>${wk ? f.week_xp : 0}</b><small>XP this week</small></div></div>
         <div class="tile"><span style="color:var(--primary)">${I.book}</span><div><b>${f.verses}</b><small>Verses memorized</small></div></div>
         <div class="tile"><span class="c-gem">${I.cards || I.book}</span><div><b>${f.lessons}</b><small>Lessons</small></div></div></div>
+      ${recordHTML(f, 'Their record')}
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="fsGift">${I.dove ? `<span class="gd-ico" style="width:22px;display:inline-block;vertical-align:middle">${I.dove}</span> ` : ''}Gift a Mercy Day · 1,000 talents</button>
@@ -258,6 +324,7 @@
   addEventListener('load', () => setTimeout(async () => {
     if (!ACCT.user || !soc$().name || ACCT.reloading) return;
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code;
+      setTimeout(weekReview, 300);
       const n = (SOC.data.nudges || []).length + (SOC.data.incoming || []).length;
       if (n && !(tab === 'league' && leagueView === 'league')) toast(`You have ${n} new note${n === 1 ? '' : 's'} from friends. See the League tab.`); paint(); markTab() } catch (e) {}
   }, 4000));
