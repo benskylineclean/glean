@@ -3087,7 +3087,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="99379ad 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="287bf1f 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -26855,7 +26855,8 @@ function celebNext() {
   const st = n => D4 * Math.pow(2, n / 12);                       // n semitones above D4
   const pent = i => { const o = Math.floor(i / 5), s = PENTA[((i % 5) + 5) % 5]; return st(o * 12 + s) }; // i-th note of the pentatonic from D4
   const hum = (a = .03) => 1 + (Math.random() - .5) * a;         // a touch of variation
-  let ctx = null, bus = null, rev = null;
+  let ctx = null, bus = null, rev = null, lastSound = 0;
+  const stamp = () => { lastSound = performance.now() };
   const cache = new Map();
 
   function A() {
@@ -26924,7 +26925,7 @@ function celebNext() {
 
   /* ---------- playing ---------- */
   function play(b, { t = 0, vol = .5, rate = 1, wet = .18, pan = 0, lp } = {}) {
-    const c = A(); if (!c || !b) return; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
+    const c = A(); if (!c || !b) return; stamp(); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
     const g = c.createGain(); g.gain.value = vol; let node = s;
     if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; node.connect(f); node = f }
     node.connect(g); node = g;
@@ -26933,14 +26934,14 @@ function celebNext() {
     s.start(c.currentTime + Math.max(0, t)) }
   // filtered breath of noise: parchment, whooshes, quill scratches
   function air({ t = 0, dur = .3, vol = .2, type = 'bandpass', f = 1200, f2, q = 1, wet = .12, att = .01 } = {}) {
-    const c = A(); if (!c) return; const T = c.currentTime + t, s = c.createBufferSource(); s.buffer = I.noise(); s.loop = true;
+    const c = A(); if (!c) return; stamp(); const T = c.currentTime + t, s = c.createBufferSource(); s.buffer = I.noise(); s.loop = true;
     const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, T); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, T + dur);
     const g = c.createGain(); g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dur);
     s.connect(fl).connect(g).connect(bus); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rev) }
     s.start(T, Math.random() * 1.5); s.stop(T + dur + .05) }
   // shaped oscillator voices: the shofar and Barley
   function voice({ t = 0, notes, type = 'sawtooth', vol = .2, formants = [], vib = 0, breath = 0, wet = .2, lp = 3000 }) {
-    const c = A(); if (!c) return; const T = c.currentTime + t, o = c.createOscillator(); o.type = type;
+    const c = A(); if (!c) return; stamp(); const T = c.currentTime + t, o = c.createOscillator(); o.type = type;
     const end = T + notes[notes.length - 1][0]; o.frequency.setValueAtTime(notes[0][1], T); notes.slice(1).forEach(([s, f]) => o.frequency.exponentialRampToValueAtTime(f, T + s));
     let src = o; if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(T); l.stop(end + .1) }
     const low = c.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = lp; src.connect(low);
@@ -27018,7 +27019,8 @@ function celebNext() {
   Object.keys(P).filter(k => k in SFX || k === 'switch').forEach(k => { if (k !== 'switch') SFX[k] = guard(P[k]) });
   // taps keep the original recorded click (the user preferred it); the wooden tok only plays if the click hasn't loaded yet
   const sndPlay0 = typeof SND !== 'undefined' ? SND.play : null;
-  const click = () => { if (!(sndPlay0 && sndPlay0('click', .5))) P.tap() };
+  const sample = (n, v) => { const ok = !!(sndPlay0 && sndPlay0(n, v)); if (ok) stamp(); return ok };
+  const click = () => { if (!sample('click', .5)) P.tap() };
   SFX.tap = guard(click);
   // Barley's moods. 'tap' picks a different one each time; late at night he's sleepy
   const BRAYS = { classic: P.heehaw, happy: P.brayHappy, curious: P.brayCurious, giggle: P.brayGiggle, sleepy: P.braySleepy };
@@ -27037,7 +27039,7 @@ function celebNext() {
   addEventListener('pointerdown', () => { try { if (!A()) return; [I.tok(st(19)), I.tok(st(14)), I.pip(st(7)), I.pip(st(12)), I.pip(st(9)), I.pip(st(14)), I.mallet(st(2)), I.mallet(st(-1))] } catch (e) {} }, { once: true, capture: true });
 
   /* ---------- a sound board in Settings, to hear them all ---------- */
-  const BOARD = [['Tap', () => click()], ['Switch', () => P.switch(true)], ['Open a card', () => P.sheetOpen()], ['Right answer', () => P.correct()], ['Wrong answer', () => P.wrong()],
+  const BOARD = [['Tap', () => TAPS.tap()], ['Choose an option', () => TAPS.choose()], ['Go back or close', () => TAPS.back()], ['Switch tabs', () => TAPS.tab()], ['Switch', () => P.switch(true)], ['Open a card', () => P.sheetOpen()], ['Right answer', () => P.correct()], ['Wrong answer', () => P.wrong()],
     ['Streak of right answers', () => [1, 3, 5, 7].forEach((n, i) => setTimeout(() => P.combo(n), i * 450))], ['Talents', () => P.coin()], ['Well done!', () => P.fanfare()],
     ['Chest knocks', () => [0, 1, 2].forEach(n => setTimeout(() => P.thunk(n), n * 380))], ['Chest opens', () => P.open()], ['Legendary card', () => P.reveal('legendary')],
     ['Level up', () => C.rise()], ['Part complete', () => C.seal()], ['Book complete', () => C.book()], ['Card upgraded', () => C.spin()], ['Streak flame', () => C.flame()],
@@ -27051,7 +27053,31 @@ function celebNext() {
   { const r0 = render; render = function () { const r = r0.apply(this, arguments);
     try { const p = $('#set-display .set-sw'); if (p && !$('#sndBoard', p)) { p.insertAdjacentHTML('beforeend', '<button class="btn ghost block" id="sndBoard">Hear all the sounds</button>'); $('#sndBoard').onclick = board } } catch (e) {}
     return r } }
-  window.GSOUND = { P, C, I, A, board };
+  /* ---------- every button makes a sound: four quiet kinds of tap ----------
+     A button that already plays its own sound (a right answer, coins, Barley) is left alone; only silent ones get these. */
+  const TAPS = {
+    tap: () => { if (!sample('click', .5)) P.tap() },                                   // doing something
+    choose: () => { if (!sample('select', .4)) play(I.tok(st(21)), { vol: .14, wet: .03 }) },  // picking an option
+    back: () => { if (!sample('close', .32)) play(I.tok(st(9)), { vol: .13, wet: .03 }) },     // going back or closing
+    tab: () => { if (!sample('click', .26)) play(I.tok(st(24)), { vol: .09, wet: .02 }) }      // moving between tabs
+  };
+  const BACK_RX = /^(back|close|done|cancel|not now|later|maybe later|skip|no|no thanks|keep my progress|keep going|got it|ok|okay|dismiss|[✕×x←‹])$/i;
+  function tapKind(el) {
+    if (el.matches('nav button, nav a, [role="tab"], .subtabs button, .tabs button')) return 'tab';
+    const label = ((el.getAttribute('aria-label') || el.title || el.textContent || '') + '').trim().replace(/\s+/g, ' ');
+    if (/^(close|back|go back|dismiss|cancel)\b/i.test(el.getAttribute('aria-label') || '') || BACK_RX.test(label) || /(^|[-_ ])(close|back|x)$/i.test(el.id || '')) return 'back';
+    if (el.matches('.opt, .opts button, .tile, .chip, [role="radio"], [role="option"], [aria-pressed], .pick-row button, .seg button, select, option')) return 'choose';
+    return 'tap' }
+  let lastTapAt = 0;
+  document.addEventListener('click', e => {
+    const t = e.target; if (!t || !t.closest) return;
+    const el = t.closest('button, [role="button"], a.btn, .btn, [role="tab"], [role="radio"], [role="option"], .opt, .tile, .chip, summary');
+    if (!el || el.disabled || el.closest('svg.mascot') || el.matches('[role="switch"], .sw')) return;
+    const kind = tapKind(el), before = lastSound, at = performance.now();
+    // wait until the button's own handlers have run; play only if none of them made a sound
+    setTimeout(() => { if (!on() || lastSound > before || lastSound > at - 30) return; const n = performance.now(); if (n - lastTapAt < 70) return; lastTapAt = n; window.GSOUND.lastTap = kind; try { TAPS[kind]() } catch (er) {} }, 0);
+  }, true);
+  window.GSOUND = { P, C, I, A, board, TAPS, tapKind, lastTap: '' };
 })();
 /* ============ STORY SECTIONS ARE "PARTS", NOT "ACTS" ============
    "Act 7 · The Church" was easy to confuse with the book of Acts, so the 8 Story sections are shown as
