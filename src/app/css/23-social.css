@@ -1,0 +1,21 @@
+/* Friends + Friends League */
+.fr-av{display:block;flex:none;border-radius:50%;overflow:hidden;background:var(--surface-2)}
+.fr-av svg{display:block;width:100%;height:100%}
+button.lb-row{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.lb-row.me{background:var(--primary-soft);cursor:default}
+button.fr-row:not(.me):active{background:var(--surface-2)}
+.fr-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-name{display:grid;grid-template-columns:1fr 96px;gap:10px}
+.fr-name .label{display:flex;flex-direction:column;gap:4px;margin:0}
+.fr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fr-pre{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.fr-pre:active{transform:translateY(1px)}
+.fr-code{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:14px;padding:10px 12px}
+.fr-code b{font-size:24px;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.fr-add{display:flex;gap:8px}
+.fr-add .field{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em}
+.fr-note{margin-bottom:10px}
+.fr-opt{gap:10px;align-items:flex-start;cursor:pointer}
+.fr-opt input{margin-top:3px;width:18px;height:18px;flex:none}
+.fr-opt small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.fr-stats{margin:14px 0}

@@ -1,0 +1,128 @@
+// Glean friends: POST /server/social/ with a small JSON body { action, pid, ... } (text/plain, so no CORS preflight).
+// Only signed-in users. A "pid" is one learner: the account's user id + ":" + the family profile id, so every
+// family member on one account is their own player. Friends are added only by a private friend code and the other
+// side must accept. Encouragements are fixed messages, never free text. Nobody can see an email or user id.
+const catalyst = require('zcatalyst-sdk-node');
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const KINDS = new Set(['pray', 'keepgoing', 'proud', 'thanks', 'mercy']);
+const MAX_FRIENDS = 100;
+const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)) };
+const int = (v, max = 1e9) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
+const cleanName = s => String(s || '').replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+const okPid = p => typeof p === 'string' && /^\d{1,30}:[A-Za-z0-9_-]{1,40}$/.test(p);
+// a portrait is a small flat object of short safe values (colors, style names, flags), never markup
+const safeLook = l => { if (!l || typeof l !== 'object' || Array.isArray(l)) return null; const o = {};
+  for (const [k, v] of Object.entries(l).slice(0, 30)) { if (!/^[A-Za-z]{1,16}$/.test(k)) continue;
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) o[k] = v; else if (typeof v === 'string' && /^[#A-Za-z0-9_.-]{0,24}$/.test(v)) o[k] = v }
+  return o };
+const q = s => "'" + String(s).replace(/'/g, "''") + "'";
+const rowsOf = (r, t) => (r || []).map(x => x[t] || x);
+const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : null } catch (e) {}
+  return { pid: p.pid, name: p.name, look, kid: p.kid === true || p.kid === 'true', week_key: int(p.week_key), week_xp: int(p.week_xp),
+    streak: int(p.streak), xp: int(p.xp), verses: int(p.verses), lessons: int(p.lessons), last_day: int(p.last_day) } };
+
+module.exports = (req, res) => {
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end() }
+  if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST only' });
+  let raw = '';
+  req.on('data', c => { raw += c; if (raw.length > 20000) req.destroy() });
+  req.on('end', async () => {
+    let b; try { b = JSON.parse(raw || '{}') } catch (e) { return send(res, 400, { ok: false, error: 'Bad JSON' }) }
+    let uid;
+    try { const u = await catalyst.initialize(req).userManagement().getCurrentUser(); uid = u && String(u.user_id) } catch (e) { uid = null }
+    if (!uid) return send(res, 401, { ok: false, error: 'Sign in to use friends' });
+    if (!okPid(b.pid) || !b.pid.startsWith(uid + ':')) return send(res, 403, { ok: false, error: 'Not your profile' });
+    const app = catalyst.initialize(req, { scope: 'admin' }), ds = app.datastore(), zcql = app.zcql();
+    const Q = async (sql, t) => rowsOf(await zcql.executeZCQLQuery(sql), t);
+    const me = b.pid;
+    const player = async pid => (await Q(`SELECT * FROM Players WHERE pid = ${q(pid)}`, 'Players'))[0];
+    const links = async () => Q(`SELECT ROWID, a_pid, b_pid, status FROM Friends WHERE a_pid = ${q(me)} OR b_pid = ${q(me)} LIMIT 300`, 'Friends');
+    const linkWith = async other => (await links()).find(l => l.a_pid === other || l.b_pid === other);
+    try {
+      switch (b.action) {
+        case 'me': {
+          const name = cleanName(b.name); if (name.length < 2) return send(res, 400, { ok: false, error: 'Pick a name of 2 letters or more' });
+          const s = b.stats || {}, sl = safeLook(b.look), look = sl ? JSON.stringify(sl) : '';
+          const row = { name, look, kid: !!b.kid, week_key: int(s.week_key), week_xp: int(s.week_xp, 100000), streak: int(s.streak, 100000),
+            xp: int(s.xp), verses: int(s.verses, 100000), lessons: int(s.lessons, 100000), last_day: int(s.last_day) };
+          const cur = await player(me);
+          if (cur) { await ds.table('Players').updateRow({ ROWID: cur.ROWID, ...row }); return send(res, 200, { ok: true, me: { ...pub({ ...cur, ...row, look }), code: cur.code } }) }
+          for (let i = 0; i < 6; i++) {
+            const code = Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join('');
+            try { await ds.table('Players').insertRow({ pid: me, user_id: uid, code, ...row }); return send(res, 200, { ok: true, me: { ...pub({ pid: me, ...row, look }), code } }) }
+            catch (e) { if (i === 5) throw e }   // code already taken: try another
+          }
+          break;
+        }
+        case 'add': {
+          const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length !== 6) return send(res, 400, { ok: false, error: 'Friend codes have 6 letters and numbers' });
+          const them = (await Q(`SELECT pid, name FROM Players WHERE code = ${q(code)}`, 'Players'))[0];
+          if (!them) return send(res, 404, { ok: false, error: 'No one has that friend code' });
+          if (them.pid === me) return send(res, 400, { ok: false, error: 'That’s your own code' });
+          if (!(await player(me))) return send(res, 400, { ok: false, error: 'Set up your friend name first' });
+          const all = await links(), l = all.find(x => x.a_pid === them.pid || x.b_pid === them.pid);
+          if (l && l.status === 'blocked') return send(res, 404, { ok: false, error: 'No one has that friend code' });
+          if (l && l.status === 'friends') return send(res, 200, { ok: true, status: 'friends', name: them.name });
+          if (l && l.b_pid === me) { await ds.table('Friends').updateRow({ ROWID: l.ROWID, status: 'friends' }); return send(res, 200, { ok: true, status: 'friends', name: them.name }) }
+          if (l) return send(res, 200, { ok: true, status: 'sent', name: them.name });
+          if (all.filter(x => x.status === 'friends').length >= MAX_FRIENDS) return send(res, 400, { ok: false, error: `You can have up to ${MAX_FRIENDS} friends` });
+          await ds.table('Friends').insertRow({ a_pid: me, b_pid: them.pid, status: 'pending' });
+          return send(res, 200, { ok: true, status: 'sent', name: them.name });
+        }
+        case 'respond': {
+          if (!okPid(b.other)) return send(res, 400, { ok: false, error: 'Bad friend' });
+          const l = await linkWith(b.other); if (!l || l.status !== 'pending' || l.b_pid !== me) return send(res, 404, { ok: false, error: 'No request from them' });
+          if (b.accept) await ds.table('Friends').updateRow({ ROWID: l.ROWID, status: 'friends' }); else await ds.table('Friends').deleteRow(l.ROWID);
+          return send(res, 200, { ok: true });
+        }
+        case 'remove': {
+          if (!okPid(b.other)) return send(res, 400, { ok: false, error: 'Bad friend' });
+          for (const l of (await links()).filter(x => (x.a_pid === b.other || x.b_pid === b.other) && (x.status !== 'blocked' || x.a_pid === me))) await ds.table('Friends').deleteRow(l.ROWID);
+          return send(res, 200, { ok: true });
+        }
+        case 'block': case 'report': {
+          // block: end the friendship and stop them adding you again. report also tells the Glean team.
+          if (!okPid(b.other)) return send(res, 400, { ok: false, error: 'Bad friend' });
+          const them = await player(b.other);
+          for (const l of (await links()).filter(x => x.a_pid === b.other || x.b_pid === b.other)) await ds.table('Friends').deleteRow(l.ROWID);
+          await ds.table('Friends').insertRow({ a_pid: me, b_pid: b.other, status: 'blocked' });
+          if (b.action === 'report') await ds.table('Feedback').insertRow({ kind: 'other', status: 'new', screen: 'Friends report', app_host: 'social',
+            message: `Friend report: ${me} reported ${b.other} (${them ? them.name : 'unknown'}).${b.why ? ' Reason: ' + String(b.why).replace(/[^\w .,'’!?-]/g, '').slice(0, 200) : ''}` });
+          return send(res, 200, { ok: true });
+        }
+        case 'list': {
+          const all = await links(), other = l => l.a_pid === me ? l.b_pid : l.a_pid;
+          const ids = [...new Set(all.map(other))];
+          const ps = ids.length ? await Q(`SELECT * FROM Players WHERE pid IN (${ids.map(q).join(',')})`, 'Players') : [];
+          const byPid = Object.fromEntries(ps.map(p => [p.pid, pub(p)]));
+          const pick = f => all.filter(f).map(l => byPid[other(l)]).filter(Boolean);
+          const nud = await Q(`SELECT ROWID, from_pid, kind, CREATEDTIME FROM Nudges WHERE to_pid = ${q(me)} AND seen = false ORDER BY CREATEDTIME DESC LIMIT 30`, 'Nudges');
+          const fromIds = [...new Set(nud.map(n => n.from_pid).filter(p => !byPid[p]))];
+          const extra = fromIds.length ? await Q(`SELECT * FROM Players WHERE pid IN (${fromIds.map(q).join(',')})`, 'Players') : [];
+          for (const p of extra) byPid[p.pid] = pub(p);
+          const mine = await player(me);
+          return send(res, 200, { ok: true, me: mine ? { ...pub(mine), code: mine.code } : null,
+            friends: pick(l => l.status === 'friends'), incoming: pick(l => l.status === 'pending' && l.b_pid === me), outgoing: pick(l => l.status === 'pending' && l.a_pid === me),
+            nudges: nud.filter(n => byPid[n.from_pid]).map(n => ({ id: n.ROWID, kind: n.kind, at: n.CREATEDTIME, from: { pid: n.from_pid, name: byPid[n.from_pid].name, look: byPid[n.from_pid].look } })) });
+        }
+        case 'nudge': {
+          if (!okPid(b.to) || !KINDS.has(b.kind)) return send(res, 400, { ok: false, error: 'Bad encouragement' });
+          const l = await linkWith(b.to); if (!l || l.status !== 'friends') return send(res, 403, { ok: false, error: 'You can only encourage friends' });
+          const open = await Q(`SELECT ROWID FROM Nudges WHERE from_pid = ${q(me)} AND to_pid = ${q(b.to)} AND seen = false LIMIT 10`, 'Nudges');
+          if (open.length >= 3) return send(res, 429, { ok: false, error: 'They haven’t seen your last ones yet' });
+          await ds.table('Nudges').insertRow({ from_pid: me, to_pid: b.to, kind: b.kind, seen: false });
+          return send(res, 200, { ok: true });
+        }
+        case 'seen': {
+          const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^\d{1,25}$/.test(x)).slice(0, 30);
+          if (!ids.length) return send(res, 200, { ok: true });
+          const mineIds = new Set((await Q(`SELECT ROWID FROM Nudges WHERE to_pid = ${q(me)} AND ROWID IN (${ids.join(',')})`, 'Nudges')).map(r => String(r.ROWID)));
+          if (mineIds.size) await ds.table('Nudges').updateRows([...mineIds].map(id => ({ ROWID: id, seen: true })));
+          return send(res, 200, { ok: true });
+        }
+        default: return send(res, 400, { ok: false, error: 'Unknown action' });
+      }
+    } catch (e) { console.error('social', b.action, e); send(res, 500, { ok: false, error: 'Something went wrong. Try again.' }) }
+  });
+};
