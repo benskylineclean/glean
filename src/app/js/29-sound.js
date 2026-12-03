@@ -41,14 +41,14 @@
   /* ---------- the instruments ---------- */
   const I = {
     // David's lyre: a plucked string (Karplus-Strong), soft pick, rings about a second and a half
-    lyre: f => make('ly' + f.toFixed(1), 2.4, (d, r, n) => {
-      const P = r / f - .5, ip = Math.floor(P), fr = P - ip, g = Math.pow(.001, 1 / (f * 1.7));
+    lyre: f => make('ly' + f.toFixed(1), 1.6, (d, r, n) => {
+      const P = r / f - .5, ip = Math.floor(P), fr = P - ip, g = Math.pow(.001, 1 / (f * 1.1));
       let lp = 0; for (let i = 0; i < ip + 2 && i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * .5; d[i] = lp }
       for (let i = ip + 2; i < n; i++) { const a = d[i - ip] * (1 - fr) + d[i - ip - 1] * fr, b = d[i - ip - 1] * (1 - fr) + d[i - ip - 2] * fr; d[i] = (a + b) * .5 * g }
       for (let i = 0; i < n; i++) d[i] *= Math.min(1, i / (r * .002)) }),
     // a handbell / celesta: bright bar partials over a sweet fundamental
-    bell: f => make('bl' + f.toFixed(1), 2.6, (d, r, n) => {
-      for (const [m, a, t] of [[1, 1, .9], [2, .35, .5], [3, .12, .3], [4.16, .1, .18], [5.43, .07, .11], [8.93, .03, .05]]) {
+    bell: f => make('bl' + f.toFixed(1), 1.4, (d, r, n) => {
+      for (const [m, a, t] of [[1, 1, .45], [2, .35, .25], [3, .12, .15], [4.16, .08, .09], [5.43, .05, .06], [8.93, .02, .03]]) {
         const w = 2 * Math.PI * f * m / r, ph = Math.random() * 6.3; if (f * m > r / 2.2) continue;
         for (let i = 0; i < n; i++) d[i] += a * Math.sin(w * i + ph) * env(i, r, .0015, t) } }),
     // a wooden marimba bar: warm fundamental, a quick woody overtone and a mallet click
@@ -110,10 +110,13 @@
     if (breath) air({ t, dur: notes[notes.length - 1][0], vol: breath, f: 1800, q: .7, wet: .05, att: .04 }) }
 
   /* ---------- the phrases ---------- */
-  const chord = (notes, t, gap, vol, inst = 'lyre', wet = .25) => notes.forEach((n, i) => play(I[inst](st(n)), { t: t + i * gap, vol: vol * hum(.1), rate: hum(.004), wet, pan: (i / Math.max(1, notes.length - 1) - .5) * .5 }));
+  const chord = (notes, t, gap, vol, inst = 'lyre', wet = .16) => notes.forEach((n, i) => play(I[inst](st(n)), { t: t + i * gap, vol: vol * hum(.1), rate: hum(.004), wet, pan: (i / Math.max(1, notes.length - 1) - .5) * .5 }));
   const timbrel = (t, vol = .35) => { play(I.drum(98), { t, vol, wet: .15 }); [0, .07, .13].forEach((o, k) => play(I.jingle(), { t: t + o, vol: vol * (.55 - k * .12), rate: hum(.08), wet: .2, pan: (k - 1) * .3 })) };
   const shofar = (t, calls, vol = .14) => { let s = t; calls.forEach(([len, top]) => { voice({ t: s, notes: [[0, st(top - 7)], [.09, st(top)], [len, st(top) * 1.015]], type: 'sawtooth', vol, vib: 3, breath: .02, lp: 2400, formants: [[520, 3, 1], [1150, 4, .6], [2400, 5, .25]], wet: .28 }); s += len + .06 }) };
 
+  const HEE = [[900, 6, 1], [2400, 8, .7], [3300, 9, .3]], HAW = [[650, 5, 1], [1080, 6, .8], [2500, 8, .2]];
+  const hee = (t, a, b, len, vol = .12) => voice({ t, notes: [[0, a], [len * .65, b], [len, b * .9]], vol, lp: 4200, breath: .05, formants: HEE, wet: .12 });
+  const haw = (t, a, b, len, vol = .22, vib = 9) => voice({ t, notes: [[0, a], [len * .3, a * .92], [len, b]], vol, lp: 2600, vib, breath: .02, formants: HAW, wet: .12 });
   const P = {
     tap: () => play(I.tok(st(19) * hum(.06)), { vol: .16, wet: .04, rate: hum(.03) }),
     switch: on => { play(I.tok(st(on ? 14 : 19)), { vol: .14, wet: .04 }); play(I.tok(st(on ? 19 : 14)), { t: .05, vol: .12, wet: .04 }) },
@@ -124,36 +127,47 @@
     correct: () => { const up = Math.random() < .5 ? 0 : 2; play(I.pip(st(7 + up)), { vol: .46, wet: .07 }); play(I.pip(st(12 + up)), { t: .06, vol: .5, wet: .07 }) },
     // wrong answer: a soft, low, muted knock down a minor third; gentle, not a buzzer
     wrong: () => { play(I.mallet(st(2)), { vol: .22, wet: .08, lp: 900 }); play(I.mallet(st(-1)), { t: .13, vol: .24, wet: .1, lp: 800 }) },
-    // a streak of right answers climbs the scale, higher with each one
-    combo: n => { const b = 4 + Math.min(n || 0, 6); [0, 1, 2].forEach(k => { play(I.bell(pent(b + k)), { t: k * .07, vol: .13, wet: .25 }); play(I.mallet(pent(b + k)), { t: k * .07, vol: .24, wet: .12 }) }) },
+    // a streak of right answers climbs the scale a step with each one (it stops climbing before it gets shrill)
+    combo: n => { const b = 4 + Math.min(n || 0, 4); [0, 1, 2].forEach(k => play(I.pip(pent(b + k)), { t: k * .065, vol: .32, wet: .08 })) },
     // talents: a couple of coins chinking together
     coin: () => { play(I.coin(2093 * hum(.03)), { vol: .22, wet: .12, pan: -.15 }); play(I.coin(2637 * hum(.03)), { t: .07, vol: .2, wet: .14, pan: .15 }) },
     // a chest knock: the frame drum, deeper knocks ring higher as it's about to open
     thunk: n => { play(I.drum(80 + (n || 0) * 18), { vol: .55, wet: .1 }); play(I.tok(st(-2 + (n || 0) * 2)), { vol: .1, wet: .04 }) },
-    // the chest lid: a drum hit and a lyre glissando
-    open: () => { timbrel(0, .4); [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(k => play(I.lyre(pent(k)), { t: .06 + k * .045, vol: .22, wet: .28, pan: (k / 9 - .5) * .6 })); play(I.bell(st(24)), { t: .55, vol: .16, wet: .35 }) },
+    // the chest lid: a deep wooden thump, the hinge, a quick run up the marimba and the talents inside
+    open: () => { play(I.drum(66), { vol: .62, wet: .1 }); air({ t: .03, dur: .26, vol: .035, f: 280, f2: 1100, q: 3, wet: .04 });
+      [0, 1, 2, 3, 4, 5].forEach(k => play(I.pip(pent(k)), { t: .14 + k * .05, vol: .3, wet: .08 }));
+      play(I.coin(1568 * hum(.03)), { t: .46, vol: .16, wet: .08, pan: -.15 }); play(I.coin(1976 * hum(.03)), { t: .52, vol: .14, wet: .08, pan: .15 }) },
     reveal: r => { const lv = { common: 0, rare: 1, epic: 2, legendary: 3 }[r] || 0;
-      play(I.bell(st(19)), { vol: .2, wet: .3 }); if (lv >= 1) play(I.bell(st(26)), { t: .1, vol: .16, wet: .3 });
-      if (lv >= 2) [0, 1, 2, 3].forEach(k => play(I.bell(pent(10 + k)), { t: .25 + k * .08, vol: .13, wet: .35 }));
-      if (lv >= 3) { timbrel(.2, .3); chord([0, 4, 7, 12, 16], .25, .03, .2) } },
-    // the all-purpose "well done!": the timbrel shakes and the lyre strums a D major chord, bells on top
-    fanfare: () => { timbrel(0, .32); chord([-12, 0, 4, 7, 12, 16, 19], .03, .035, .26); play(I.bell(st(24)), { t: .3, vol: .12, wet: .35 }) },
+      play(I.bell(st(12)), { vol: .22, wet: .14 }); if (lv >= 1) play(I.bell(st(19)), { t: .1, vol: .16, wet: .14 });
+      if (lv >= 2) [0, 1, 2, 3].forEach(k => play(I.pip(pent(5 + k)), { t: .25 + k * .07, vol: .28, wet: .08 }));
+      if (lv >= 3) { timbrel(.2, .3); chord([-12, 0, 4, 7, 12], .25, .03, .2) } },
+    // the all-purpose "well done!": the timbrel shakes and the lyre strums a D major chord
+    fanfare: () => { timbrel(0, .32); chord([-12, 0, 4, 7, 12], .03, .035, .26) },
     // Barley: a real bray, a nasal "hee" breathed in and a buzzy "haw" breathed out, twice
     heehaw: () => [0, .78].forEach((s, k) => {
       voice({ t: s, notes: [[0, 820 - k * 40], [.2, 1020 - k * 40], [.3, 900]], type: 'sawtooth', vol: .12, lp: 4200, breath: .05, formants: [[900, 6, 1], [2400, 8, .7], [3300, 9, .3]], wet: .12 });
-      voice({ t: s + .32, notes: [[0, 330 - k * 20], [.12, 300], [.42, 235 - k * 10]], type: 'sawtooth', vol: .22, lp: 2600, vib: 9, breath: .02, formants: [[650, 5, 1], [1080, 6, .8], [2500, 8, .2]], wet: .12 }) })
+      voice({ t: s + .32, notes: [[0, 330 - k * 20], [.12, 300], [.42, 235 - k * 10]], type: 'sawtooth', vol: .22, lp: 2600, vib: 9, breath: .02, formants: [[650, 5, 1], [1080, 6, .8], [2500, 8, .2]], wet: .12 }) }),
+    // four more moods for Barley
+    // a quick, happy "hee-haw!": one bright cycle
+    brayHappy: () => { hee(0, 900, 1120, .2, .14); haw(.22, 360, 270, .3, .26, 7) },
+    // a curious "haw... hee?": low first, then up at the end like a question
+    brayCurious: () => { haw(0, 300, 250, .28, .24, 6); hee(.32, 760, 1000, .22, .14) },
+    // a donkey giggle: four little "heh" puffs tumbling down, then a snort
+    brayGiggle: () => { [0, 1, 2, 3].forEach(k => hee(k * .13, 1000 - k * 70, 1060 - k * 70, .09, .14)); air({ t: .56, dur: .14, vol: .09, type: 'lowpass', f: 700, q: 1.5, wet: .04, att: .005 }) },
+    // a sleepy, contented sigh: a soft low "hawww" with a breath on the way out
+    braySleepy: () => { haw(0, 260, 200, .55, .2, 4); air({ t: .45, dur: .35, vol: .025, f: 900, f2: 500, q: .6, wet: .08, att: .06 }) }
   };
   // the special-event scenes (celebrate.js): timed to land with what you see
   const C = {
-    rise: () => { [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(k => play(I.lyre(pent(k)), { t: k * .055, vol: .2, wet: .3, pan: (k / 11 - .5) * .6 })); timbrel(.68, .32); chord([0, 7, 12, 16, 19], .7, .02, .22, 'bell', .4) },
-    seal: () => { air({ dur: .6, vol: .03, f: 500, f2: 1800, q: .7 }); play(I.drum(70), { t: .55, vol: .7, wet: .15 }); play(I.tok(st(-7)), { t: .56, vol: .25, wet: .06 }); chord([0, 4, 7, 12], .85, .08, .26) },
-    book: () => { air({ dur: .45, vol: .05, f: 600, f2: 3000, q: .6, wet: .1 }); chord([-12, -5, 0, 4], .3, .0, .2, 'lyre', .5); chord([12, 16, 19, 24], .9, .09, .18, 'bell', .45) },
-    spin: () => { air({ dur: .55, vol: .05, f: 400, f2: 3200, q: 1.2 }); [0, 1, 2, 3, 4, 5].forEach(k => play(I.bell(pent(10 + k)), { t: .1 + k * .07, vol: .12, wet: .35 })) },
-    ding: i => play(I.bell(pent(12 + (i || 0))), { vol: .2, wet: .3 }),
-    flame: () => { air({ dur: .7, vol: .07, type: 'lowpass', f: 300, f2: 2400, q: .5, att: .2 }); [0, 1, 2, 3].forEach(k => play(I.mallet(pent(10 + k)), { t: .45 + k * .08, vol: .3, wet: .18 })); play(I.bell(pent(11)), { t: .75, vol: .11, wet: .35 }) },
-    drop: () => { play(I.drum(90), { t: .45, vol: .6, wet: .15 }); timbrel(.47, .28); chord([12, 19, 24], .55, .05, .16, 'bell', .4) },
-    horn: () => { shofar(0, [[.22, 7], [.22, 7], [.75, 12]]); timbrel(.55, .32); chord([0, 4, 7, 12, 16], 1.05, .03, .22) },
-    write: () => { for (let k = 0; k < 9; k++) air({ t: k * .1 + Math.random() * .03, dur: .06, vol: .025, type: 'highpass', f: 3500, q: .5, wet: .02 }); chord([12, 16, 19], 1.1, .12, .2, 'bell', .4) }
+    rise: () => { [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(k => play(I.lyre(pent(k)), { t: k * .055, vol: .2, wet: .18, pan: (k / 9 - .5) * .6 })); timbrel(.58, .32); chord([-12, 0, 7, 12], .6, .02, .22) },
+    seal: () => { air({ dur: .6, vol: .03, f: 500, f2: 1800, q: .7 }); play(I.drum(70), { t: .55, vol: .7, wet: .12 }); play(I.tok(st(-7)), { t: .56, vol: .25, wet: .06 }); chord([-12, 0, 4, 7], .85, .08, .26) },
+    book: () => { air({ dur: .45, vol: .05, f: 600, f2: 2400, q: .6, wet: .08 }); chord([-12, -5, 0, 4], .3, .0, .2); chord([0, 4, 7], .85, .09, .2) },
+    spin: () => { air({ dur: .5, vol: .05, f: 400, f2: 2400, q: 1.2 }); [0, 1, 2, 3, 4, 5].forEach(k => play(I.pip(pent(4 + k)), { t: .1 + k * .065, vol: .28, wet: .08 })) },
+    ding: i => play(I.pip(pent(5 + Math.min(i || 0, 4))), { vol: .32, wet: .08 }),
+    flame: () => { air({ dur: .7, vol: .07, type: 'lowpass', f: 300, f2: 2000, q: .5, att: .2 }); [0, 1, 2, 3].forEach(k => play(I.pip(pent(5 + k)), { t: .45 + k * .08, vol: .32, wet: .08 })) },
+    drop: () => { play(I.drum(90), { t: .45, vol: .6, wet: .12 }); timbrel(.47, .28); chord([-12, 0, 7], .55, .05, .2) },
+    horn: () => { shofar(0, [[.22, 7], [.22, 7], [.6, 12]]); timbrel(.55, .32); chord([-12, 0, 4, 7], 1.0, .03, .22) },
+    write: () => { for (let k = 0; k < 9; k++) air({ t: k * .1 + Math.random() * .03, dur: .06, vol: .025, type: 'highpass', f: 3500, q: .5, wet: .02 }); chord([0, 4, 7], 1.1, .1, .22) }
   };
 
   /* ---------- plug into the app: same names as before ---------- */
@@ -171,7 +185,7 @@
     ['Streak of right answers', () => [1, 3, 5, 7].forEach((n, i) => setTimeout(() => P.combo(n), i * 450))], ['Talents', () => P.coin()], ['Well done!', () => P.fanfare()],
     ['Chest knocks', () => [0, 1, 2].forEach(n => setTimeout(() => P.thunk(n), n * 380))], ['Chest opens', () => P.open()], ['Legendary card', () => P.reveal('legendary')],
     ['Level up', () => C.rise()], ['Part complete', () => C.seal()], ['Book complete', () => C.book()], ['Card upgraded', () => C.spin()], ['Streak flame', () => C.flame()],
-    ['Trophy', () => C.drop()], ['Trial won', () => C.horn()], ['Verse memorized', () => C.write()], ['Barley', () => P.heehaw()]];
+    ['Trophy', () => C.drop()], ['Trial won', () => C.horn()], ['Verse memorized', () => C.write()], ['Barley', () => P.heehaw()], ['Barley: happy', () => P.brayHappy()], ['Barley: curious', () => P.brayCurious()], ['Barley: giggle', () => P.brayGiggle()], ['Barley: sleepy', () => P.braySleepy()]];
   function board() {
     sheet(`<span class="label">Sound and display</span><h2 style="margin:2px 0 4px">Glean’s sounds</h2><p class="sub" style="margin:0 0 12px">A lyre, handbells, a wooden marimba, a timbrel, talents, a shofar and Barley. Tap to hear each one.</p>
       <div class="snd-board">${BOARD.map(([n], i) => `<button class="snd-b" data-snd="${i}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${n}</button>`).join('')}</div>
