@@ -3087,7 +3087,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="3adf76a 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="99379ad 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -27016,7 +27016,10 @@ function celebNext() {
   const on = () => SFX.isOn();
   const guard = fn => (...a) => { if (!on()) return; try { fn(...a) } catch (e) {} };
   Object.keys(P).filter(k => k in SFX || k === 'switch').forEach(k => { if (k !== 'switch') SFX[k] = guard(P[k]) });
-  SFX.tap = guard(P.tap);
+  // taps keep the original recorded click (the user preferred it); the wooden tok only plays if the click hasn't loaded yet
+  const sndPlay0 = typeof SND !== 'undefined' ? SND.play : null;
+  const click = () => { if (!(sndPlay0 && sndPlay0('click', .5))) P.tap() };
+  SFX.tap = guard(click);
   // Barley's moods. 'tap' picks a different one each time; late at night he's sleepy
   const BRAYS = { classic: P.heehaw, happy: P.brayHappy, curious: P.brayCurious, giggle: P.brayGiggle, sleepy: P.braySleepy };
   let lastBray = '';
@@ -27028,13 +27031,13 @@ function celebNext() {
   // a little buzz with the sounds, as before (the vibration setting lives with Read aloud)
   if (typeof HAP !== 'undefined') Object.entries({ tap: 'tap', correct: 'success', wrong: 'error', coin: 'coin', fanfare: 'fanfare', reveal: 'heavy', thunk: 'heavy', combo: 'combo', heehaw: 'bray', bray: 'bray', open: 'open' })
     .forEach(([fn, k]) => { const f0 = SFX[fn]; if (typeof f0 === 'function') SFX[fn] = function () { try { HAP.play(k) } catch (e) {} return f0.apply(this, arguments) } });
-  if (typeof SND !== 'undefined') SND.play = (n) => { if (!on()) return true; try { ({ click: P.tap, select: P.tap, open: P.sheetOpen, close: P.sheetClose, switch: () => P.switch(true), drop: P.drop }[n] || P.tap)() } catch (e) {} return true };
+  if (typeof SND !== 'undefined') SND.play = (n) => { if (!on()) return true; try { ({ click, select: click, open: P.sheetOpen, close: P.sheetClose, switch: () => P.switch(true), drop: P.drop }[n] || P.tap)() } catch (e) {} return true };
   if (typeof CELEB_SND !== 'undefined') Object.keys(C).forEach(k => { CELEB_SND[k] = guard(C[k]) });
   // warm up the instruments heard most, so the first tap and first right answer play instantly
   addEventListener('pointerdown', () => { try { if (!A()) return; [I.tok(st(19)), I.tok(st(14)), I.pip(st(7)), I.pip(st(12)), I.pip(st(9)), I.pip(st(14)), I.mallet(st(2)), I.mallet(st(-1))] } catch (e) {} }, { once: true, capture: true });
 
   /* ---------- a sound board in Settings, to hear them all ---------- */
-  const BOARD = [['Tap', () => P.tap()], ['Switch', () => P.switch(true)], ['Open a card', () => P.sheetOpen()], ['Right answer', () => P.correct()], ['Wrong answer', () => P.wrong()],
+  const BOARD = [['Tap', () => click()], ['Switch', () => P.switch(true)], ['Open a card', () => P.sheetOpen()], ['Right answer', () => P.correct()], ['Wrong answer', () => P.wrong()],
     ['Streak of right answers', () => [1, 3, 5, 7].forEach((n, i) => setTimeout(() => P.combo(n), i * 450))], ['Talents', () => P.coin()], ['Well done!', () => P.fanfare()],
     ['Chest knocks', () => [0, 1, 2].forEach(n => setTimeout(() => P.thunk(n), n * 380))], ['Chest opens', () => P.open()], ['Legendary card', () => P.reveal('legendary')],
     ['Level up', () => C.rise()], ['Part complete', () => C.seal()], ['Book complete', () => C.book()], ['Card upgraded', () => C.spin()], ['Streak flame', () => C.flame()],
