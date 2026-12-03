@@ -20,6 +20,12 @@
     Jonah: { key: 'jonah', ch: 'jo', cls: ['s5', 'g2'], scene: 'storm', title: 'You walked through Jonah', line: 'Salvation is from the LORD! (Jonah 2:9).', badge: ['Second Chance', 'Jonah 3:1'] },
     Ephesians: { key: 'ephesians', ch: 'ep', cls: ['s7', 'g4', 'g2'], scene: 'light', title: 'You walked through Ephesians', line: 'For it is by grace you have been saved through faith (Ephesians 2:8).', badge: ['Armor of God', 'Ephesians 6:11'] },
     James: { key: 'james', ch: 'jm', cls: ['s7', 'g1', 'g3'], scene: 'village', title: 'You walked through James', line: 'Be doers of the word, and not hearers only (James 1:22).', badge: ['Doer of the Word', 'James 1:22'] },
+    Judges: { key: 'judges', ch: 'jg', cls: ['s4', 'g3', 'g2'], scene: 'hills', title: 'You walked through Judges', line: 'The LORD is with you, O mighty man of valor (Judges 6:12).', badge: ['Mighty Man of Valor', 'Judges 6:12'] },
+    Esther: { key: 'esther', ch: 'es', cls: ['s5', 'g4'], scene: 'palace', title: 'You walked through Esther', line: 'Who knows if perhaps you have come to the kingdom for such a time as this? (Esther 4:14)', badge: ['For Such a Time', 'Esther 4:14'] },
+    '1 Corinthians': { key: 'cor1', ch: 'c1', cls: ['s7', 'g2', 'g1'], scene: 'village', title: 'You walked through 1 Corinthians', line: 'Thanks be to God, who gives us the victory through our Lord Jesus Christ! (1 Corinthians 15:57)', badge: ['The Greatest Is Love', '1 Corinthians 13:13'] },
+    Philippians: { key: 'philippians', ch: 'ph', cls: ['s7', 'g3', 'g4'], scene: 'light', title: 'You walked through Philippians', line: 'I can do all things through Christ who gives me strength (Philippians 4:13).', badge: ['Joy in Christ', 'Philippians 4:4'] },
+    '2 Timothy': { key: 'tim2', ch: 't2', cls: ['s7', 'g1'], scene: 'upper', title: 'You walked through 2 Timothy', line: 'I have fought the good fight, I have finished the race, I have kept the faith (2 Timothy 4:7).', badge: ['Kept the Faith', '2 Timothy 4:7'] },
+    Revelation: { key: 'revelation', ch: 'rv', cls: ['s8', 'g4', 'g2'], scene: 'newcreation', title: 'You walked through Revelation', line: '“Behold, I make all things new” (Revelation 21:5).', badge: ['All Things New', 'Revelation 21:5'] },
   };
   for (const [book, G] of Object.entries(GOSPELS)) {
     const parts = BOOK_PARTS.filter(p => p.book === book); if (!parts.length) continue;
@@ -44,4 +50,7 @@
   }
   // the Trinity topic lives in John, right after the Prologue ("the Word was God")
   if (BOOK_TRACK.John && levelOf(2301)) TOPIC_HOME.trinity = { book: 'John', after: 2301 };
+  // the Resurrection topic sits after 1 Corinthians 15:1–34 ("of first importance"); the Bible topic after 2 Timothy 3 ("God-breathed")
+  if (BOOK_TRACK['1 Corinthians'] && levelOf(3807)) TOPIC_HOME.resurrection = { book: '1 Corinthians', after: 3807 };
+  if (BOOK_TRACK['2 Timothy'] && levelOf(4003)) TOPIC_HOME.bible = { book: '2 Timothy', after: 4003 };
 }
