@@ -47,20 +47,15 @@ function gamesHTML(){
   return `<h3 class="label" style="margin:22px 0 8px">Games</h3><div class="list">
    <div class="game daily"><div class="row" style="gap:12px"><span class="set-ico" style="background:var(--gold-d)">${I.star}</span><div style="flex:1;min-width:0"><b>Daily Sword Drill</b><p>The same 60-second round for everyone today. ${dd?`Your score today: <b>${S.drillDaily.score}</b>`:`+${DAILY_BONUS} talents the first time each day.`}</p></div></div><button class="btn ${dd?'ghost':'gold'} block" id="gDaily">${dd?'Play again for fun':"Play today's round"}</button></div>
    <button class="drill-card" id="gFree"><span class="set-ico" style="background:var(--coral)">${I.bolt}</span><span style="flex:1;min-width:0"><b>Sword Drill · free play</b><p>Race through Bible books and verses. Best: ${S.drillBest}</p></span></button>
-   <div class="game"><div class="row" style="gap:12px"><span class="set-ico" style="background:var(--violet-d)">${I.trophy}</span><div style="flex:1;min-width:0"><b>Duel</b><p>${S.group?`Challenge someone in ${esc(S.group.name)} to beat their score. Win for +${DUEL_BONUS} talents.`:'Join your church or small group to challenge friends.'}</p></div></div><button class="btn ghost block" id="gDuel">${S.group?'Pick an opponent':'Find my group'}</button></div>
+   <div class="game"><div class="row" style="gap:12px"><span class="set-ico" style="background:var(--violet-d)">${I.trophy}</span><div style="flex:1;min-width:0"><b>Duel</b><p>Challenge a friend or someone in your group. Win for +${DUEL_BONUS} talents.</p></div></div><button class="btn ghost block" id="gDuel">${S.group?'Pick an opponent':'Find my group'}</button></div>
   </div>`;
 }
 function bindGames(){
   const d=$('#gDaily');if(d)d.onclick=()=>startDrill('daily');
   const f=$('#gFree');if(f)f.onclick=()=>startDrill('free');
-  const u=$('#gDuel');if(u)u.onclick=()=>{if(!S.group){tab='league';leagueView='group';render();return}duelPicker()};
+  const u=$('#gDuel');if(u)u.onclick=()=>duelPicker();
 }
-function duelPicker(){
-  const today=dayNum(now());
-  sheet(`<h2>Pick an opponent</h2><p class="sub">Beat their score from today. Scores shown are sample data in this prototype.</p><div class="list">${GROUP_SAMPLE.map(([n,c])=>`<div class="lb-row"><span class="lb-av" style="background:${c}">${n.split(' ').map(x=>x[0]).join('')}</span><b>${esc(n)}</b><span class="lb-xp" style="margin-right:8px">${sampleScore(n,today)}</span><button class="btn small" data-duel="${esc(n)}">Duel</button></div>`).join('')}</div><button class="btn ghost block" data-close style="margin-top:12px">Cancel</button>`,s=>{
-    $$('[data-duel]',s).forEach(b=>b.onclick=()=>{closeSheet();startDrill('duel',b.dataset.duel)});
-  });
-}
+function duelPicker(){}   // real duels: 27u-duels.js
 
 /* ============ BIBLE LIBRARY: books fill up as you read ============ */
 const BOOK_CH=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];

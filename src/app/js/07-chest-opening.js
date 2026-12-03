@@ -465,16 +465,13 @@ let DR=null;
 // Small seeded random generator, so the daily challenge is the same round for everyone on the same day
 function seededRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const DAILY_BONUS=20, DUEL_BONUS=30;
-// Opponent scores are sample data in this prototype (a real app would use their actual result)
-function sampleScore(name,day){let h=day;for(const ch of name)h=(h*31+ch.charCodeAt(0))%9973;return 5+h%8}
 function startDrill(mode='free',opp=null){
   DR={score:0,end:0,done:false,mode,opp,rng:mode==='daily'?seededRng(dayNum(now())*7919):null};
   const old=$('#drillov');if(old)old.remove();
   const ov=document.createElement('div');ov.className='overlay';ov.id='drillov';document.body.appendChild(ov);document.body.style.overflow='hidden';
   const today=dayNum(now()), dailyDone=S.drillDaily&&S.drillDaily.d===today;
-  const h=mode==='daily'?'Daily Sword Drill':mode==='duel'?`Duel: you vs ${esc(opp)}`:'Sword Drill';
+  const h=mode==='daily'?'Daily Sword Drill':'Sword Drill';
   const p=mode==='daily'?`Today's round is the same for everyone. ${dailyDone?'You already played today, so this one is just for fun.':`Finish it for +${DAILY_BONUS} talents.`}`
-    :mode==='duel'?`${esc(opp)} scored <b>${sampleScore(opp,today)}</b> today. Beat that score in 60 seconds to win +${DUEL_BONUS} talents.`
     :'Answer as many as you can in 60 seconds. Wrong answers cost 3 seconds. “The word of God is… sharper than any double-edged sword” (Hebrews 4:12).';
   ov.innerHTML=`<div class="center">${barley('pop-in','cheer')}<h1>${h}</h1><div class="bubble big">${p}</div><button class="btn block" id="dgo">Start</button><button class="btn ghost block" id="dx">Not now</button></div>`;
   $('#dgo').onclick=()=>{DR.end=Date.now()+60000;DR.tick=setInterval(drillTick,100);drillNext()};$('#dx').onclick=()=>drillClose();$('#dgo').focus();
@@ -499,8 +496,6 @@ function drillEnd(){
   let title=best&&sc?'New high score!':'Time!', extra='', win=false;
   if(DR.mode==='daily'){const first=!(S.drillDaily&&S.drillDaily.d===today);S.drillDaily={d:today,score:Math.max(sc,first?0:S.drillDaily.score)};
     if(first){S.gems+=DAILY_BONUS;extra=`Daily challenge complete: +${DAILY_BONUS} talents. Come back tomorrow for a new round.`}else extra='Practice round. Your first score today still counts.'}
-  if(DR.mode==='duel'){const os=sampleScore(DR.opp,today);win=sc>os;if(win)S.gems+=DUEL_BONUS;title=win?'You win the duel!':sc===os?'A tie!':`${esc(DR.opp)} wins this time`;
-    extra=`You ${sc} · ${esc(DR.opp)} ${os}${win?` · +${DUEL_BONUS} talents`:''}. In this prototype, ${esc(DR.opp)}'s score is sample data.`}
   save();
   $('#drillov').innerHTML=`<div class="center">${barley('hop',sc>=8||win?'cheer':'happy')}<h1>${title}</h1>${extra?`<div class="bubble big">${extra}</div>`:''}
    <div class="res-tiles"><div class="res" style="border-color:var(--coral)"><div class="rh" style="background:var(--coral)">Score</div><b style="color:var(--coral)">${sc}</b></div><div class="res" style="border-color:var(--gold)"><div class="rh" style="background:var(--gold)">XP</div><b class="c-gold">+${xp}</b></div><div class="res" style="border-color:var(--sky)"><div class="rh" style="background:var(--sky)">Best</div><b class="c-gem">${S.drillBest}</b></div></div>
@@ -511,59 +506,15 @@ function drillEnd(){
 }
 function drillClose(keep){if(DR)clearInterval(DR.tick);DR=null;const o=$('#drillov');if(o)o.remove();document.body.style.overflow='';if(!keep)render()}
 
-/* ---- Church & small-group mode (prototype: members are sample data, saved only in this browser) ---- */
-const sampleStreakFor=n=>{let s=0;for(const ch of n)s=(s*31+ch.charCodeAt(0))%97;return 3+s%40};
-const GROUP_SAMPLE=[['Pastor Mike','#4C8BE0'],['Grace H.','#E0794C'],['Daniel O.','#3EAA6A'],['Ruth M.','#9A5CE0'],['Caleb S.','#C29A20']];
-const groupVerseOptions=()=>Object.keys({...MEM_VERSES,...VERSES,...(S.memCustom||{})});
+/* ---- League tab: Friends, My group (and Everyone when it is on) ---- */
 let leagueView='league';
-function sampleStatus(name,ref){let h=0;for(const ch of name+ref)h=(h*31+ch.charCodeAt(0))%997;return ['memorized','learning','learning','new','memorized'][h%5]}
 function addChurchVerse(ref){
   let set=S.memSets.find(s=>s.id==='church');if(!set){set={id:'church',name:'Church verses',refs:[]};S.memSets.unshift(set)}
   if(!set.refs.includes(ref))set.refs.push(ref);
   if(!S.starSets.includes('church'))S.starSets.unshift('church');
   save();tab='verses';render();setSheet('church');
 }
-function renderGroup(){
-  const m=$('#main');
-  if(!S.group){
-    m.innerHTML=`<h1 class="h-sec">My group</h1><div class="say-row" style="margin:6px 0 14px">${barley('','happy')}<div class="bubble">Learning together sticks better. Join your church or small group to share a weekly verse and goals.</div></div>
-     <div class="panel list"><label class="label" for="gcode">Group code</label><input class="field" id="gcode" maxlength="12" placeholder="For the sample group, type GRACE7" autocapitalize="characters"><p class="sub" id="gErr" style="margin:0;color:var(--coral-d)" hidden></p><button class="btn block" id="gjoin">Join group</button></div>
-     <button class="btn ghost block" id="gstart" style="margin-top:14px">I'm a pastor or leader: start a group</button>
-     <p class="sub" style="margin-top:14px;font-size:13px">Prototype: groups and members are sample data stored in this browser. The real app would need accounts and a server.</p>`;
-    $('#gjoin').onclick=()=>{const c=$('#gcode').value.trim().toUpperCase();if(c!=='GRACE7'){const e=$('#gErr');e.hidden=false;e.textContent='No group with that code. In this prototype, try GRACE7.';return}
-      S.group={name:'Grace Fellowship · Tuesday Group',code:'GRACE7',series:'Anchored: Psalms for Hard Times',week:'Psalm 46:1',goal:'Psalm 23:1–3',leader:false};save();SFX.fanfare();render()};
-    $('#gstart').onclick=()=>{S.group={name:'My Small Group',code:'NEW'+rand(100,999),series:'Sermon series name',week:'Romans 8:28',goal:'Psalm 23:1–3',leader:true};save();render()};
-    return;
-  }
-  const g=S.group, mine=memStatus(g.goal), rows=GROUP_SAMPLE.map(([n,c])=>({n,c,st:sampleStatus(n,g.goal)})).concat([{n:'You',c:'var(--primary)',st:mine,me:true}]);
-  const memd=rows.filter(r=>r.st==='memorized').length;
-  const opts=sel=>groupVerseOptions().map(r=>`<option ${r===sel?'selected':''}>${esc(r)}</option>`).join('');
-  m.innerHTML=`<h1 class="h-sec">${esc(g.name)}</h1><p class="sub">Group code <b>${esc(g.code)}</b> · ${rows.length} members</p>
-   <div class="panel" style="margin-bottom:12px"><span class="label">This week · ${esc(g.series)}</span><div class="mref2" style="margin-top:4px">${esc(g.week)}</div><p style="margin:4px 0 10px;color:var(--muted)">${esc(memText(g.week))}</p><button class="btn block" id="gweek">${S.mem[g.week]?'In your verses · open':'Add to my verses'}</button></div>
-   <div class="panel" style="margin-bottom:12px"><span class="label">Group goal: memorize together</span><div class="mref2" style="margin-top:4px">${esc(g.goal)}</div>
-    <div class="xpbar" style="margin:8px 0"><i style="width:${memd/rows.length*100}%;background:var(--gold)"></i></div><small style="color:var(--muted);font-weight:700">${memd} of ${rows.length} have memorized it</small>
-    <div class="list" style="margin-top:10px">${rows.map(r=>`<div class="lb-row ${r.me?'me':''}"><span class="lb-av" style="background:${r.c}">${r.n.split(' ').map(x=>x[0]).join('')}</span><b>${esc(r.n)}</b><span class="chip-s st-${r.st}" style="margin-left:auto">${{memorized:'Memorized',learning:'Learning',due:'Learning',new:'Not started'}[r.st]}</span></div>`).join('')}</div>
-    ${mine==='new'?`<button class="btn gold block" id="ggoal" style="margin-top:10px">Start memorizing ${esc(g.goal)}</button>`:''}</div>
-   ${g.leader?`<div class="panel list" style="margin-bottom:12px"><span class="label">Leader tools</span><label class="label" for="lSeries">Sermon series</label><input class="field" id="lSeries" value="${esc(g.series)}" maxlength="60"><label class="label" for="lWeek">Verse of the week</label><select class="field" id="lWeek">${opts(g.week)}</select><label class="label" for="lGoal">Group memory goal</label><select class="field" id="lGoal">${opts(g.goal)}</select><button class="btn block" id="lSave">Save for the group</button></div>`:`<button class="btn ghost block" id="gLead" style="margin-bottom:12px">Preview leader tools</button>`}
-   <div class="panel" style="margin-bottom:12px"><span class="label">Share mercy</span><p style="margin:4px 0 10px;color:var(--muted)">Gift a friend a Mercy Day to protect their streak. “Carry one another’s burdens” (Galatians 6:2).</p>
-    ${S.gifts&&!S.gifts.gotDemo?`<div class="gift-in"><span class="lb-av" style="background:#4C8BE0">PM</span><div style="flex:1;min-width:0"><b>Pastor Mike sent you a Mercy Day!</b><small>“Praying for you this week.”</small></div><button class="btn small" id="gClaim">Accept</button></div>`:''}
-    <div class="list">${GROUP_SAMPLE.map(([n,c])=>{const sent=((S.gifts||{}).sent||{})[n]||0;return `<div class="lb-row"><span class="lb-av" style="background:${c}">${n.split(' ').map(x=>x[0]).join('')}</span><div style="flex:1;min-width:0"><b>${esc(n)}</b><small class="gift-s">${sent?`You've gifted ${sent}`:`${sampleStreakFor(n)}-day streak`}</small></div><button class="btn small gold" data-gift="${esc(n)}">Gift</button></div>`}).join('')}</div></div>
-   <button class="btn block" id="gDuel2" style="margin-bottom:12px">Challenge someone to a Sword Drill duel</button>
-   <button class="btn ghost block" id="gLeave">Leave group</button>
-   <p class="sub" style="margin-top:12px;font-size:13px">Members other than you are sample data for this prototype.</p>`;
-  $('#gweek').onclick=()=>addChurchVerse(g.week);
-  $('#gDuel2').onclick=duelPicker;
-  const gc=$('#gClaim');if(gc)gc.onclick=()=>{S.gifts.gotDemo=true;S.freezes=(S.freezes||0)+1;save();SFX.fanfare();confetti(['#4AAEF0','#FFFFFF','#F3B12B'],{n:90});render();toast('Mercy Day added. You have '+S.freezes+'.')};
-  $$('[data-gift]').forEach(b=>b.onclick=()=>{const n=b.dataset.gift;
-    sheet(`<div class="center" style="gap:8px"><span class="gd-ico" style="width:56px;display:block">${I.dove}</span><h2 style="margin:0">Gift ${esc(n)} a Mercy Day?</h2><p class="sub" style="margin:0">It costs 1,000 talents. ${esc(n.split(' ')[0])} will get a note that it came from you.</p></div>
-     <div class="list" style="margin-top:14px"><button class="btn gold block" id="gYes">Gift for 1,000 talents</button><button class="btn ghost block" data-close>Not now</button></div>`,s=>{
-      $('#gYes',s).onclick=()=>{if(S.gems<1000){closeSheet();return toast(`You have ${S.gems} talents. Gifts cost 1,000.`)}
-        S.gems-=1000;S.gifts.sent[n]=(S.gifts.sent[n]||0)+1;save();closeSheet();SFX.fanfare();confetti(['#4AAEF0','#FFFFFF','#F3B12B'],{n:120,star:true});render();toast(`Sent! ${n} has an extra Mercy Day from you.`)}})});
-  const gg=$('#ggoal');if(gg)gg.onclick=()=>addChurchVerse(g.goal);
-  const ls=$('#lSave');if(ls)ls.onclick=()=>{g.series=$('#lSeries').value.trim()||g.series;g.week=$('#lWeek').value;g.goal=$('#lGoal').value;save();render();toast('Saved. Everyone in the group sees the new verse.')};
-  const gl=$('#gLead');if(gl)gl.onclick=()=>{g.leader=true;save();render()};
-  $('#gLeave').onclick=()=>sheet(`<h2>Leave ${esc(g.name)}?</h2><p class="sub">Your verses and progress stay. You can rejoin with the code.</p><div class="list"><button class="btn coral block" id="gl2">Leave group</button><button class="btn ghost block" data-close>Cancel</button></div>`,s=>{$('#gl2',s).onclick=()=>{S.group=null;save();closeSheet();render()}});
-}
+function renderGroup(){}   // real groups: 27t-groups.js
 function renderLeague(){
   if(leagueView==='group')renderGroup();else renderLeagueTable();
   $('#main').insertAdjacentHTML('afterbegin',`<div class="seg" role="tablist"><button class="${leagueView==='league'?'on':''}" data-v="league" role="tab">League</button><button class="${leagueView==='group'?'on':''}" data-v="group" role="tab">My group</button></div>`);

@@ -33,13 +33,15 @@
         <button class="btn block" id="plJoin">Join the Everyone League</button></div>`;
     const t = d.tier, n = d.rows.length, up = t < d.tiers - 1 ? d.up : 0, down = t > 0 ? d.down : 0;
     const moved = d.moved && S.pubSeen !== GSOC.weekKey() ? (d.moved === 'up' ? `You moved up to ${TIER[t][0]}!` : d.moved === 'down' ? `You’re in ${TIER[t][0]} this week. Climb back up!` : `You stayed in ${TIER[t][0]}${d.last_rank ? ` (you finished #${d.last_rank})` : ''}.`) : '';
+    const hid = S.pubHidden || [];
     const rows = d.rows.map((r, i) => {
       const line = i === up && up && i < n ? '<div class="pl-zone up">▲ Move-up zone above</div>' : i === n - down && down ? '<div class="pl-zone down">▼ Move-down zone</div>' : '';
-      return `${line}<div class="lb-row fr-row ${r.me ? 'me' : ''}"><span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? GSOC.myPortrait(36) : GSOC.friendPortrait({ pid: 'pub_' + i, name: r.name, look: r.look }, 36)}</span><b>${esc(r.me ? 'You' : r.name)}</b><span class="lb-xp">${r.xp} XP</span></div>` }).join('');
+      return `${line}<${r.me ? 'div' : 'button'} class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-prep="${esc(r.rid)}"`}><span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? GSOC.myPortrait(36) : GSOC.friendPortrait({ pid: 'pub_' + i, name: r.name, look: r.look }, 36)}</span><b>${esc(r.me ? 'You' : hid.includes(r.rid) ? 'Reported learner' : r.name)}</b><span class="lb-xp">${r.xp} XP</span></${r.me ? 'div' : 'button'}>` }).join('');
     return `<h1 class="h-sec">Everyone League</h1><p class="sub">${badge(t)} Room of ${n}. Top ${up || '—'} move up when the week ends Saturday night.</p>
       ${moved ? `<div class="panel pl-moved ${d.moved}" style="margin-bottom:12px"><b>${moved}</b></div>` : ''}
       ${GSOC.soc$().hide ? '<p class="sub" style="color:var(--coral-d)">You’ve hidden yourself from the League, so your XP shows as 0. Change it on the Friends tab.</p>' : ''}
       <div class="panel" style="padding:8px">${rows}</div>
+      <p class="sub" style="margin:10px 4px 0;font-size:13px">See a name that isn’t right? Tap it to report it.</p>
       <button class="btn ghost small" id="plLeave" style="margin-top:14px">Leave the Everyone League</button>`;
   }
 
@@ -50,6 +52,12 @@
     const j = $('#plJoin'); if (j) j.onclick = () => { const go = () => { j.disabled = true; call('pub_join') }; GSOC.isKid() ? GSOC.grownUp(go) : go() };
     const l = $('#plLeave'); if (l) l.onclick = () => sheet(`<h2>Leave the Everyone League?</h2><p class="sub">You leave this week’s room. Your level is kept if you come back.</p><div class="list"><button class="btn coral block" id="pl2">Leave</button><button class="btn ghost block" data-close>Cancel</button></div>`,
       s => { $('#pl2', s).onclick = () => { closeSheet(); call('pub_leave') } });
+    $$('[data-prep]', m).forEach(b => b.onclick = () => { const r = P.data.rows.find(x => x.rid === b.dataset.prep); if (!r) return;
+      sheet(`<h2>Report ${esc(r.name)}?</h2><p class="sub">If this name or character isn’t right for a Bible app, the Glean team will look at it. You won’t see the name again.</p>
+        <label class="label" for="prWhy">What’s wrong? (optional)</label><input class="field" id="prWhy" maxlength="400" autocomplete="off">
+        <div class="list" style="margin-top:12px"><button class="btn coral block" id="prGo">Report</button><button class="btn ghost block" data-close>Cancel</button></div>`, s => {
+        $('#prGo', s).onclick = async () => { const why = $('#prWhy', s).value; closeSheet();
+          try { await GSOC.soc('pub_report', { wk: GSOC.weekKey(), rid: r.rid, why }); S.pubHidden = [...(S.pubHidden || []), r.rid].slice(-50); save(); render(); toast('Reported. Thank you.') } catch (e) { toast(e.message) } } }) });
     const rt = $('#plRetry'); if (rt) rt.onclick = () => call('pub_get');
     if (ready() && !P.busy && (!P.data || Date.now() - P.at > 30000)) call('pub_get');
   }

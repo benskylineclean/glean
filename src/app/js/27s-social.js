@@ -318,8 +318,8 @@
         catch (e) { $('#gfGo', s).disabled = false; toast(e.message) }
       } });
   }
-  function blockSheet(f) {
-    sheet(`<h2>Block ${esc(f.name)}?</h2><p class="sub">They’ll be removed and can’t add you again. If something they did worried you, report them too and the Glean team will look into it.</p>
+  function blockSheet(f, inGroup) {
+    sheet(`<h2>Block ${esc(f.name)}?</h2><p class="sub">${inGroup ? 'They won’t be able to send you encouragement or duel challenges. They stay in the group unless the leader removes them.' : 'They’ll be removed and can’t add you again.'} If something they did worried you, report them too and the Glean team will look into it.</p>
       <label class="label" for="bkWhy">What happened? (optional)</label><input class="field" id="bkWhy" maxlength="400" autocomplete="off">
       <div class="list" style="margin-top:12px"><button class="btn coral block" id="bkRep">Block and report</button><button class="btn ghost block" id="bkGo">Just block</button><button class="btn ghost block" data-close>Cancel</button></div>`, s => {
       $('#bkGo', s).onclick = () => { closeSheet(); act(() => soc('block', { other: f.pid }), `${f.name} is blocked.`) };
@@ -348,7 +348,7 @@
   document.addEventListener('visibilitychange', () => liveCheck(20000));
   setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
   // shared with church and family groups (27t-groups.js)
-  window.GSOC = { markTab, together, data: () => SOC.data, weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
+  window.GSOC = { blockSheet, markTab, together, data: () => SOC.data, weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }

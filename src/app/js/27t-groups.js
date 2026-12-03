@@ -199,16 +199,23 @@
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${GSOC.NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="gmGift">Gift a Mercy Day · 1,000 talents</button>
-        ${g.leader ? `<button class="btn ghost block" id="gmRemove" style="color:var(--coral-d)">Remove from group</button>` : ''}</div>`, s => {
+        ${g.leader ? `<button class="btn ghost block" id="gmRemove" style="color:var(--coral-d)">Remove from group</button>` : ''}
+        <button class="btn ghost block" id="gmBlock">Block or report</button></div>`, s => {
       $$('[data-nk]', s).forEach(b => b.onclick = async () => { b.disabled = true;
         try { await GSOC.soc('nudge', { to: pid, kind: b.dataset.nk }); SFX.correct(); closeSheet(); toast(`Sent “${GSOC.NUDGES[b.dataset.nk].t}” to ${f.name}.`) } catch (e) { b.disabled = false; toast(e.message) } });
       $('#gmGift', s).onclick = () => GSOC.giftSheet(f);
+      const bk = $('#gmBlock', s); if (bk) bk.onclick = () => GSOC.grownUp(() => GSOC.blockSheet(f, true));
       const rm = $('#gmRemove', s); if (rm) rm.onclick = () => sheet(`<h2>Remove ${esc(f.name)}?</h2><p class="sub">They can rejoin with the code unless you start a new group.</p>
         <div class="list"><button class="btn coral block" id="rmGo">Remove</button><button class="btn ghost block" data-close>Cancel</button></div>`, s2 => {
         $('#rmGo', s2).onclick = async () => { try { const r = await GSOC.soc('group_remove', { other: pid }); G.data = r.group; closeSheet(); render(); toast(`${f.name} was removed.`) } catch (e) { toast(e.message) } } });
     });
   }
 
+  if (S.group && !S.group.real) { S.group = null; save() }
+  { const r0 = render; render = function () {
+    if (G.data !== undefined) { const g = G.data, want = g && g.week ? { real: true, week: g.week, series: g.series || g.name } : null;
+      if (JSON.stringify(want) !== JSON.stringify(S.group || null)) { S.group = want; save() } }
+    return r0.apply(this, arguments) } }
   window.GGRP = { members: () => (G.data && G.data.members) || [] };
   /* ---- arriving from a group link: …/app/index.html?group=CODE ---- */
   try { const u = new URL(location.href), c = GSOC.cleanCode(u.searchParams.get('group'));
