@@ -35,7 +35,7 @@
   { const r0 = render; render = function () { try { weekRoll() } catch (e) {} const r = r0.apply(this, arguments); try { markTab() } catch (e) {} return r } }
   // a number on the League tab when friend requests or notes are waiting
   function markTab() { const b = $('.tab[data-tab="league"]'), d = SOC.data; if (!b || !d) return;
-    const n = (d.incoming || []).length + (d.nudges || []).length, old = $('.dot', b);
+    const n = (d.incoming || []).length + (d.nudges || []).length + ((window.GDUEL && window.GDUEL.count()) || 0), old = $('.dot', b);
     if (!n) { if (old) old.remove(); return } if (old) old.textContent = n; else b.insertAdjacentHTML('beforeend', `<span class="dot">${n}</span>`) }
 
   TROPHIES.push(
@@ -64,8 +64,18 @@
   const lastWk = () => weekKey() - 7;
   const crowned = p => p && p.champ_key === lastWk();
   const crown = on => on ? `<span class="fr-crown" title="Champion last week">${CROWN}</span>` : '';
+  // the last 60 days I played, as "today:hexmask" (bit i = played i days ago)
+  function dayMask() { const t = dayNum(now()), set = new Set(S.days || []); let m = 0n;
+    for (let i = 0; i < 60; i++) if (set.has(t - i)) m |= 1n << BigInt(i);
+    return `${t}:${m.toString(16)}` }
+  function daysOf(code) { const out = new Set(), mm = /^(\d+):([0-9a-f]+)$/.exec(code || ''); if (!mm) return out;
+    const t = +mm[1]; let m = BigInt('0x' + mm[2]); for (let i = 0; m; i++, m >>= 1n) if (m & 1n) out.add(t - i); return out }
+  // days in a row we both played, counting back from today (or yesterday, if today isn't done by both yet)
+  function together(p) { const a = new Set(S.days || []), b = daysOf(p && p.days), t = dayNum(now()), both = d => a.has(d) && b.has(d);
+    let d = both(t) ? t : t - 1, n = 0; while (both(d)) { n++; d-- } return n }
+  const togetherChip = p => { const n = together(p); return n >= 2 ? `<span class="fr-tog" title="Days in a row you both played">${I.flame}${n}</span>` : '' };
   const myStats = () => { const hide = soc$().hide;
-    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0,
+    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0, days: dayMask(),
       won: S.won || 0, top3: S.top3 || 0, faithful: liveFaith(), champ_key: S.champKey || 0 } };
   const meBody = () => ({ name: soc$().name, look: avOf(famMe()), kid: isKid(), stats: myStats() });
   async function refresh(quiet) {
@@ -132,7 +142,7 @@
     if (!hide) rows.push({ me: true, name: soc$().name, x: S.weekXp || 0 });
     rows.sort((a, b) => b.x - a.x || (a.me ? -1 : 1));
     return `<div class="panel" style="padding:8px">${rows.length ? rows.map((r, i) => `<button class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-fr="${esc(r.pid)}"`}>
-      <span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? myPortrait(36) : friendPortrait(r, 36)}${crown(r.me ? S.champKey === lastWk() : crowned(r))}</span><b>${esc(r.me ? 'You' : r.name)}</b><span class="lb-xp">${r.x} XP</span></button>`).join('')
+      <span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? myPortrait(36) : friendPortrait(r, 36)}${crown(r.me ? S.champKey === lastWk() : crowned(r))}</span><b>${esc(r.me ? 'You' : r.name)}</b>${r.me ? '' : togetherChip(r)}<span class="lb-xp">${r.x} XP</span></button>`).join('')
       : `<p class="sub" style="margin:8px">No one has played this week yet. Finish a lesson to take the lead!</p>`}</div>`;
   }
   function friendsHTML() {
@@ -281,7 +291,9 @@
         <div class="tile"><span class="c-gold">${I.bolt}</span><div><b>${wk ? f.week_xp : 0}</b><small>XP this week</small></div></div>
         <div class="tile"><span style="color:var(--primary)">${I.book}</span><div><b>${f.verses}</b><small>Verses memorized</small></div></div>
         <div class="tile"><span class="c-gem">${I.cards || I.book}</span><div><b>${f.lessons}</b><small>Lessons</small></div></div></div>
+      ${together(f) ? `<p class="fr-walk">${I.flame}<b>Walking together: ${together(f)} day${together(f) === 1 ? '' : 's'} in a row</b><small>Both of you play each day to keep it going.</small></p>` : ''}
       ${recordHTML(f, 'Their record')}
+      <button class="btn block" data-duel-pid="${esc(f.pid)}" style="margin:12px 0">Challenge to a Sword Drill duel</button>
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="fsGift">${I.dove ? `<span class="gd-ico" style="width:22px;display:inline-block;vertical-align:middle">${I.dove}</span> ` : ''}Gift a Mercy Day · 1,000 talents</button>
@@ -336,7 +348,7 @@
   document.addEventListener('visibilitychange', () => liveCheck(20000));
   setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
   // shared with church and family groups (27t-groups.js)
-  window.GSOC = { weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
+  window.GSOC = { markTab, together, data: () => SOC.data, weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }

@@ -44,3 +44,12 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
 /* group weekly goal */
 .team-n{font-size:24px}.team-n small{font-size:14px;color:var(--muted);font-weight:700}
 .panel.team.done{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface))}
+/* walk together + duels */
+.fr-tog{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#E8792B;margin-right:6px;flex:none}
+.fr-tog svg{width:14px;height:14px}
+.fr-walk{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#E8792B 14%,var(--surface))}
+.fr-walk svg{width:22px;height:22px;color:#E8792B;grid-row:span 2}.fr-walk small{color:var(--muted);font-weight:700;font-size:12px}
+.duel-row{display:flex;align-items:center;gap:10px;padding:8px 4px}
+.duel-row > div{flex:1;min-width:0}.duel-row small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.duel-res{display:flex;align-items:center;justify-content:center;gap:14px;font-size:28px;font-weight:900;margin:6px 0}
+.duel-res small{display:block;font-size:12px;color:var(--muted);font-weight:800;text-align:center}

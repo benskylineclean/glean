@@ -194,6 +194,8 @@
         <p class="sub" style="margin:0">${f.role === 'leader' ? 'Group leader · ' : ''}${f.streak}-day streak · ${f.verses} verse${f.verses === 1 ? '' : 's'} memorized</p></div>
       <div class="grid2 fr-stats"><div class="tile"><div><b>${ST_LABEL[f.week_st] || 'Not started'}</b><small>Verse of the week</small></div></div>
         <div class="tile"><div><b>${ST_LABEL[f.goal_st] || 'Not started'}</b><small>Group goal</small></div></div></div>
+      ${GSOC.together(f) ? `<p class="fr-walk">${I.flame}<b>Walking together: ${GSOC.together(f)} day${GSOC.together(f) === 1 ? '' : 's'} in a row</b><small>Both of you play each day to keep it going.</small></p>` : ''}
+      <button class="btn block" data-duel-pid="${esc(f.pid)}" style="margin:12px 0">Challenge to a Sword Drill duel</button>
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${GSOC.NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="gmGift">Gift a Mercy Day · 1,000 talents</button>
@@ -207,6 +209,7 @@
     });
   }
 
+  window.GGRP = { members: () => (G.data && G.data.members) || [] };
   /* ---- arriving from a group link: …/app/index.html?group=CODE ---- */
   try { const u = new URL(location.href), c = GSOC.cleanCode(u.searchParams.get('group'));
     if (c) { u.searchParams.delete('group'); history.replaceState(null, '', u.toString()); if (c.length === 6) { G.pending = c; tab = 'league'; leagueView = 'group' } } } catch (e) {}

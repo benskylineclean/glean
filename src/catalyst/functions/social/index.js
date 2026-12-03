@@ -24,7 +24,7 @@ const rowsOf = (r, t) => (r || []).map(x => x[t] || x);
 const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : null } catch (e) {}
   return { pid: p.pid, name: p.name, look, kid: p.kid === true || p.kid === 'true', week_key: int(p.week_key), week_xp: int(p.week_xp),
     streak: int(p.streak), xp: int(p.xp), verses: int(p.verses), lessons: int(p.lessons), last_day: int(p.last_day),
-    prev_key: int(p.prev_key), prev_xp: int(p.prev_xp), won: int(p.won), top3: int(p.top3), faithful: int(p.faithful), champ_key: int(p.champ_key) } };
+    prev_key: int(p.prev_key), prev_xp: int(p.prev_xp), days: /^\d{1,7}:[0-9a-f]{1,20}$/.test(p.days || '') ? p.days : '', won: int(p.won), top3: int(p.top3), faithful: int(p.faithful), champ_key: int(p.champ_key) } };
 
 module.exports = (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end() }
@@ -43,6 +43,13 @@ module.exports = (req, res) => {
     const player = async pid => (await Q(`SELECT * FROM Players WHERE pid = ${q(pid)}`, 'Players'))[0];
     const links = async () => Q(`SELECT ROWID, a_pid, b_pid, status FROM Friends WHERE a_pid = ${q(me)} OR b_pid = ${q(me)} LIMIT 300`, 'Friends');
     const linkWith = async other => (await links()).find(l => l.a_pid === other || l.b_pid === other);
+    const canReach = async other => {
+      const l = await linkWith(other); if (l && l.status === 'friends') return true; if (l && l.status === 'blocked') return false;
+      const g = await Q(`SELECT pid, group_id FROM GroupMembers WHERE pid = ${q(me)} OR pid = ${q(other)}`, 'GroupMembers');
+      const a = g.find(x => x.pid === me), c = g.find(x => x.pid === other); return !!(a && c && a.group_id === c.group_id) };
+    const DUEL_DAYS = 3, DUEL_MS = DUEL_DAYS * 864e5;
+    // a round's seed is the second it started, so it doubles as the duel's clock
+    const ageMs = d => Date.now() - int(d.seed, 2e9) * 1000;
     const myMember = async () => (await Q(`SELECT ROWID, group_id, role, week_st, goal_st FROM GroupMembers WHERE pid = ${q(me)}`, 'GroupMembers'))[0];
     const groupView = async gid => {
       const g = (await Q(`SELECT ROWID, code, name, kind, series, week_ref, goal_ref, leader_pid FROM Groups WHERE ROWID = ${/^\d{1,25}$/.test(gid) ? gid : 0}`, 'Groups'))[0]; if (!g) return null;
@@ -59,7 +66,7 @@ module.exports = (req, res) => {
           const s = b.stats || {}, sl = safeLook(b.look), look = sl ? JSON.stringify(sl) : '';
           const row = { name, look, kid: !!b.kid, week_key: int(s.week_key), week_xp: int(s.week_xp, 100000), streak: int(s.streak, 100000),
             xp: int(s.xp), verses: int(s.verses, 100000), lessons: int(s.lessons, 100000), last_day: int(s.last_day),
-            won: int(s.won, 10000), top3: int(s.top3, 10000), faithful: int(s.faithful, 10000), champ_key: int(s.champ_key) };
+            days: /^\d{1,7}:[0-9a-f]{1,20}$/.test(s.days || '') ? s.days : '', won: int(s.won, 10000), top3: int(s.top3, 10000), faithful: int(s.faithful, 10000), champ_key: int(s.champ_key) };
           const cur = await player(me);
           // a new week: keep last week's final score so friends can see who won
           if (cur && int(cur.week_key) && row.week_key && int(cur.week_key) !== row.week_key) { row.prev_key = int(cur.week_key); row.prev_xp = int(cur.week_xp) }
@@ -125,10 +132,7 @@ module.exports = (req, res) => {
         }
         case 'nudge': {
           if (!okPid(b.to) || !KINDS.has(b.kind)) return send(res, 400, { ok: false, error: 'Bad encouragement' });
-          const l = await linkWith(b.to);
-          if (!l || l.status !== 'friends') { const g = await Q(`SELECT pid, group_id FROM GroupMembers WHERE pid = ${q(me)} OR pid = ${q(b.to)}`, 'GroupMembers');
-            const a = g.find(x => x.pid === me), c = g.find(x => x.pid === b.to);
-            if (!a || !c || a.group_id !== c.group_id || (l && l.status === 'blocked')) return send(res, 403, { ok: false, error: 'You can only encourage friends and your group' }) }
+          if (!(await canReach(b.to))) return send(res, 403, { ok: false, error: 'You can only encourage friends and your group' });
           const open = await Q(`SELECT ROWID FROM Nudges WHERE from_pid = ${q(me)} AND to_pid = ${q(b.to)} AND seen = false LIMIT 10`, 'Nudges');
           if (open.length >= 3) return send(res, 429, { ok: false, error: 'They haven’t seen your last ones yet' });
           await ds.table('Nudges').insertRow({ from_pid: me, to_pid: b.to, kind: b.kind, seen: false });
@@ -139,6 +143,48 @@ module.exports = (req, res) => {
           if (!ids.length) return send(res, 200, { ok: true });
           const mineIds = new Set((await Q(`SELECT ROWID FROM Nudges WHERE to_pid = ${q(me)} AND ROWID IN (${ids.join(',')})`, 'Nudges')).map(r => String(r.ROWID)));
           if (mineIds.size) await ds.table('Nudges').updateRows([...mineIds].map(id => ({ ROWID: id, seen: true })));
+          return send(res, 200, { ok: true });
+        }
+        /* ---- Sword Drill duels: same questions for both, the challenger plays first, 3 days to answer ---- */
+        case 'duel_send': {
+          if (!okPid(b.to) || b.to === me) return send(res, 400, { ok: false, error: 'Bad opponent' });
+          if (!(await canReach(b.to))) return send(res, 403, { ok: false, error: 'You can only duel friends and your group' });
+          const open = await Q(`SELECT ROWID, seed FROM Duels WHERE from_pid = ${q(me)} AND to_pid = ${q(b.to)} AND status = 'open' LIMIT 20`, 'Duels');
+          if (open.filter(d => ageMs(d) < DUEL_MS).length >= 3) return send(res, 429, { ok: false, error: 'They have 3 of your challenges waiting already' });
+          const seed = int(b.seed, 2e9); if (!seed || Math.abs(Date.now() / 1000 - seed) > 864e2 * 2) return send(res, 400, { ok: false, error: 'Check your device’s date and time, then try again' });
+          const r = await ds.table('Duels').insertRow({ from_pid: me, to_pid: b.to, seed, from_score: int(b.score, 500), status: 'open', from_seen: false });
+          return send(res, 200, { ok: true, id: String(r.ROWID) });
+        }
+        case 'duel_list': {
+          const inc = await Q(`SELECT ROWID, from_pid, seed, from_score, CREATEDTIME FROM Duels WHERE to_pid = ${q(me)} AND status = 'open' ORDER BY CREATEDTIME DESC LIMIT 20`, 'Duels');
+          const out = await Q(`SELECT ROWID, to_pid, seed, from_score, to_score, status, from_seen FROM Duels WHERE from_pid = ${q(me)} ORDER BY CREATEDTIME DESC LIMIT 30`, 'Duels');
+          const live = inc.filter(d => ageMs(d) < DUEL_MS);
+          const fresh = d => d.from_seen !== true && d.from_seen !== 'true';
+          const results = out.filter(d => fresh(d) && (d.status === 'done' || d.status === 'declined' || (d.status === 'open' && ageMs(d) >= DUEL_MS)));
+          const waiting = out.filter(d => d.status === 'open' && ageMs(d) < DUEL_MS);
+          const ids = [...new Set([...live.map(d => d.from_pid), ...results.map(d => d.to_pid), ...waiting.map(d => d.to_pid)])];
+          const ps = ids.length ? await Q(`SELECT pid, name, look FROM Players WHERE pid IN (${ids.map(q).join(',')})`, 'Players') : [];
+          const who = Object.fromEntries(ps.map(p => { const v = pub(p); return [p.pid, { pid: v.pid, name: v.name, look: v.look }] }));
+          const left = d => Math.max(0, Math.ceil((DUEL_MS - ageMs(d)) / 36e5));
+          return send(res, 200, { ok: true,
+            incoming: live.filter(d => who[d.from_pid]).map(d => ({ id: String(d.ROWID), from: who[d.from_pid], seed: int(d.seed, 2e9), score: int(d.from_score), hours: left(d) })),
+            waiting: waiting.filter(d => who[d.to_pid]).map(d => ({ id: String(d.ROWID), to: who[d.to_pid], score: int(d.from_score), hours: left(d) })),
+            results: results.filter(d => who[d.to_pid]).map(d => ({ id: String(d.ROWID), to: who[d.to_pid], mine: int(d.from_score), theirs: d.status === 'done' ? int(d.to_score) : null, status: d.status === 'open' ? 'expired' : d.status })) });
+        }
+        case 'duel_answer': case 'duel_decline': {
+          const id = String(b.id || ''); if (!/^\d{1,25}$/.test(id)) return send(res, 400, { ok: false, error: 'Bad duel' });
+          const d = (await Q(`SELECT ROWID, from_pid, to_pid, seed, from_score, status FROM Duels WHERE ROWID = ${id}`, 'Duels'))[0];
+          if (!d || d.to_pid !== me) return send(res, 404, { ok: false, error: 'That challenge isn’t yours' });
+          if (d.status !== 'open' || ageMs(d) >= DUEL_MS) return send(res, 410, { ok: false, error: 'That challenge has ended' });
+          if (b.action === 'duel_decline') { await ds.table('Duels').updateRow({ ROWID: id, status: 'declined' }); return send(res, 200, { ok: true }) }
+          const sc = int(b.score, 500); await ds.table('Duels').updateRow({ ROWID: id, status: 'done', to_score: sc });
+          return send(res, 200, { ok: true, theirs: int(d.from_score), mine: sc });
+        }
+        case 'duel_seen': {
+          const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^\d{1,25}$/.test(x)).slice(0, 30);
+          if (!ids.length) return send(res, 200, { ok: true });
+          const mine = await Q(`SELECT ROWID FROM Duels WHERE from_pid = ${q(me)} AND ROWID IN (${ids.join(',')})`, 'Duels');
+          if (mine.length) await ds.table('Duels').updateRows(mine.map(r => ({ ROWID: r.ROWID, from_seen: true })));
           return send(res, 200, { ok: true });
         }
         /* ---- church and family groups: one group per learner, joined by a private code ---- */

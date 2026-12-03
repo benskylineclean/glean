@@ -2870,6 +2870,15 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
 /* group weekly goal */
 .team-n{font-size:24px}.team-n small{font-size:14px;color:var(--muted);font-weight:700}
 .panel.team.done{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface))}
+/* walk together + duels */
+.fr-tog{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#E8792B;margin-right:6px;flex:none}
+.fr-tog svg{width:14px;height:14px}
+.fr-walk{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#E8792B 14%,var(--surface))}
+.fr-walk svg{width:22px;height:22px;color:#E8792B;grid-row:span 2}.fr-walk small{color:var(--muted);font-weight:700;font-size:12px}
+.duel-row{display:flex;align-items:center;gap:10px;padding:8px 4px}
+.duel-row > div{flex:1;min-width:0}.duel-row small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.duel-res{display:flex;align-items:center;justify-content:center;gap:14px;font-size:28px;font-weight:900;margin:6px 0}
+.duel-res small{display:block;font-size:12px;color:var(--muted);font-weight:800;text-align:center}
 </style>
 
 <div class="app" id="app"></div>
@@ -2909,7 +2918,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="4b35bf4 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="d4156b0 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -25499,7 +25508,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   { const r0 = render; render = function () { try { weekRoll() } catch (e) {} const r = r0.apply(this, arguments); try { markTab() } catch (e) {} return r } }
   // a number on the League tab when friend requests or notes are waiting
   function markTab() { const b = $('.tab[data-tab="league"]'), d = SOC.data; if (!b || !d) return;
-    const n = (d.incoming || []).length + (d.nudges || []).length, old = $('.dot', b);
+    const n = (d.incoming || []).length + (d.nudges || []).length + ((window.GDUEL && window.GDUEL.count()) || 0), old = $('.dot', b);
     if (!n) { if (old) old.remove(); return } if (old) old.textContent = n; else b.insertAdjacentHTML('beforeend', `<span class="dot">${n}</span>`) }
 
   TROPHIES.push(
@@ -25528,8 +25537,18 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   const lastWk = () => weekKey() - 7;
   const crowned = p => p && p.champ_key === lastWk();
   const crown = on => on ? `<span class="fr-crown" title="Champion last week">${CROWN}</span>` : '';
+  // the last 60 days I played, as "today:hexmask" (bit i = played i days ago)
+  function dayMask() { const t = dayNum(now()), set = new Set(S.days || []); let m = 0n;
+    for (let i = 0; i < 60; i++) if (set.has(t - i)) m |= 1n << BigInt(i);
+    return `${t}:${m.toString(16)}` }
+  function daysOf(code) { const out = new Set(), mm = /^(\d+):([0-9a-f]+)$/.exec(code || ''); if (!mm) return out;
+    const t = +mm[1]; let m = BigInt('0x' + mm[2]); for (let i = 0; m; i++, m >>= 1n) if (m & 1n) out.add(t - i); return out }
+  // days in a row we both played, counting back from today (or yesterday, if today isn't done by both yet)
+  function together(p) { const a = new Set(S.days || []), b = daysOf(p && p.days), t = dayNum(now()), both = d => a.has(d) && b.has(d);
+    let d = both(t) ? t : t - 1, n = 0; while (both(d)) { n++; d-- } return n }
+  const togetherChip = p => { const n = together(p); return n >= 2 ? `<span class="fr-tog" title="Days in a row you both played">${I.flame}${n}</span>` : '' };
   const myStats = () => { const hide = soc$().hide;
-    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0,
+    return { week_key: hide ? 0 : weekKey(), week_xp: hide ? 0 : (S.weekXp || 0), streak: S.streak || 0, xp: S.xp || 0, verses: memorizedCount(), lessons: (S.done || []).length, last_day: S.lastDay || 0, days: dayMask(),
       won: S.won || 0, top3: S.top3 || 0, faithful: liveFaith(), champ_key: S.champKey || 0 } };
   const meBody = () => ({ name: soc$().name, look: avOf(famMe()), kid: isKid(), stats: myStats() });
   async function refresh(quiet) {
@@ -25596,7 +25615,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     if (!hide) rows.push({ me: true, name: soc$().name, x: S.weekXp || 0 });
     rows.sort((a, b) => b.x - a.x || (a.me ? -1 : 1));
     return `<div class="panel" style="padding:8px">${rows.length ? rows.map((r, i) => `<button class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-fr="${esc(r.pid)}"`}>
-      <span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? myPortrait(36) : friendPortrait(r, 36)}${crown(r.me ? S.champKey === lastWk() : crowned(r))}</span><b>${esc(r.me ? 'You' : r.name)}</b><span class="lb-xp">${r.x} XP</span></button>`).join('')
+      <span class="lb-rank">${i + 1}</span><span class="fr-pw">${r.me ? myPortrait(36) : friendPortrait(r, 36)}${crown(r.me ? S.champKey === lastWk() : crowned(r))}</span><b>${esc(r.me ? 'You' : r.name)}</b>${r.me ? '' : togetherChip(r)}<span class="lb-xp">${r.x} XP</span></button>`).join('')
       : `<p class="sub" style="margin:8px">No one has played this week yet. Finish a lesson to take the lead!</p>`}</div>`;
   }
   function friendsHTML() {
@@ -25745,7 +25764,9 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
         <div class="tile"><span class="c-gold">${I.bolt}</span><div><b>${wk ? f.week_xp : 0}</b><small>XP this week</small></div></div>
         <div class="tile"><span style="color:var(--primary)">${I.book}</span><div><b>${f.verses}</b><small>Verses memorized</small></div></div>
         <div class="tile"><span class="c-gem">${I.cards || I.book}</span><div><b>${f.lessons}</b><small>Lessons</small></div></div></div>
+      ${together(f) ? `<p class="fr-walk">${I.flame}<b>Walking together: ${together(f)} day${together(f) === 1 ? '' : 's'} in a row</b><small>Both of you play each day to keep it going.</small></p>` : ''}
       ${recordHTML(f, 'Their record')}
+      <button class="btn block" data-duel-pid="${esc(f.pid)}" style="margin:12px 0">Challenge to a Sword Drill duel</button>
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="fsGift">${I.dove ? `<span class="gd-ico" style="width:22px;display:inline-block;vertical-align:middle">${I.dove}</span> ` : ''}Gift a Mercy Day · 1,000 talents</button>
@@ -25800,7 +25821,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   document.addEventListener('visibilitychange', () => liveCheck(20000));
   setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
   // shared with church and family groups (27t-groups.js)
-  window.GSOC = { weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
+  window.GSOC = { markTab, together, data: () => SOC.data, weekKey, soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }
@@ -26000,6 +26021,8 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
         <p class="sub" style="margin:0">${f.role === 'leader' ? 'Group leader · ' : ''}${f.streak}-day streak · ${f.verses} verse${f.verses === 1 ? '' : 's'} memorized</p></div>
       <div class="grid2 fr-stats"><div class="tile"><div><b>${ST_LABEL[f.week_st] || 'Not started'}</b><small>Verse of the week</small></div></div>
         <div class="tile"><div><b>${ST_LABEL[f.goal_st] || 'Not started'}</b><small>Group goal</small></div></div></div>
+      ${GSOC.together(f) ? `<p class="fr-walk">${I.flame}<b>Walking together: ${GSOC.together(f)} day${GSOC.together(f) === 1 ? '' : 's'} in a row</b><small>Both of you play each day to keep it going.</small></p>` : ''}
+      <button class="btn block" data-duel-pid="${esc(f.pid)}" style="margin:12px 0">Challenge to a Sword Drill duel</button>
       <span class="label">Send encouragement</span>
       <div class="fr-chips">${['pray', 'keepgoing', 'proud'].map(k => `<button class="btn small" data-nk="${k}">${GSOC.NUDGES[k].t}</button>`).join('')}</div>
       <div class="list" style="margin-top:12px"><button class="btn gold block" id="gmGift">Gift a Mercy Day · 1,000 talents</button>
@@ -26013,6 +26036,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     });
   }
 
+  window.GGRP = { members: () => (G.data && G.data.members) || [] };
   /* ---- arriving from a group link: …/app/index.html?group=CODE ---- */
   try { const u = new URL(location.href), c = GSOC.cleanCode(u.searchParams.get('group'));
     if (c) { u.searchParams.delete('group'); history.replaceState(null, '', u.toString()); if (c.length === 6) { G.pending = c; tab = 'league'; leagueView = 'group' } } } catch (e) {}
@@ -26020,6 +26044,134 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && onGroup && tab === 'league' && leagueView === 'group' && Date.now() - G.at > 20000) load(true) });
   { const fs0 = famSwitch; famSwitch = function () { G.data = undefined; G.err = null; G.sent = ''; return fs0.apply(this, arguments) } }
 }
+/* ============ Sword Drill duels between real friends and group members ============
+   The challenger plays a seeded round and sends the score. The other person gets 3 days
+   to play the very same questions. Winner gets DUEL_BONUS talents. */
+(function () {
+  const GSOC = window.GSOC, GGRP = window.GGRP;
+  const D = { data: null, at: 0, busy: false };
+  const signedIn = () => onCatalyst() && ACCT.user && S.social && S.social.name;
+  const left = h => h >= 36 ? `${Math.round(h / 24)} days left` : h > 1 ? `${h} hours left` : 'Ends soon';
+  const paid = () => { S.duelPaid = S.duelPaid || []; return S.duelPaid };
+  const fresh = () => (D.data ? (D.data.incoming || []).length + (D.data.results || []).length : 0);
+
+  async function load(force) {
+    if (!signedIn() || D.busy || (!force && Date.now() - D.at < 20000)) return;
+    D.busy = true; D.at = Date.now();
+    try { D.data = await GSOC.soc('duel_list') } catch (e) { /* keep what we had */ }
+    D.busy = false; GSOC.markTab(); paintPanel();
+  }
+  window.GDUEL = { count: fresh, load };
+
+  /* ---- who can I challenge: friends plus people in my group ---- */
+  function people() {
+    const out = new Map();
+    for (const f of ((GSOC.data() || {}).friends || [])) out.set(f.pid, f);
+    for (const m of (GGRP ? GGRP.members() : [])) if (!m.me && !out.has(m.pid)) out.set(m.pid, m);
+    return [...out.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  }
+  const findPerson = pid => people().find(p => p.pid === pid);
+
+  duelPicker = function () {
+    if (!signedIn()) { toast('Sign in and pick a friend name to duel friends.'); tab = 'league'; leagueView = 'league'; render(); return }
+    const ps = people();
+    sheet(`<h2>Pick an opponent</h2><p class="sub">You play first. They get 3 days to answer the very same questions. The winner gets +${DUEL_BONUS} talents.</p>
+      ${ps.length ? `<div class="list">${ps.map(p => `<div class="lb-row">${GSOC.friendPortrait(p, 36)}<b style="flex:1;min-width:0">${esc(p.name)}</b><button class="btn small" data-duel-pid="${esc(p.pid)}">Duel</button></div>`).join('')}</div>`
+        : `<p class="sub">Add a friend with their code, or join your church group, to have someone to duel.</p>`}
+      <button class="btn ghost block" data-close style="margin-top:12px">Cancel</button>`);
+  };
+
+  // any "Duel" or "Challenge" button for a person, in any sheet
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-duel-pid]'); if (!b) return;
+    e.stopPropagation(); const p = findPerson(b.dataset.duelPid); closeSheet();
+    if (p) setTimeout(() => challenge(p), 150); else toast('That person isn’t in your friends or group any more.');
+  }, true);
+
+  /* ---- playing a real duel ---- */
+  let RD = null;   // { to, name, seed, id?, theirs? }
+  function challenge(p) { RD = { to: p.pid, name: p.name, seed: Math.floor(Date.now() / 1000) }; open() }
+  function answer(c) { RD = { id: c.id, name: c.from.name, seed: c.seed, theirs: c.score }; open() }
+  function open() {
+    startDrill('free'); DR.mode = 'rduel'; DR.rng = seededRng(RD.seed * 7919);
+    const h = $('#drillov h1'), bub = $('#drillov .bubble');
+    if (h) h.textContent = `Duel: you vs ${RD.name}`;
+    if (bub) bub.innerHTML = RD.id ? `${esc(RD.name)} scored <b>${RD.theirs}</b> on these questions. Beat that in 60 seconds to win +${DUEL_BONUS} talents.`
+      : `Play your best 60 seconds. ${esc(RD.name)} then gets the very same questions and 3 days to beat you.`;
+    const x = $('#dx'); if (x) x.onclick = () => { RD = null; drillClose() };
+  }
+  { const de0 = drillEnd; drillEnd = function () {
+    if (!DR || DR.done || DR.mode !== 'rduel' || !RD) return de0.apply(this, arguments);
+    const ctx = RD, sc = DR.score; RD = null; DR.mode = 'free';
+    de0.apply(this, arguments);
+    const ov = $('#drillov'); if (!ov) return;
+    const again = $('#dagain', ov); if (again) again.remove();
+    const h = $('h1', ov), say = (title, msg) => { if (h) h.textContent = title; const b = $('.bubble', ov) || (h && h.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { className: 'bubble big' }))); if (b) b.innerHTML = msg };
+    if (ctx.id) {   // answering a challenge
+      say('Sending your score…', `You scored <b>${sc}</b>.`);
+      GSOC.soc('duel_answer', { id: ctx.id, score: sc }).then(r => {
+        const win = sc > r.theirs, tie = sc === r.theirs;
+        if (win && !paid().includes(ctx.id)) { paid().push(ctx.id); S.gems += DUEL_BONUS; save(); SFX.fanfare(); confetti(undefined, { n: 160, spread: 15, up: 14, star: true }) }
+        say(win ? 'You win the duel!' : tie ? 'A tie!' : `${ctx.name} wins this time`,
+          `<div class="duel-res"><span>${sc}<small>You</small></span>–<span>${r.theirs}<small>${esc(ctx.name)}</small></span></div>${win ? `+${DUEL_BONUS} talents.` : tie ? 'Evenly matched. Challenge them back!' : 'Well played. Challenge them back!'}`);
+        if (D.data) D.data.incoming = (D.data.incoming || []).filter(c => c.id !== ctx.id); GSOC.markTab();
+      }).catch(e => say('Couldn’t send your score', esc(e.message)));
+    } else {        // sending a new challenge
+      say('Sending your challenge…', `You scored <b>${sc}</b>.`);
+      GSOC.soc('duel_send', { to: ctx.to, seed: ctx.seed, score: sc }).then(() => {
+        say('Challenge sent!', `You scored <b>${sc}</b>. ${esc(ctx.name)} has 3 days to beat it. You’ll see the result on the League tab.`); load(true);
+      }).catch(e => say('Couldn’t send the challenge', esc(e.message)));
+    }
+  } }
+
+  /* ---- the challenges panel on the League tab ---- */
+  function panelHTML() {
+    const d = D.data; if (!d) return '';
+    const inc = (d.incoming || []).map(c => `<div class="duel-row">${GSOC.friendPortrait(c.from, 36)}<div><b>${esc(c.from.name)} challenges you</b><small>Score to beat: ${c.score} · ${left(c.hours)}</small></div>
+      <button class="btn small" data-dplay="${esc(c.id)}">Play</button><button class="btn small ghost" data-ddec="${esc(c.id)}" aria-label="Decline">✕</button></div>`).join('');
+    const res = (d.results || []).map(r => { const win = r.status === 'done' && r.mine > r.theirs, tie = r.status === 'done' && r.mine === r.theirs;
+      const line = r.status === 'declined' ? 'said no thanks this time' : r.status === 'expired' ? 'didn’t answer in time' : win ? `You won ${r.mine}–${r.theirs}!` : tie ? `A tie, ${r.mine}–${r.theirs}` : `They won ${r.theirs}–${r.mine}`;
+      return `<div class="duel-row">${GSOC.friendPortrait(r.to, 36)}<div><b>${esc(r.to.name)}</b><small>${line}</small></div>
+        <button class="btn small ${win ? 'gold' : 'ghost'}" data-dseen="${esc(r.id)}" data-dwin="${win ? 1 : 0}">${win ? `Collect +${DUEL_BONUS}` : 'OK'}</button></div>` }).join('');
+    const wait = (d.waiting || []).map(w => `<div class="duel-row">${GSOC.friendPortrait(w.to, 30)}<div><b>${esc(w.to.name)}</b><small>Your ${w.score} to beat · ${left(w.hours)}</small></div></div>`).join('');
+    if (!inc && !res && !wait) return '';
+    return `<div class="panel list" id="duelPanel" style="margin-bottom:12px"><span class="label">Sword Drill duels</span>${inc}${res}${wait ? `<small style="color:var(--muted);font-weight:800;margin:4px 4px 0">Waiting for</small>${wait}` : ''}</div>`;
+  }
+  function paintPanel() {
+    if (!(tab === 'league' && leagueView === 'league')) return;
+    const old = $('#duelPanel'), html = panelHTML();
+    if (old) { if (html) old.outerHTML = html; else old.remove() }
+    else if (html) { const anchor = $('#main .h-sec + .sub'); if (!anchor) return; anchor.insertAdjacentHTML('afterend', html) }
+    bindPanel();
+  }
+  function bindPanel() {
+    $$('[data-dplay]').forEach(b => b.onclick = () => { const c = ((D.data || {}).incoming || []).find(x => x.id === b.dataset.dplay); if (c) { SFX.tap(); answer(c) } });
+    $$('[data-ddec]').forEach(b => b.onclick = async () => { b.disabled = true; const id = b.dataset.ddec;
+      try { await GSOC.soc('duel_decline', { id }) } catch (e) { toast(e.message) }
+      if (D.data) D.data.incoming = (D.data.incoming || []).filter(c => c.id !== id); GSOC.markTab(); paintPanel() });
+    $$('[data-dseen]').forEach(b => b.onclick = () => { const id = b.dataset.dseen;
+      if (b.dataset.dwin === '1' && !paid().includes(id)) { paid().push(id); S.gems += DUEL_BONUS; SFX.fanfare(); confetti(undefined, { n: 120, star: true }); toast(`+${DUEL_BONUS} talents. Well played!`) }
+      S.duelPaid = paid().slice(-60); save();
+      if (D.data) D.data.results = (D.data.results || []).filter(r => r.id !== id); GSOC.markTab(); paintPanel();
+      GSOC.soc('duel_seen', { ids: [id] }).catch(() => {}) });
+  }
+  { const rl0 = renderLeagueTable; renderLeagueTable = function () { const r = rl0.apply(this, arguments); try { paintPanel(); load() } catch (e) {} return r } }
+
+  /* ---- the Duel tile in Practice ---- */
+  { const bg0 = bindGames; bindGames = function () { const r = bg0.apply(this, arguments);
+    const u = $('#gDuel'); if (!u) return r;
+    const n = D.data ? (D.data.incoming || []).length : 0, p = u.closest('.game') && $('p', u.closest('.game'));
+    if (p) p.innerHTML = signedIn() ? `Challenge a friend or someone in your group. Same questions for both of you. Win for +${DUEL_BONUS} talents.${n ? ` <b>${n} challenge${n === 1 ? '' : 's'} waiting.</b>` : ''}`
+      : 'Sign in on the League tab to duel your friends.';
+    u.textContent = n ? 'See challenges' : 'Challenge someone';
+    u.onclick = () => { if (n) { tab = 'league'; leagueView = 'league'; render() } else duelPicker() };
+    return r } }
+
+  // look for new challenges when the app opens, comes back, and every 2 minutes while open
+  addEventListener('load', () => setTimeout(() => load(true), 6000));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load() });
+  setInterval(() => { if (document.visibilityState === 'visible') load(true) }, 120000);
+})();
 /* ============ ONE-TIME FIX LINKS ============
    A link with ?grant=<code> marks one lesson finished for whoever is learning on this device, once.
    six-days: "Six Days and a Day of Rest" (1101), finished but lost to a sync that overwrote it (fixed 2 Dec 2026). */
