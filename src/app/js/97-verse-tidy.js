@@ -7,6 +7,7 @@
     let s = String(t).trim().replace(/^and\s+/, '');
     s = s.charAt(0).toUpperCase() + s.slice(1);
     s = s.replace(/[,;:\u2014\u2013]\s*([\u201D\u2019]?)$/, '$1.').replace(/\.\.$/, '.');
+    if (/[A-Za-z]$/.test(s)) s += '.';
     const n = (re) => (s.match(re) || []).length;
     if (n(/\u201C/g) > n(/\u201D/g)) s = n(/\u201C/g) === 1 && s.startsWith('\u201C') ? s.slice(1) : s.replace(/\u201C(?![^\u201C]*\u201D)([^\u201C]*)$/, '$1');
     if (n(/\u201D/g) > n(/\u201C/g)) s = s.replace(/\u201D([^\u201D]*)$/, '$1');

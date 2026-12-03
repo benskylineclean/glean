@@ -14,6 +14,12 @@
     Daniel: { key: 'daniel', ch: 'dn', cls: ['s5', 'g1', 'g4'], scene: 'exile', title: 'You walked through Daniel', line: 'His kingdom is an everlasting kingdom (Daniel 4:3).', badge: ['Dare to Be a Daniel', 'Daniel 6:10'] },
     Acts: { key: 'acts', ch: 'ac', cls: ['s7', 'g3', 'g2'], scene: 'pentecost', title: 'You walked through Acts', line: 'You will be My witnesses… to the ends of the earth (Acts 1:8).', badge: ['To the Ends of the Earth', 'Acts 1:8'] },
     Romans: { key: 'romans', ch: 'ro', cls: ['s7', 'g4', 'g1'], scene: 'light', title: 'You walked through Romans', line: 'Nothing can separate us from the love of God that is in Christ Jesus (Romans 8:39).', badge: ['No Condemnation', 'Romans 8:1'] },
+    Joshua: { key: 'joshua', ch: 'js', cls: ['s4', 'g1', 'g3'], scene: 'river', title: 'You walked through Joshua', line: 'As for me and my house, we will serve the LORD (Joshua 24:15).', badge: ['Strong and Courageous', 'Joshua 1:9'] },
+    '1 Samuel': { key: 'samuel1', ch: 'sa', cls: ['s4', 'g2', 'g4'], scene: 'hills', title: 'You walked through 1 Samuel', line: 'Man sees the outward appearance, but the LORD sees the heart (1 Samuel 16:7).', badge: ['The Battle Is the LORD’s', '1 Samuel 17:47'] },
+    Proverbs: { key: 'proverbs', ch: 'pr', cls: ['s4', 'g3', 'g1'], scene: 'palace', title: 'You walked through Proverbs', line: 'The fear of the LORD is the beginning of knowledge (Proverbs 1:7).', badge: ['Wise Heart', 'Proverbs 3:5'] },
+    Jonah: { key: 'jonah', ch: 'jo', cls: ['s5', 'g2'], scene: 'storm', title: 'You walked through Jonah', line: 'Salvation is from the LORD! (Jonah 2:9).', badge: ['Second Chance', 'Jonah 3:1'] },
+    Ephesians: { key: 'ephesians', ch: 'ep', cls: ['s7', 'g4', 'g2'], scene: 'light', title: 'You walked through Ephesians', line: 'For it is by grace you have been saved through faith (Ephesians 2:8).', badge: ['Armor of God', 'Ephesians 6:11'] },
+    James: { key: 'james', ch: 'jm', cls: ['s7', 'g1', 'g3'], scene: 'village', title: 'You walked through James', line: 'Be doers of the word, and not hearers only (James 1:22).', badge: ['Doer of the Word', 'James 1:22'] },
   };
   for (const [book, G] of Object.entries(GOSPELS)) {
     const parts = BOOK_PARTS.filter(p => p.book === book); if (!parts.length) continue;
