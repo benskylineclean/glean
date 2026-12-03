@@ -173,7 +173,7 @@ function showItem(){
   else if(it.t==='type'){
     const v=VERSES[it.ref];
     body.innerHTML=`${kicker('Type the verse from memory')}<div class="q">${it.ref}</div><label class="label" for="ty">Your answer</label><textarea id="ty" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Start typing…"></textarea><button class="btn ghost small" id="hintBtn" style="align-self:flex-start">Show first letters</button><div class="hint" id="hint" hidden>${esc(v.split(' ').map(w=>w.replace(/([A-Za-z])[A-Za-z']*/, (m,a)=>a+'_'.repeat(Math.min(m.length-1,6)))).join(' '))}</div>`;
-    const ta=$('#ty');ta.oninput=()=>enable(ta.value.trim().length>3);setTimeout(()=>ta.focus(),50);
+    const ta=$('#ty');ta.oninput=()=>enable(ta.value.trim().length>3);setTimeout(()=>ta.focus({preventScroll:true}),50);
     $('#hintBtn').onclick=()=>{$('#hint').hidden=false;$('#hintBtn').remove()};
     if(it.hintOn)$('#hintBtn').click();
     it.check=()=>{const a=accuracy(ta.value,v);return {ok:a>=.85,ans:v,note:`${Math.round(a*100)}% word accuracy. 85% passes, so small typos are OK.`}};

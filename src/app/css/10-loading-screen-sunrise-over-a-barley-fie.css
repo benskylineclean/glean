@@ -201,6 +201,14 @@
 #memov.kb .lesson-body>*{flex-shrink:1;animation:none}
 #memov.kb .mem-input{flex:none;padding:10px;font-size:20px}
 #memov.kb .lesson-body>.row{flex:none}
+/* typing a verse in a lesson with the keyboard open: the question stays at the top, the box scrolls inside itself */
+#lesson.kb{overflow:hidden}
+#lesson.kb .lesson-top{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:4px}
+#lesson.kb .lesson-body{gap:8px;padding-top:6px;padding-bottom:8px}
+#lesson.kb .lesson-body>*{animation:none}
+#lesson.kb .lesson-body>label.label{display:none}
+#lesson.kb #ty{flex:1 1 auto;min-height:72px;max-height:none;resize:none;overflow:auto}
+#lesson.kb .lesson-foot{padding-top:8px;padding-bottom:8px}
 /* profile hub tabs pinned at the top */
 .subtabs.hub-tabs{position:sticky;top:calc(var(--hdr,60px) + 6px);z-index:12;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 14px;padding:5px;border-radius:18px;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.18);animation:none}
 .subtabs.hub-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;border:0;border-radius:13px;background:none;color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:background .2s,color .2s}
