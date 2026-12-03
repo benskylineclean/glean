@@ -2839,7 +2839,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="32dcca7 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="b6f1881 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -25379,6 +25379,32 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     scenes: { 2306: 'village', 2307: 'upper', 2308: 'garden', 2309: 'tomb' },
     cast: { lazarus: [2306], martha: [2306], andrew: [2306], thomas: [2306, 2307, 2309], peter: [2307, 2309], japost: [2307, 2309], magd: [2309], nico: [2309], mary: [2309] },
   });
+}
+/* ============ ONE-TIME FIX LINKS ============
+   A link with ?grant=<code> marks one lesson finished for whoever is learning on this device, once.
+   six-days: "Six Days and a Day of Rest" (1101), finished but lost to a sync that overwrote it (fixed 2 Dec 2026). */
+{
+  const GRANTS = { 'six-days': 1101 };
+  let code = null; try { code = new URLSearchParams(location.search).get('grant') } catch (e) {}
+  const id = code && GRANTS[code];
+  if (id && levelOf(id)) {
+    const r0 = render; let done = false;
+    render = function () {
+      if (!done) { done = true;
+        try {
+          S.grants = S.grants || {};
+          if (!S.grants[code] && !S.done.includes(id)) {
+            S.done.push(id);
+            for (const r of levelOf(id).verses || []) if (!S.verses[r]) S.verses[r] = { s: 0, due: now() + DAY, last: dayNum(now()) };
+            setTimeout(() => toast(`“${levelOf(id).title}” is marked complete.`), 600);
+          }
+          S.grants[code] = Date.now(); save();
+          const u = new URL(location.href); u.searchParams.delete('grant'); history.replaceState(null, '', u.toString());
+        } catch (e) {}
+      }
+      return r0.apply(this, arguments);
+    };
+  }
 }
 /* ============ GOSPEL BOOK SIDE QUESTS: wire Matthew, Mark, Luke and John into the app ============
    The lessons come from the 27g*-*.js files (addBookPart). Each book becomes one side-quest track, grouped into units
