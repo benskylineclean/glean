@@ -2839,7 +2839,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="40bb9b6 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="32dcca7 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -4606,7 +4606,7 @@ function startLesson(opts){
   showItem();
 }
 let justDone=null;
-function endOverlay(){const o=$('#lesson');if(o)o.remove();document.body.style.overflow=''}
+function endOverlay(){try{if(typeof L!=='undefined'&&L&&L.cleanup){L.cleanup();L.cleanup=null}}catch(e){}const o=$('#lesson');if(o)o.remove();document.body.style.overflow=''}
 /* ---- Streak rescue: 10 in a row wins a lost streak back ---- */
 function rescuePool(){const done=LEVELS.filter(l=>S.done.includes(l.id)).flatMap(l=>l.items.filter(i=>(i.t==='mc'||i.t==='tf')&&!i.recall));
   const asks=Object.entries(PROFILES).flatMap(([id,p])=>p.ask.map(a=>askItem(id,a)));
@@ -22335,25 +22335,32 @@ const QT_DRAW = {
       <p class="sub qt-say-tip" id="qtTip">Tap the microphone and say the verse. Tap again when you finish.</p>
       <label class="qt-hide"><input type="checkbox" id="qtHide"> Hide the words (from memory)</label>
       <button class="btn ghost block qt-skip" id="qtSkip" type="button">Can’t speak now</button>`;
-    let rec = null, said = '', on = false, acc = 0;
-    const paint = () => { const got = qtNorm(said).split(' '); let j = 0;
-      $$('.qt-w', body).forEach((el, i) => { const w = qtNorm(words[i]); const k = got.indexOf(w, j); const hit = k >= 0 && k - j < 4; if (hit) j = k + 1; el.classList.toggle('hit', hit) }) };
-    const finish = () => { on = false; $('#qtMic') && $('#qtMic').classList.remove('on'); acc = accuracy(said, v);
+    let rec = null, said = '', on = false, acc = 0, quiet = 0, cap = 0, kill = 0;
+    const paint = () => { const got = qtNorm(said).split(' '); let j = 0, n = 0;
+      $$('.qt-w', body).forEach((el, i) => { const w = qtNorm(words[i]); const k = got.indexOf(w, j); const hit = k >= 0 && k - j < 4; if (hit) { j = k + 1; n++ } el.classList.toggle('hit', hit) });
+      return n / Math.max(1, words.length) };
+    const finish = () => { clearTimeout(quiet); clearTimeout(cap); on = false; $('#qtMic') && $('#qtMic').classList.remove('on'); acc = accuracy(said, v);
       const tip = $('#qtTip'); if (tip) tip.textContent = said ? `Heard: “${said}”` : 'Didn’t catch that. Tap the microphone and try again.'; qtEnable(!!said) };
+    // stop listening for sure: some phones (iPhone Safari) ignore stop() on a continuous recognizer, so abort if it hasn't ended soon
+    const stopRec = () => { const r = rec; if (on) finish(); if (!r) return; rec = null; clearTimeout(kill);
+      try { r.stop() } catch (e) {} kill = setTimeout(() => { try { r.abort() } catch (e) {} }, 1200) };
     const startRec = () => {
-      try { rec = new (getSR())() } catch (e) { return toast('Speaking isn’t available on this device.') }
-      rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true; said = '';
-      rec.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(' '); paint() };
-      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { const tip = $('#qtTip'); if (tip) tip.textContent = 'The microphone is blocked. Allow it in your browser, or tap “Can’t speak now”.' } };
-      rec.onend = finish;
-      try { rec.start(); on = true; $('#qtMic').classList.add('on'); $('#qtTip').textContent = 'Listening… tap again when you finish.'; SFX.tap() } catch (e) { finish() }
+      let r; try { r = new (getSR())() } catch (e) { return toast('Speaking isn’t available on this device.') }
+      rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = true; said = '';
+      r.onresult = e => { if (rec !== r) return; said = [...e.results].map(x => x[0].transcript).join(' ');
+        // the whole verse heard: stop by itself. Otherwise stop after 3 quiet seconds.
+        if (paint() >= .95) return stopRec(); clearTimeout(quiet); quiet = setTimeout(stopRec, 3000) };
+      r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { const tip = $('#qtTip'); if (tip) tip.textContent = 'The microphone is blocked. Allow it in your browser, or tap “Can’t speak now”.' } };
+      r.onend = () => { clearTimeout(kill); if (rec === r) { rec = null; if (on) finish() } };
+      try { r.start(); on = true; $('#qtMic').classList.add('on'); $('#qtTip').textContent = 'Listening… tap again when you finish.'; SFX.tap();
+        quiet = setTimeout(stopRec, 8000); cap = setTimeout(stopRec, 60000) } catch (e) { rec = null; finish() }
     };
-    $('#qtMic').onclick = () => { if (on) { try { rec.stop() } catch (e) { finish() } } else startRec() };
+    $('#qtMic').onclick = () => { if (on) { SFX.tap(); stopRec() } else startRec() };
     $('#qtHide').onchange = e => $('#qtSay').classList.toggle('hidden-words', e.target.checked);
-    $('#qtSkip').onclick = () => { try { rec && rec.abort() } catch (e) {} S.noSpeakUntil = Date.now() + 15 * 60 * 1000; save();
+    $('#qtSkip').onclick = () => { stopRec(); S.noSpeakUntil = Date.now() + 15 * 60 * 1000; save();
       L.items = L.items.filter((x, i) => i <= L.idx || x.t !== 'speak'); toast('No speaking for 15 minutes.'); next() };
-    L.cleanup = () => { try { rec && rec.abort() } catch (e) {} };
-    it.check = () => { $$('.qt-w', body).forEach(el => el.classList.add(el.classList.contains('hit') ? 'right' : 'miss'));
+    L.cleanup = () => { const r = rec; stopRec(); try { r && r.abort() } catch (e) {} };
+    it.check = () => { stopRec(); $$('.qt-w', body).forEach(el => el.classList.add(el.classList.contains('hit') ? 'right' : 'miss'));
       return { ok: acc >= .75, ans: v, note: `${Math.round(acc * 100)}% of the words matched. 75% passes, since phones mishear some words.` } };
   },
 };

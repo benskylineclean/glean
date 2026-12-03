@@ -81,7 +81,7 @@ function startLesson(opts){
   showItem();
 }
 let justDone=null;
-function endOverlay(){const o=$('#lesson');if(o)o.remove();document.body.style.overflow=''}
+function endOverlay(){try{if(typeof L!=='undefined'&&L&&L.cleanup){L.cleanup();L.cleanup=null}}catch(e){}const o=$('#lesson');if(o)o.remove();document.body.style.overflow=''}
 /* ---- Streak rescue: 10 in a row wins a lost streak back ---- */
 function rescuePool(){const done=LEVELS.filter(l=>S.done.includes(l.id)).flatMap(l=>l.items.filter(i=>(i.t==='mc'||i.t==='tf')&&!i.recall));
   const asks=Object.entries(PROFILES).flatMap(([id,p])=>p.ask.map(a=>askItem(id,a)));
