@@ -25,7 +25,11 @@
   }
   { const f0 = finish; finish = function () { weekRoll(); return f0.apply(this, arguments) } }
   { const a0 = awardActivity; awardActivity = function () { weekRoll(); return a0.apply(this, arguments) } }
-  { const r0 = render; render = function () { try { weekRoll() } catch (e) {} return r0.apply(this, arguments) } }
+  { const r0 = render; render = function () { try { weekRoll() } catch (e) {} const r = r0.apply(this, arguments); try { markTab() } catch (e) {} return r } }
+  // a number on the League tab when friend requests or notes are waiting
+  function markTab() { const b = $('.tab[data-tab="league"]'), d = SOC.data; if (!b || !d) return;
+    const n = (d.incoming || []).length + (d.nudges || []).length, old = $('.dot', b);
+    if (!n) { if (old) old.remove(); return } if (old) old.textContent = n; else b.insertAdjacentHTML('beforeend', `<span class="dot">${n}</span>`) }
 
   /* ---- talking to the server ---- */
   const SOC = { data: null, loading: false, err: null, pending: null, pushT: 0, at: 0 };
@@ -49,7 +53,7 @@
     SOC.loading = true; SOC.err = null; SOC.at = Date.now(); if (!quiet) paint();
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code; save() }
     catch (e) { SOC.err = e.message }
-    SOC.loading = false; paint();
+    SOC.loading = false; paint(); markTab();
   }
   // keep my card fresh: a quiet update a little after progress is saved
   { const sv0 = save; save = function () { const r = sv0.apply(this, arguments);
@@ -176,7 +180,7 @@
     try { await fn(); if (party) { SFX.fanfare(); confetti(['#4AAEF0', '#FFFFFF', '#F3B12B'], { n: 80 }) } toast(msg); await refresh(true) }
     catch (e) { toast(e.message) }
   }
-  function seen(ids) { if (SOC.data) SOC.data.nudges = (SOC.data.nudges || []).filter(n => !ids.includes(String(n.id))); paint(); soc('seen', { ids }).catch(() => {}) }
+  function seen(ids) { if (SOC.data) SOC.data.nudges = (SOC.data.nudges || []).filter(n => !ids.includes(String(n.id))); paint(); markTab(); soc('seen', { ids }).catch(() => {}) }
 
   const cleanCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   function addCode(raw) {
@@ -255,13 +259,15 @@
     if (!ACCT.user || !soc$().name || ACCT.reloading) return;
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code;
       const n = (SOC.data.nudges || []).length + (SOC.data.incoming || []).length;
-      if (n && !(tab === 'league' && leagueView === 'league')) toast(`You have ${n} new note${n === 1 ? '' : 's'} from friends. See the League tab.`); paint() } catch (e) {}
+      if (n && !(tab === 'league' && leagueView === 'league')) toast(`You have ${n} new note${n === 1 ? '' : 's'} from friends. See the League tab.`); paint(); markTab() } catch (e) {}
   }, 4000));
   // the account check finishes after the first paint: redraw the League once we know who is signed in
   { const ra0 = refreshAcctCard; let was = null; refreshAcctCard = function () { const r = ra0.apply(this, arguments);
     const now1 = ACCT.ready + ':' + !!ACCT.user; if (now1 !== was) { was = now1; paint() } return r } }
   // coming back to the app: look for anything new
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && onTab && tab === 'league' && leagueView === 'league' && Date.now() - SOC.at > 20000) refresh(true) });
+  const liveCheck = gap => { if (document.visibilityState === 'visible' && ACCT.user && soc$().name && !SOC.loading && !ACCT.reloading && Date.now() - SOC.at > gap) refresh(true) };
+  document.addEventListener('visibilitychange', () => liveCheck(20000));
+  setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }

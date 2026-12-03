@@ -204,7 +204,7 @@ function flowUnits(){const us=$$('#main .usec');us.forEach((u,i)=>{u.classList.t
 {const rt=rvTargets;rvTargets=m=>rt(m).filter(e=>!e.closest('.usec'))}
 
 /* ============ YOUR CHARACTER: a personal pilgrim you design, shown on your profile, header and family ============ */
-Object.assign(SKIN,{e:'#F2CDA8',f:'#55341F'});
+Object.assign(SKIN,{e:'#F8DEC6',f:'#55341F'});
 Object.assign(HAIR,{red:'#A8462A'});
 const AV_BG={sky:['Sky','#8FD3F4'],dawn:['Dawn','#F7B58A'],olive:['Olive grove','#A9C47F'],sea:['Galilee','#5FB3C9'],plum:['Dusk','#B79AD8'],sand:['Desert','#E8CB8E'],night:['Night','#3A4A8C']};
 const AV_COLS=['#1F5FA8','#2F7FB8','#1F8A7A','#3E8A5A','#7C8F3A','#C98A2E','#B23A3A','#8A2E4A','#6B3FA0','#3B3F8F','#8A6A44','#F2EEE6'];
@@ -245,7 +245,7 @@ function openCreator(startCat){
   const optHTML=c=>{const vis=AV_CATS.filter(x=>!x.when||x.when(A));const C=vis.find(x=>x.k===cat)||vis[0];cat=C.k;
     return C.opts.map(v=>{const lk=avLocked(C.k+':'+v),on=A[C.k]===v;
       if(C.sw)return `<button class="av-sw ${on?'on':''}" data-v="${v}" style="--c:${C.sw(v)}" aria-label="${C.lab?esc(C.lab[v]):v}">${C.lab?`<small>${esc(C.lab[v])}</small>`:''}</button>`;
-      const t=Object.assign({},A,{[C.k]:v});LOOK.__opt=avToLook(t);
+      const t=Object.assign({},A,{[C.k]:v},C.k==='style'?{head:''}:{});LOOK.__opt=avToLook(t);
       return `<button class="av-op ${on?'on':''} ${lk?'lock':''}" data-v="${v}" ${lk?`data-lock="${esc(lk.t)}"`:''}><span class="av-op-art">${portrait('__opt')}</span><small>${esc(C.lab[v])}</small>${lk?`<i class="av-lk">${I.lock}</i>`:''}</button>`}).join('')};
   const paint=(bounce)=>{
     const vis=AV_CATS.filter(x=>!x.when||x.when(A));
@@ -255,18 +255,18 @@ function openCreator(startCat){
      <div class="av-panel">
       <label class="av-name"><span>Name</span><input id="avName" maxlength="20" placeholder="Your name" value="${esc(name)}"></label>
       <div class="av-cats" role="tablist">${vis.map(c=>`<button class="${c.k===cat?'on':''}" data-cat="${c.k}" role="tab">${c.n}</button>`).join('')}</div>
-      <div class="av-opts ${AV_CATS.find(c=>c.k===cat).sw?'sw':''}" id="avOpts">${optHTML()}</div>
+      <div class="av-opts ${AV_CATS.find(c=>c.k===cat).sw?'av-swatches':''}" id="avOpts">${optHTML()}</div>
       <button class="btn block" id="avSave">Save my character</button></div>`;
     $('#avX',ov).onclick=close;
     $('#avName',ov).oninput=e=>{name=e.target.value};
     $('#avDice',ov).onclick=()=>{SFX.tap();for(const c of AV_CATS){const ok=c.opts.filter(v=>!avLocked(c.k+':'+v));A[c.k]=ok[Math.floor(Math.random()*ok.length)]}
       if(Math.random()<.5)A.beard='none';if(A.head==='crown'&&avLocked('head:crown'))A.head='';paint(true)};
-    $$('.av-cats button',ov).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;SFX.tap();paint();const on=$('.av-cats .on',ov);if(on)on.scrollIntoView({inline:'center',block:'nearest'})});
-    $$('#avOpts button',ov).forEach(b=>b.onclick=()=>{if(b.dataset.lock){SFX.wrong&&SFX.wrong();return toast(`Locked: ${b.dataset.lock}.`)}A[cat]=b.dataset.v;SFX.tap();const sl=$('#avOpts',ov).scrollLeft;paint(true);$('#avOpts',ov).scrollLeft=sl});
+    $$('.av-cats button',ov).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;SFX.tap();paint()});
+    $$('#avOpts button',ov).forEach(b=>b.onclick=()=>{if(b.dataset.lock){SFX.wrong&&SFX.wrong();return toast(`Locked: ${b.dataset.lock}.`)}A[cat]=b.dataset.v;SFX.tap();const sl=$('#avOpts',ov).scrollTop;paint(true);$('#avOpts',ov).scrollTop=sl});
     $('#avSave',ov).onclick=()=>{S.look=Object.assign({},A);save();
       const nm=(name||'').trim();if(nm&&nm!==me.name){const f=famLoad(),m=f.list.find(x=>x.id===me.id);if(m){m.name=nm;famSave(f)}}
       SFX.fanfare&&SFX.fanfare();close();render();toast('Looking good!')};
-    const on=$('.av-cats .on',ov);if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+    const cb=$('.av-cats',ov),on=$('.av-cats .on',ov);if(cb&&on)cb.scrollLeft=on.offsetLeft-(cb.clientWidth-on.offsetWidth)/2;
   };
   function close(){ov.classList.add('out');setTimeout(()=>{ov.remove();document.body.style.overflow=''},230)}
   paint(false);

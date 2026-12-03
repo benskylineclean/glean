@@ -34,7 +34,7 @@ function cardSheet(id){
 
 /* ============ CHARACTER PORTRAITS (parametric cartoon busts, same chunky style as Barley) ============ */
 const SKIN={a:'#F2C9A4',b:'#DDA27A',c:'#B97A52',d:'#8A5434'};
-const HAIR={blk:'#2F2433',brn:'#7A4A2E',aub:'#9A4424',gry:'#CFC8DC',wht:'#F2EEF5',gld:'#E2AA3C'};
+const HAIR={blk:'#2F2433',brn:'#7A4A2E',aub:'#9A4424',gry:'#B9B5AE',wht:'#EEEBE4',gld:'#E2AA3C'};
 // look: skin, hair, style (cap|curly|wild|bald|long), beard (none|short|full|long), head (none|cloth|veil|turban|crown|halo), headC, robe, trim, age (young|adult|old), acc
 const LOOK={
  shep:{skin:'b',hair:'brn',style:'cap',beard:'short',head:'cloth',headC:'#C9A46B',band:'#7A5230',robe:'#8A6A44',trim:'#C9A46B',acc:'crook'},

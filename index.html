@@ -1654,7 +1654,7 @@ body.kid .q{font-size:1.12em}body.kid .opt{font-size:17.5px}body.kid .say-btn{wi
 .av-top b{text-align:center;font-family:var(--f-display);font-size:20px;color:#1F2A36}
 .av-x,.av-dice{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.4);color:#1F2A36;display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--spring)}
 .av-x svg,.av-dice svg{width:24px;height:24px}.av-dice:active{transform:rotate(90deg) scale(.9)}
-.av-fig{position:absolute;left:50%;bottom:6px;height:84%;aspect-ratio:100/140;transform:translateX(-50%);z-index:1}
+.av-fig{position:absolute;left:50%;bottom:6px;height:calc(100% - 66px - env(safe-area-inset-top,0px));max-height:84%;aspect-ratio:100/140;transform:translateX(-50%);z-index:1}
 .av-fig svg{width:100%;height:100%}
 .av-fig.bump{animation:avBump .45s var(--spring)}
 @keyframes avBump{30%{transform:translateX(-50%) scale(1.06,.95)}60%{transform:translateX(-50%) scale(.97,1.04)}}
@@ -1666,20 +1666,21 @@ body.kid .q{font-size:1.12em}body.kid .opt{font-size:17.5px}body.kid .say-btn{wi
 .av-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.av-cats::-webkit-scrollbar{display:none}
 .av-cats button{flex:none;border:2px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
 .av-cats button.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.av-opts{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;align-content:start;padding:2px}
-.av-opts.sw{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
-.av-op{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:6px 4px 8px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .3s var(--spring),border-color .2s;animation:lbIn .4s var(--glide) both}
+.av-opts{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start;padding:2px}
+.av-opts.av-swatches{grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px}
+@media (min-width:560px){.av-opts{grid-template-columns:repeat(6,minmax(0,1fr))}.av-opts.av-swatches{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.av-op{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:6px 4px 8px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .3s var(--spring),border-color .2s;animation:lbIn .4s var(--glide) both}
 .av-op:active{transform:scale(.94);transition-duration:.06s}
 .av-op.on{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
-.av-op-art{width:70px;height:70px}.av-op-art svg{width:100%;height:100%}
+.av-op-art{width:min(70px,100%);height:auto;aspect-ratio:1}.av-op-art svg{width:100%;height:100%}
 .av-op small{font-size:12px;font-weight:800}
 .av-op.lock .av-op-art{filter:grayscale(1);opacity:.45}
 .av-lk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--surface-2);color:var(--muted);display:grid;place-items:center}.av-lk svg{width:13px;height:13px}
-.av-sw{position:relative;aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:var(--c);cursor:pointer;transition:transform .3s var(--spring);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.av-sw{position:relative;width:clamp(40px,12.5vw,56px);height:clamp(40px,12.5vw,56px);justify-self:center;flex:none;border-radius:50%;border:3px solid var(--line);background:var(--c);cursor:pointer;transition:transform .3s var(--spring);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .av-sw:active{transform:scale(.88)}
 .av-sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--primary)}
 .av-sw small{position:absolute;bottom:-18px;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
-.av-opts.sw:has(small){row-gap:26px}
+.av-opts.av-swatches:has(small){row-gap:26px}
 /* ===== Section bar + quieter in-map unit titles ===== */
 .dk-dots{display:none}
 .dk-sec{display:flex;align-items:center;gap:10px;padding:0 4px;min-height:18px}
@@ -2883,7 +2884,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="1e5d31a 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="8dfe7f8 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -4087,7 +4088,7 @@ function cardSheet(id){
 
 /* ============ CHARACTER PORTRAITS (parametric cartoon busts, same chunky style as Barley) ============ */
 const SKIN={a:'#F2C9A4',b:'#DDA27A',c:'#B97A52',d:'#8A5434'};
-const HAIR={blk:'#2F2433',brn:'#7A4A2E',aub:'#9A4424',gry:'#CFC8DC',wht:'#F2EEF5',gld:'#E2AA3C'};
+const HAIR={blk:'#2F2433',brn:'#7A4A2E',aub:'#9A4424',gry:'#B9B5AE',wht:'#EEEBE4',gld:'#E2AA3C'};
 // look: skin, hair, style (cap|curly|wild|bald|long), beard (none|short|full|long), head (none|cloth|veil|turban|crown|halo), headC, robe, trim, age (young|adult|old), acc
 const LOOK={
  shep:{skin:'b',hair:'brn',style:'cap',beard:'short',head:'cloth',headC:'#C9A46B',band:'#7A5230',robe:'#8A6A44',trim:'#C9A46B',acc:'crook'},
@@ -11570,7 +11571,7 @@ function flowUnits(){const us=$$('#main .usec');us.forEach((u,i)=>{u.classList.t
 {const rt=rvTargets;rvTargets=m=>rt(m).filter(e=>!e.closest('.usec'))}
 
 /* ============ YOUR CHARACTER: a personal pilgrim you design, shown on your profile, header and family ============ */
-Object.assign(SKIN,{e:'#F2CDA8',f:'#55341F'});
+Object.assign(SKIN,{e:'#F8DEC6',f:'#55341F'});
 Object.assign(HAIR,{red:'#A8462A'});
 const AV_BG={sky:['Sky','#8FD3F4'],dawn:['Dawn','#F7B58A'],olive:['Olive grove','#A9C47F'],sea:['Galilee','#5FB3C9'],plum:['Dusk','#B79AD8'],sand:['Desert','#E8CB8E'],night:['Night','#3A4A8C']};
 const AV_COLS=['#1F5FA8','#2F7FB8','#1F8A7A','#3E8A5A','#7C8F3A','#C98A2E','#B23A3A','#8A2E4A','#6B3FA0','#3B3F8F','#8A6A44','#F2EEE6'];
@@ -11611,7 +11612,7 @@ function openCreator(startCat){
   const optHTML=c=>{const vis=AV_CATS.filter(x=>!x.when||x.when(A));const C=vis.find(x=>x.k===cat)||vis[0];cat=C.k;
     return C.opts.map(v=>{const lk=avLocked(C.k+':'+v),on=A[C.k]===v;
       if(C.sw)return `<button class="av-sw ${on?'on':''}" data-v="${v}" style="--c:${C.sw(v)}" aria-label="${C.lab?esc(C.lab[v]):v}">${C.lab?`<small>${esc(C.lab[v])}</small>`:''}</button>`;
-      const t=Object.assign({},A,{[C.k]:v});LOOK.__opt=avToLook(t);
+      const t=Object.assign({},A,{[C.k]:v},C.k==='style'?{head:''}:{});LOOK.__opt=avToLook(t);
       return `<button class="av-op ${on?'on':''} ${lk?'lock':''}" data-v="${v}" ${lk?`data-lock="${esc(lk.t)}"`:''}><span class="av-op-art">${portrait('__opt')}</span><small>${esc(C.lab[v])}</small>${lk?`<i class="av-lk">${I.lock}</i>`:''}</button>`}).join('')};
   const paint=(bounce)=>{
     const vis=AV_CATS.filter(x=>!x.when||x.when(A));
@@ -11621,18 +11622,18 @@ function openCreator(startCat){
      <div class="av-panel">
       <label class="av-name"><span>Name</span><input id="avName" maxlength="20" placeholder="Your name" value="${esc(name)}"></label>
       <div class="av-cats" role="tablist">${vis.map(c=>`<button class="${c.k===cat?'on':''}" data-cat="${c.k}" role="tab">${c.n}</button>`).join('')}</div>
-      <div class="av-opts ${AV_CATS.find(c=>c.k===cat).sw?'sw':''}" id="avOpts">${optHTML()}</div>
+      <div class="av-opts ${AV_CATS.find(c=>c.k===cat).sw?'av-swatches':''}" id="avOpts">${optHTML()}</div>
       <button class="btn block" id="avSave">Save my character</button></div>`;
     $('#avX',ov).onclick=close;
     $('#avName',ov).oninput=e=>{name=e.target.value};
     $('#avDice',ov).onclick=()=>{SFX.tap();for(const c of AV_CATS){const ok=c.opts.filter(v=>!avLocked(c.k+':'+v));A[c.k]=ok[Math.floor(Math.random()*ok.length)]}
       if(Math.random()<.5)A.beard='none';if(A.head==='crown'&&avLocked('head:crown'))A.head='';paint(true)};
-    $$('.av-cats button',ov).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;SFX.tap();paint();const on=$('.av-cats .on',ov);if(on)on.scrollIntoView({inline:'center',block:'nearest'})});
-    $$('#avOpts button',ov).forEach(b=>b.onclick=()=>{if(b.dataset.lock){SFX.wrong&&SFX.wrong();return toast(`Locked: ${b.dataset.lock}.`)}A[cat]=b.dataset.v;SFX.tap();const sl=$('#avOpts',ov).scrollLeft;paint(true);$('#avOpts',ov).scrollLeft=sl});
+    $$('.av-cats button',ov).forEach(b=>b.onclick=()=>{cat=b.dataset.cat;SFX.tap();paint()});
+    $$('#avOpts button',ov).forEach(b=>b.onclick=()=>{if(b.dataset.lock){SFX.wrong&&SFX.wrong();return toast(`Locked: ${b.dataset.lock}.`)}A[cat]=b.dataset.v;SFX.tap();const sl=$('#avOpts',ov).scrollTop;paint(true);$('#avOpts',ov).scrollTop=sl});
     $('#avSave',ov).onclick=()=>{S.look=Object.assign({},A);save();
       const nm=(name||'').trim();if(nm&&nm!==me.name){const f=famLoad(),m=f.list.find(x=>x.id===me.id);if(m){m.name=nm;famSave(f)}}
       SFX.fanfare&&SFX.fanfare();close();render();toast('Looking good!')};
-    const on=$('.av-cats .on',ov);if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+    const cb=$('.av-cats',ov),on=$('.av-cats .on',ov);if(cb&&on)cb.scrollLeft=on.offsetLeft-(cb.clientWidth-on.offsetWidth)/2;
   };
   function close(){ov.classList.add('out');setTimeout(()=>{ov.remove();document.body.style.overflow=''},230)}
   paint(false);
@@ -25463,7 +25464,11 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   }
   { const f0 = finish; finish = function () { weekRoll(); return f0.apply(this, arguments) } }
   { const a0 = awardActivity; awardActivity = function () { weekRoll(); return a0.apply(this, arguments) } }
-  { const r0 = render; render = function () { try { weekRoll() } catch (e) {} return r0.apply(this, arguments) } }
+  { const r0 = render; render = function () { try { weekRoll() } catch (e) {} const r = r0.apply(this, arguments); try { markTab() } catch (e) {} return r } }
+  // a number on the League tab when friend requests or notes are waiting
+  function markTab() { const b = $('.tab[data-tab="league"]'), d = SOC.data; if (!b || !d) return;
+    const n = (d.incoming || []).length + (d.nudges || []).length, old = $('.dot', b);
+    if (!n) { if (old) old.remove(); return } if (old) old.textContent = n; else b.insertAdjacentHTML('beforeend', `<span class="dot">${n}</span>`) }
 
   /* ---- talking to the server ---- */
   const SOC = { data: null, loading: false, err: null, pending: null, pushT: 0, at: 0 };
@@ -25487,7 +25492,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     SOC.loading = true; SOC.err = null; SOC.at = Date.now(); if (!quiet) paint();
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code; save() }
     catch (e) { SOC.err = e.message }
-    SOC.loading = false; paint();
+    SOC.loading = false; paint(); markTab();
   }
   // keep my card fresh: a quiet update a little after progress is saved
   { const sv0 = save; save = function () { const r = sv0.apply(this, arguments);
@@ -25614,7 +25619,7 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     try { await fn(); if (party) { SFX.fanfare(); confetti(['#4AAEF0', '#FFFFFF', '#F3B12B'], { n: 80 }) } toast(msg); await refresh(true) }
     catch (e) { toast(e.message) }
   }
-  function seen(ids) { if (SOC.data) SOC.data.nudges = (SOC.data.nudges || []).filter(n => !ids.includes(String(n.id))); paint(); soc('seen', { ids }).catch(() => {}) }
+  function seen(ids) { if (SOC.data) SOC.data.nudges = (SOC.data.nudges || []).filter(n => !ids.includes(String(n.id))); paint(); markTab(); soc('seen', { ids }).catch(() => {}) }
 
   const cleanCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   function addCode(raw) {
@@ -25693,13 +25698,15 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
     if (!ACCT.user || !soc$().name || ACCT.reloading) return;
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code;
       const n = (SOC.data.nudges || []).length + (SOC.data.incoming || []).length;
-      if (n && !(tab === 'league' && leagueView === 'league')) toast(`You have ${n} new note${n === 1 ? '' : 's'} from friends. See the League tab.`); paint() } catch (e) {}
+      if (n && !(tab === 'league' && leagueView === 'league')) toast(`You have ${n} new note${n === 1 ? '' : 's'} from friends. See the League tab.`); paint(); markTab() } catch (e) {}
   }, 4000));
   // the account check finishes after the first paint: redraw the League once we know who is signed in
   { const ra0 = refreshAcctCard; let was = null; refreshAcctCard = function () { const r = ra0.apply(this, arguments);
     const now1 = ACCT.ready + ':' + !!ACCT.user; if (now1 !== was) { was = now1; paint() } return r } }
   // coming back to the app: look for anything new
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && onTab && tab === 'league' && leagueView === 'league' && Date.now() - SOC.at > 20000) refresh(true) });
+  const liveCheck = gap => { if (document.visibilityState === 'visible' && ACCT.user && soc$().name && !SOC.loading && !ACCT.reloading && Date.now() - SOC.at > gap) refresh(true) };
+  document.addEventListener('visibilitychange', () => liveCheck(20000));
+  setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }

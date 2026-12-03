@@ -35,7 +35,7 @@
 .av-top b{text-align:center;font-family:var(--f-display);font-size:20px;color:#1F2A36}
 .av-x,.av-dice{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.4);color:#1F2A36;display:grid;place-items:center;cursor:pointer;transition:transform .3s var(--spring)}
 .av-x svg,.av-dice svg{width:24px;height:24px}.av-dice:active{transform:rotate(90deg) scale(.9)}
-.av-fig{position:absolute;left:50%;bottom:6px;height:84%;aspect-ratio:100/140;transform:translateX(-50%);z-index:1}
+.av-fig{position:absolute;left:50%;bottom:6px;height:calc(100% - 66px - env(safe-area-inset-top,0px));max-height:84%;aspect-ratio:100/140;transform:translateX(-50%);z-index:1}
 .av-fig svg{width:100%;height:100%}
 .av-fig.bump{animation:avBump .45s var(--spring)}
 @keyframes avBump{30%{transform:translateX(-50%) scale(1.06,.95)}60%{transform:translateX(-50%) scale(.97,1.04)}}
@@ -47,20 +47,21 @@
 .av-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.av-cats::-webkit-scrollbar{display:none}
 .av-cats button{flex:none;border:2px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
 .av-cats button.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.av-opts{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;align-content:start;padding:2px}
-.av-opts.sw{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
-.av-op{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:6px 4px 8px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .3s var(--spring),border-color .2s;animation:lbIn .4s var(--glide) both}
+.av-opts{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start;padding:2px}
+.av-opts.av-swatches{grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px}
+@media (min-width:560px){.av-opts{grid-template-columns:repeat(6,minmax(0,1fr))}.av-opts.av-swatches{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.av-op{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:16px;background:var(--bg);padding:6px 4px 8px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .3s var(--spring),border-color .2s;animation:lbIn .4s var(--glide) both}
 .av-op:active{transform:scale(.94);transition-duration:.06s}
 .av-op.on{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
-.av-op-art{width:70px;height:70px}.av-op-art svg{width:100%;height:100%}
+.av-op-art{width:min(70px,100%);height:auto;aspect-ratio:1}.av-op-art svg{width:100%;height:100%}
 .av-op small{font-size:12px;font-weight:800}
 .av-op.lock .av-op-art{filter:grayscale(1);opacity:.45}
 .av-lk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--surface-2);color:var(--muted);display:grid;place-items:center}.av-lk svg{width:13px;height:13px}
-.av-sw{position:relative;aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:var(--c);cursor:pointer;transition:transform .3s var(--spring);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.av-sw{position:relative;width:clamp(40px,12.5vw,56px);height:clamp(40px,12.5vw,56px);justify-self:center;flex:none;border-radius:50%;border:3px solid var(--line);background:var(--c);cursor:pointer;transition:transform .3s var(--spring);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .av-sw:active{transform:scale(.88)}
 .av-sw.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--primary)}
 .av-sw small{position:absolute;bottom:-18px;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
-.av-opts.sw:has(small){row-gap:26px}
+.av-opts.av-swatches:has(small){row-gap:26px}
 /* ===== Section bar + quieter in-map unit titles ===== */
 .dk-dots{display:none}
 .dk-sec{display:flex;align-items:center;gap:10px;padding:0 4px;min-height:18px}
