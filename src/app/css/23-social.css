@@ -53,3 +53,12 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
 .duel-row > div{flex:1;min-width:0}.duel-row small{display:block;color:var(--muted);font-weight:700;font-size:12px}
 .duel-res{display:flex;align-items:center;justify-content:center;gap:14px;font-size:28px;font-weight:900;margin:6px 0}
 .duel-res small{display:block;font-size:12px;color:var(--muted);font-weight:800;text-align:center}
+/* everyone league */
+.seg.seg3{grid-template-columns:1fr 1fr 1fr}
+.pl-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;background:color-mix(in srgb,var(--tc) 18%,var(--surface));color:var(--tc);font-size:12px;font-weight:900;vertical-align:middle}
+.pl-badge svg{width:14px;height:14px}.pl-badge b{color:var(--ink)}
+.pl-ladder{display:flex;flex-wrap:wrap;gap:6px}
+.pl-zone{font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;margin:4px 0;border-top:2px dashed var(--line)}
+.pl-zone.up{color:#3EAA6A}.pl-zone.down{color:var(--coral-d)}
+.pl-moved.up{border-color:#3EAA6A;background:color-mix(in srgb,#3EAA6A 12%,var(--surface))}
+.pl-moved.down{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--surface))}

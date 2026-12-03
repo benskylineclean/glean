@@ -19,6 +19,10 @@ const cleanText = (s, n) => String(s || '').replace(/[^\p{L}\p{M}\p{N} .,'’&:!
 const okRef = r => typeof r === 'string' && r.length <= 40 && /^[1-3]?\s?[A-Za-z][A-Za-z ]{1,24} \d{1,3}:\d{1,3}([–-]\d{1,3})?$/.test(r);
 const ST = new Set(['new', 'learning', 'due', 'memorized']);
 const MAX_MEMBERS = 200;
+// Public Leagues (phase 4) stay off until the PUBLIC_LEAGUE environment variable is set to "on" in Catalyst.
+const PUB_ON = () => process.env.PUBLIC_LEAGUE === 'on';
+const TIERS = 7, ROOM_MAX = 30, UP = 7, DOWN = 5;
+const xpIn = (p, k) => int(p.week_key) === k ? int(p.week_xp) : int(p.prev_key) === k ? int(p.prev_xp) : 0;
 const q = s => "'" + String(s).replace(/'/g, "''") + "'";
 const rowsOf = (r, t) => (r || []).map(x => x[t] || x);
 const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : null } catch (e) {}
@@ -127,7 +131,7 @@ module.exports = (req, res) => {
           for (const p of extra) byPid[p.pid] = pub(p);
           const mine = await player(me);
           return send(res, 200, { ok: true, me: mine ? { ...pub(mine), code: mine.code } : null,
-            friends: pick(l => l.status === 'friends'), incoming: pick(l => l.status === 'pending' && l.b_pid === me), outgoing: pick(l => l.status === 'pending' && l.a_pid === me),
+            public_on: PUB_ON(), friends: pick(l => l.status === 'friends'), incoming: pick(l => l.status === 'pending' && l.b_pid === me), outgoing: pick(l => l.status === 'pending' && l.a_pid === me),
             nudges: nud.filter(n => byPid[n.from_pid]).map(n => ({ id: n.ROWID, kind: n.kind, at: n.CREATEDTIME, from: { pid: n.from_pid, name: byPid[n.from_pid].name, look: byPid[n.from_pid].look } })) });
         }
         case 'nudge': {
@@ -186,6 +190,45 @@ module.exports = (req, res) => {
           const mine = await Q(`SELECT ROWID FROM Duels WHERE from_pid = ${q(me)} AND ROWID IN (${ids.join(',')})`, 'Duels');
           if (mine.length) await ds.table('Duels').updateRows(mine.map(r => ({ ROWID: r.ROWID, from_seen: true })));
           return send(res, 200, { ok: true });
+        }
+        /* ---- public Leagues: rooms of up to 30 learners at the same level, top 7 move up each week ---- */
+        case 'pub_join': case 'pub_leave': case 'pub_get': {
+          if (!PUB_ON()) return send(res, 200, { ok: true, on: false });
+          const dn = Math.floor(Date.now() / 864e5), wkU = dn - ((dn + 4) % 7), wk = Math.abs(int(b.wk) - wkU) <= 7 ? int(b.wk) : wkU;
+          let p = await player(me); if (!p) return send(res, 400, { ok: false, error: 'Pick a friend name first' });
+          if (b.action === 'pub_join') { await ds.table('Players').updateRow({ ROWID: p.ROWID, pub: true }); p.pub = true }
+          if (b.action === 'pub_leave') {
+            await ds.table('Players').updateRow({ ROWID: p.ROWID, pub: false });
+            const mine = await Q(`SELECT ROWID FROM LeagueSeats WHERE pid = ${q(me)} AND week_key = ${wk}`, 'LeagueSeats');
+            for (const r of mine) await ds.table('LeagueSeats').deleteRow(r.ROWID);
+            return send(res, 200, { ok: true, on: true, joined: false });
+          }
+          if (!(p.pub === true || p.pub === 'true')) return send(res, 200, { ok: true, on: true, joined: false });
+          const seats = await Q(`SELECT ROWID, week_key, tier, room FROM LeagueSeats WHERE pid = ${q(me)} AND week_key >= ${wk - 7} LIMIT 5`, 'LeagueSeats');
+          let cur = seats.find(x => int(x.week_key) === wk), moved = null, lastRank = 0;
+          const roomOf = async (k, t, r) => { const ss = await Q(`SELECT pid FROM LeagueSeats WHERE week_key = ${k} AND tier = ${t} AND room = ${r} LIMIT 60`, 'LeagueSeats');
+            const ps = ss.length ? await Q(`SELECT * FROM Players WHERE pid IN (${ss.map(x => q(x.pid)).join(',')})`, 'Players') : [];
+            return ps.map(x => ({ p: x, xp: xpIn(x, k) })).sort((a, c) => c.xp - a.xp || (a.p.pid < c.p.pid ? -1 : 1)) };
+          if (!cur) {
+            let tier = Math.min(TIERS - 1, int(p.tier));
+            const last = seats.find(x => int(x.week_key) === wk - 7);
+            if (last) {
+              const rows = await roomOf(wk - 7, int(last.tier), int(last.room)), i = rows.findIndex(x => x.p.pid === me), n = rows.length;
+              lastRank = i + 1; tier = int(last.tier);
+              if (i >= 0 && i < UP && rows[i].xp > 0 && tier < TIERS - 1) { tier++; moved = 'up' }
+              else if (n >= 10 && i >= n - DOWN && tier > 0) { tier--; moved = 'down' } else moved = 'stay';
+            }
+            if (tier !== int(p.tier)) await ds.table('Players').updateRow({ ROWID: p.ROWID, tier });
+            const taken = await Q(`SELECT room FROM LeagueSeats WHERE week_key = ${wk} AND tier = ${tier} LIMIT 300`, 'LeagueSeats'), count = {};
+            for (const x of taken) count[int(x.room)] = (count[int(x.room)] || 0) + 1;
+            let room = 1; while ((count[room] || 0) >= ROOM_MAX) room++;
+            const r = await ds.table('LeagueSeats').insertRow({ pid: me, week_key: wk, tier, room });
+            cur = { ROWID: r.ROWID, week_key: wk, tier, room };
+          }
+          const rows = await roomOf(wk, int(cur.tier), int(cur.room));
+          // strangers see only a name, a portrait and this week's XP: no codes, no ids, nothing to tap
+          return send(res, 200, { ok: true, on: true, joined: true, tier: int(cur.tier), tiers: TIERS, moved, last_rank: lastRank, up: UP, down: rows.length >= 10 ? DOWN : 0,
+            rows: rows.map(x => { const v = pub(x.p); return { name: v.name, look: v.look, xp: x.xp, me: x.p.pid === me } }) });
         }
         /* ---- church and family groups: one group per learner, joined by a private code ---- */
         case 'group_get': {
