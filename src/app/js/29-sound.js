@@ -56,6 +56,11 @@
       for (const [m, a, t] of [[1, 1, .28], [3.93, .32, .045], [9.2, .1, .012]]) { const w = 2 * Math.PI * f * m / r; if (f * m > r / 2.2) continue;
         for (let i = 0; i < n; i++) d[i] += a * Math.sin(w * i) * env(i, r, .0008, t) }
       for (let i = 0; i < r * .004; i++) d[i] += (Math.random() * 2 - 1) * .25 * (1 - i / (r * .004)) }),
+    // a short marimba note for right answers: same wood, but it stops ringing sooner
+    pip: f => make('pp' + f.toFixed(1), .5, (d, r, n) => {
+      for (const [m, a, t] of [[1, 1, .11], [3.93, .3, .03], [9.2, .08, .01]]) { const w = 2 * Math.PI * f * m / r; if (f * m > r / 2.2) continue;
+        for (let i = 0; i < n; i++) d[i] += a * Math.sin(w * i) * env(i, r, .0008, t) }
+      for (let i = 0; i < r * .003; i++) d[i] += (Math.random() * 2 - 1) * .2 * (1 - i / (r * .003)) }),
     // a little wooden "tok" for taps: very short, soft, a bead on a table
     tok: f => make('tk' + f.toFixed(1), .09, (d, r, n) => {
       const w = 2 * Math.PI * f / r; let lp = 0;
@@ -116,7 +121,7 @@
     sheetClose: () => air({ dur: .18, vol: .035, f: 2400, f2: 600, q: .8, wet: .04 }),
     drop: () => { play(I.tok(st(2)), { vol: .2, wet: .06 }); play(I.drum(130), { vol: .12, wet: .04 }) },
     // right answer: two marimba notes a fifth apart, a bell sparkle on top
-    correct: () => { const up = Math.random() < .5 ? 0 : 4; play(I.mallet(st(12 + up)), { vol: .42, wet: .14 }); play(I.mallet(st(19 + up)), { t: .085, vol: .48, wet: .16 }); play(I.bell(st(31 + up)), { t: .085, vol: .1, wet: .25 }) },
+    correct: () => { const up = Math.random() < .5 ? 0 : 2; play(I.pip(st(7 + up)), { vol: .46, wet: .07 }); play(I.pip(st(14 + up)), { t: .075, vol: .5, wet: .08 }) },
     // wrong answer: a soft, low, muted knock down a minor third; gentle, not a buzzer
     wrong: () => { play(I.mallet(st(2)), { vol: .22, wet: .08, lp: 900 }); play(I.mallet(st(-1)), { t: .13, vol: .24, wet: .1, lp: 800 }) },
     // a streak of right answers climbs the scale, higher with each one
@@ -159,7 +164,7 @@
   if (typeof SND !== 'undefined') SND.play = (n) => { if (!on()) return true; try { ({ click: P.tap, select: P.tap, open: P.sheetOpen, close: P.sheetClose, switch: () => P.switch(true), drop: P.drop }[n] || P.tap)() } catch (e) {} return true };
   if (typeof CELEB_SND !== 'undefined') Object.keys(C).forEach(k => { CELEB_SND[k] = guard(C[k]) });
   // warm up the instruments heard most, so the first tap and first right answer play instantly
-  addEventListener('pointerdown', () => { try { if (!A()) return; [I.tok(st(19)), I.tok(st(14)), I.mallet(st(12)), I.mallet(st(19)), I.mallet(st(16)), I.mallet(st(23)), I.bell(st(31)), I.bell(st(35)), I.mallet(st(2)), I.mallet(st(-1))] } catch (e) {} }, { once: true, capture: true });
+  addEventListener('pointerdown', () => { try { if (!A()) return; [I.tok(st(19)), I.tok(st(14)), I.pip(st(7)), I.pip(st(14)), I.pip(st(9)), I.pip(st(16)), I.mallet(st(2)), I.mallet(st(-1))] } catch (e) {} }, { once: true, capture: true });
 
   /* ---------- a sound board in Settings, to hear them all ---------- */
   const BOARD = [['Tap', () => P.tap()], ['Switch', () => P.switch(true)], ['Open a card', () => P.sheetOpen()], ['Right answer', () => P.correct()], ['Wrong answer', () => P.wrong()],
