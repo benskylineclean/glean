@@ -205,11 +205,12 @@ const QT_DRAW = {
     let gap = null;
     const draw = () => {
       body.innerHTML = `${QT_KICK('Place it on the timeline')}${askQ({ q: 'Where does this event go in the Story?' })}
-        <div class="qt-event"><b>${esc(me.title)}</b><small>${esc(me.sub || '')}</small></div>
+        <div class="qt-event ${gap === null ? '' : 'placed'}"><span class="qt-ev-lab">${gap === null ? 'Place this event' : 'Placed below ↓'}</span><b>${esc(me.title)}</b><small>${esc(me.sub || '')}</small></div>
+        <span class="qt-line-lab">The Story so far</span>
         <div class="qt-line">${it.anchors.map((a, k) => `${gapBtn(k)}<div class="qt-anchor">${card(a)}</div>`).join('')}${gapBtn(it.anchors.length)}</div>`;
       $$('.qt-gap', body).forEach(g => g.onclick = () => { gap = +g.dataset.g; SFX.tap(); draw(); qtEnable(true) });
     };
-    const gapBtn = k => gap === k ? `<button class="qt-gap on" data-g="${k}"><b>${esc(me.title)}</b></button>` : `<button class="qt-gap" data-g="${k}" aria-label="Place it here">+ here</button>`;
+    const gapBtn = k => gap === k ? `<button class="qt-gap on" data-g="${k}"><span class="qt-ev-lab">Your event</span><b>${esc(me.title)}</b></button>` : `<button class="qt-gap" data-g="${k}" aria-label="Place ${esc(me.title)} here">+ Put “${esc(me.title)}” here</button>`;
     draw();
     it.check = () => { const ok = gap === it.answer; const g = $('.qt-gap.on', body); if (g) g.classList.add(ok ? 'right' : 'wrong');
       const list = it.anchors.map(a => levelOf(a.id).title); list.splice(it.answer, 0, '▶ ' + me.title);

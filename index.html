@@ -2808,6 +2808,21 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
 @keyframes qt-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes qt-pulse{0%,100%{box-shadow:0 5px 0 #b8403b,0 0 0 0 rgba(238,93,87,.45)}50%{box-shadow:0 5px 0 #b8403b,0 0 0 14px rgba(238,93,87,0)}}
 @media (prefers-reduced-motion:reduce){.qt-mic.on,.qt-pairs .mi.nope,.qt-list-in .field.shake{animation:none}}
+
+/* place it on the timeline: the event you are placing is the gold card, everywhere it appears */
+.qt-event{background:var(--gold-soft);border:3px solid var(--gold);box-shadow:0 4px 0 var(--gold-d);padding:12px 16px;transition:opacity .2s}
+.qt-event b{font-size:19px}
+.qt-event.placed{opacity:.55;box-shadow:none;border-style:dashed}
+.qt-ev-lab{display:block;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-d)}
+.qt-line-lab{font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 -6px}
+.qt-gap{color:var(--gold-d)}
+.qt-gap.on{border:3px solid var(--gold);background:var(--gold-soft);box-shadow:0 3px 0 var(--gold-d);text-align:left;padding:10px 14px;position:relative;animation:qtPop .25s ease-out}
+.qt-gap.on b{display:block;font-size:17px}
+.qt-gap.on::before{content:"";position:absolute;left:-23px;top:50%;width:15px;height:15px;margin-top:-8px;border-radius:50%;background:var(--gold);border:2px solid var(--gold-d)}
+.qt-gap.right{border-color:#2FA36B;background:rgba(47,163,107,.14);box-shadow:none}
+.qt-gap.wrong{border-color:#EE5D57;background:rgba(238,93,87,.14);box-shadow:none}
+@keyframes qtPop{from{transform:scale(.94)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.qt-gap.on{animation:none}}
 </style>
 
 <div class="app" id="app"></div>
@@ -2847,7 +2862,7 @@ svg.cf .cf-head{transform-box:view-box!important;transform-origin:50px 66px!impo
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="1f2bab0 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="2f4f19a 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -22335,11 +22350,12 @@ const QT_DRAW = {
     let gap = null;
     const draw = () => {
       body.innerHTML = `${QT_KICK('Place it on the timeline')}${askQ({ q: 'Where does this event go in the Story?' })}
-        <div class="qt-event"><b>${esc(me.title)}</b><small>${esc(me.sub || '')}</small></div>
+        <div class="qt-event ${gap === null ? '' : 'placed'}"><span class="qt-ev-lab">${gap === null ? 'Place this event' : 'Placed below ↓'}</span><b>${esc(me.title)}</b><small>${esc(me.sub || '')}</small></div>
+        <span class="qt-line-lab">The Story so far</span>
         <div class="qt-line">${it.anchors.map((a, k) => `${gapBtn(k)}<div class="qt-anchor">${card(a)}</div>`).join('')}${gapBtn(it.anchors.length)}</div>`;
       $$('.qt-gap', body).forEach(g => g.onclick = () => { gap = +g.dataset.g; SFX.tap(); draw(); qtEnable(true) });
     };
-    const gapBtn = k => gap === k ? `<button class="qt-gap on" data-g="${k}"><b>${esc(me.title)}</b></button>` : `<button class="qt-gap" data-g="${k}" aria-label="Place it here">+ here</button>`;
+    const gapBtn = k => gap === k ? `<button class="qt-gap on" data-g="${k}"><span class="qt-ev-lab">Your event</span><b>${esc(me.title)}</b></button>` : `<button class="qt-gap" data-g="${k}" aria-label="Place ${esc(me.title)} here">+ Put “${esc(me.title)}” here</button>`;
     draw();
     it.check = () => { const ok = gap === it.answer; const g = $('.qt-gap.on', body); if (g) g.classList.add(ok ? 'right' : 'wrong');
       const list = it.anchors.map(a => levelOf(a.id).title); list.splice(it.answer, 0, '▶ ' + me.title);
