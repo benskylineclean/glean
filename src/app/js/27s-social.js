@@ -113,7 +113,7 @@
 
   /* ---- screens ---- */
   const days = n => `${n} day${n === 1 ? '' : 's'}`;
-  function resetLine() { const left = 7 - (dayNum(now()) - weekKey()); return left <= 1 ? 'Resets tonight at midnight' : `Resets Saturday night · ${days(left)} left` }
+  function resetLine() { const left = 7 - (dayNum(now()) - weekKey()); return left <= 1 ? 'Resets at 4am tonight' : `Resets Sunday at 4am · ${days(left)} left` }
   function gateHTML() {
     if (!onCatalyst()) return `<div class="panel list"><div class="say-row">${barley('', 'happy')}<div class="bubble">Friends and the Friends League live in the Glean app, where you can sign in.</div></div>
       <a class="btn block" href="${HOME_URL}" target="_blank" rel="noopener">Open Glean</a></div>`;

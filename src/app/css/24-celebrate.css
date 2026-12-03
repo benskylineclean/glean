@@ -1,0 +1,113 @@
+/* ============ CELEBRATIONS (28a-celebrate.js): one full-screen scene per kind of special moment ============ */
+.cb-ov{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;overflow:hidden;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
+  --c1:#2A1E0A;--c2:#5B3A0E;--ink:#FFF6E0;--acc:#F3B12B;background:radial-gradient(120% 90% at 50% 38%,var(--c2),var(--c1));color:var(--ink);animation:cb-in .35s ease-out both}
+.cb-ov.out{animation:cb-out .26s ease-in both}
+@keyframes cb-in{from{opacity:0}to{opacity:1}}@keyframes cb-out{to{opacity:0;transform:scale(1.04)}}
+.t-gold{--c1:#2A1A04;--c2:#7A4E08;--acc:#F3B12B}
+.t-parch{--c1:#2B1C10;--c2:#5E3E22;--acc:#E7C47A}
+.t-night{--c1:#060B1F;--c2:#1B2A5A;--acc:#FFE9A8}
+.t-violet{--c1:#160B33;--c2:#4A2C9A;--acc:#C9B3FF}
+.t-ember{--c1:#200805;--c2:#7A2410;--acc:#FFB13D}
+.t-silver{--c1:#10161E;--c2:#3C4C5E;--acc:#D7DEE6}
+.t-bronze{--c1:#1E0F06;--c2:#6B3A18;--acc:#E9A56A}
+.t-teal{--c1:#04201D;--c2:#0E6B61;--acc:#7BE0D2}
+.t-royal{--c1:#0A1030;--c2:#2A3C8F;--acc:#F3B12B}
+.cb-stage{position:relative;z-index:2;width:min(420px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.cb-title{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);animation:cb-pop .55s .35s cubic-bezier(.2,1.6,.4,1) both;text-wrap:balance}
+.cb-sub{margin:0;font-size:17px;font-weight:700;color:var(--ink);opacity:.92;animation:cb-up .5s .6s ease-out both;text-wrap:balance}
+.cb-sub b{color:var(--acc)}
+.cb-perk,.cb-ref{margin:0;font-size:14px;font-weight:800;color:var(--acc);animation:cb-up .5s .75s ease-out both}
+.cb-kick{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);animation:cb-up .4s .2s ease-out both}
+.cb-go{margin-top:8px;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s;background:var(--acc);color:#1C1406;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.cb-go.in{opacity:1;transform:none}
+@keyframes cb-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes cb-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* level: sunrise, rays, a medal with a rolling number */
+.cb-sun{position:absolute;left:50%;top:38%;width:140vmax;height:140vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,227,138,.55),rgba(255,227,138,0) 40%);animation:cb-rise 1.1s ease-out both;z-index:0}
+.cb-rays{position:absolute;left:50%;top:38%;width:160vmax;height:160vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.09) 0 6deg,transparent 6deg 18deg);animation:cb-spin 24s linear infinite,cb-fade 1s ease-out both;z-index:0;-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%)}
+@keyframes cb-rise{from{opacity:0;top:80%}to{opacity:1;top:38%}}@keyframes cb-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes cb-fade{from{opacity:0}}
+.cb-medal{width:150px;height:150px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(circle at 35% 30%,#FFF4C2,#F3B12B 55%,#B97A0B);box-shadow:0 0 0 8px rgba(255,255,255,.15),0 0 60px rgba(255,214,102,.7),inset 0 -8px 0 rgba(0,0,0,.18);color:#5A3A02;animation:cb-drop .8s .1s cubic-bezier(.2,1.5,.4,1) both}
+.cb-medal small{font-weight:900;letter-spacing:.18em;font-size:13px}
+.cb-roll{height:66px;overflow:hidden;font-size:64px;font-weight:900;line-height:66px}
+.cb-roll b{display:block;animation:cb-roll .6s .85s cubic-bezier(.5,1.6,.5,1) both}
+@keyframes cb-roll{to{transform:translateY(-66px)}}
+@keyframes cb-drop{from{opacity:0;transform:translateY(-60vh) rotate(-30deg)}to{opacity:1;transform:none}}
+
+/* part: a scroll unrolls and a wax seal stamps down */
+.cb-scroll{position:relative;width:min(330px,88vw);display:flex;flex-direction:column;align-items:stretch}
+.cb-rod{height:18px;border-radius:9px;background:linear-gradient(#9B6A35,#5C3714);box-shadow:0 3px 6px rgba(0,0,0,.4);z-index:2}
+.cb-sheet{background:linear-gradient(90deg,#E9D3A2,#F7E9C6 20%,#F7E9C6 80%,#E9D3A2);color:#4A2E12;margin:-4px 10px;padding:22px 18px 30px;transform-origin:top;animation:cb-unroll .8s .15s cubic-bezier(.3,1.2,.5,1) both;overflow:hidden}
+.cb-sheet small{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#8B5A1E}
+.cb-sheet h2{margin:6px 0 4px;font-size:30px;color:#3A2208;text-wrap:balance}.cb-sheet p{margin:0;font-weight:700;font-size:15px;line-height:1.4}
+@keyframes cb-unroll{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cb-seal{position:absolute;right:-6px;bottom:-14px;width:86px;height:86px;z-index:3;animation:cb-stamp .45s .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.cb-seal svg{width:100%;height:100%}
+@keyframes cb-stamp{from{opacity:0;transform:scale(3) rotate(-25deg)}70%{transform:scale(.92) rotate(-8deg)}to{opacity:1;transform:rotate(-12deg)}}
+
+/* book: the covers open and light beams pour out */
+.cb-beams{position:absolute;left:50%;top:40%;width:0;height:0;z-index:0}
+.cb-beams i{position:absolute;left:-22px;bottom:0;width:44px;height:70vh;transform-origin:50% 100%;transform:rotate(var(--r)) scaleY(0);background:linear-gradient(rgba(255,233,168,0),rgba(255,233,168,.45));animation:cb-beam 1s calc(.7s + var(--d)) ease-out forwards;border-radius:40%}
+@keyframes cb-beam{to{transform:rotate(var(--r)) scaleY(1)}}
+.cb-book{position:relative;width:200px;height:140px;perspective:700px;margin:30px 0 10px}
+.cb-page{position:absolute;top:6px;width:96px;height:128px;background:#FFFBEF;border-radius:4px;box-shadow:inset 0 0 18px rgba(0,0,0,.12)}
+.cb-page{background-image:repeating-linear-gradient(#FFFBEF 0 9px,#E8DFC8 9px 10px);background-size:70% 100%;background-position:center 14px;background-repeat:no-repeat}.cb-page.l{left:4px}.cb-page.r{right:4px}
+.cb-cover{position:absolute;top:0;width:100px;height:140px;border-radius:6px;background:linear-gradient(135deg,#8E2A2A,#5A1414);box-shadow:inset 0 0 0 4px #C8962F;display:grid;place-items:center;color:#F6D58E;font-weight:900;font-size:15px;padding:8px;text-align:center;backface-visibility:hidden}
+.cb-cover.l{left:0;transform-origin:right center;animation:cb-openl 1s .35s cubic-bezier(.5,0,.2,1) forwards}
+.cb-cover.r{right:0;transform-origin:left center;animation:cb-openr 1s .35s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes cb-openl{to{transform:rotateY(-170deg)}}@keyframes cb-openr{to{transform:rotateY(170deg)}}
+
+/* card: spins in 3D, flashes, then its stars ring in */
+.cb-card3d{perspective:900px;margin:10px 0}
+.cb-card{position:relative;width:170px;height:230px;border-radius:18px;background:linear-gradient(160deg,#3B2380,#7B5CEF 60%,#B69CFF);box-shadow:0 0 0 4px rgba(255,255,255,.35),0 18px 50px rgba(123,92,239,.6);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:14px;overflow:hidden;animation:cb-cardspin 1.2s cubic-bezier(.3,.9,.4,1) both;transform-style:preserve-3d}
+.cb-art{flex:1;display:grid;place-items:center;width:100%}.cb-art>*{transform:scale(2.3)}
+.cb-card b{position:relative;color:#fff;font-size:18px}
+.cb-stars{position:relative;display:flex;gap:2px;font-size:24px;color:#FFE38A}
+.cb-stars i{font-style:normal;opacity:0;animation:cb-star .4s var(--d) cubic-bezier(.2,1.8,.4,1) forwards;text-shadow:0 0 10px #FFE38A}
+@keyframes cb-star{from{opacity:0;transform:scale(3)}to{opacity:1;transform:none}}
+.cb-holo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-120%);animation:cb-sweep 1.4s 1.1s ease-in-out infinite}
+@keyframes cb-sweep{60%,100%{transform:translateX(120%)}}
+@keyframes cb-cardspin{from{transform:rotateY(-900deg) scale(.2);filter:brightness(3)}80%{filter:brightness(1.6)}to{transform:none;filter:none}}
+
+/* streak: an ember catches into a flame around the number */
+.cb-flame{position:relative;width:170px;height:210px}
+.cb-flame svg{width:100%;height:100%;overflow:visible;transform-origin:50% 95%;animation:cb-ignite 1s cubic-bezier(.2,1.4,.4,1) both,cb-flick 1.6s 1s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,140,40,.7))}
+@keyframes cb-ignite{from{transform:scale(.05);opacity:.4}to{transform:none;opacity:1}}
+@keyframes cb-flick{50%{transform:scaleY(1.05) scaleX(.97) skewX(-2deg)}}
+.cb-num{position:absolute;left:0;right:0;bottom:30px;font-size:54px;font-weight:900;color:#7A2410;animation:cb-pop .5s .8s cubic-bezier(.2,1.8,.4,1) both}
+
+/* trophy: drops in, a shine sweeps, the laurel draws itself */
+.cb-trophy{position:relative;width:200px;height:200px;display:grid;place-items:center}
+.cb-laurel{position:absolute;inset:0}.cb-laurel ellipse{fill:var(--acc);opacity:0;animation:cb-leaf .3s var(--d) ease-out forwards}
+@keyframes cb-leaf{from{opacity:0;transform:scale(0)}to{opacity:.95}}
+.cb-cup{position:relative;width:120px;height:120px;color:var(--acc);animation:cb-bounce 1s .1s both;overflow:hidden;border-radius:16px}
+.cb-cup svg{width:100%;height:100%}
+.cb-shine{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.8) 50%,transparent 60%);transform:translateX(-120%);animation:cb-sweep 1.8s .9s ease-in-out infinite}
+@keyframes cb-bounce{0%{transform:translateY(-70vh)}45%{transform:translateY(0)}60%{transform:translateY(-26px)}75%{transform:none}86%{transform:translateY(-8px)}100%{transform:none}}
+
+/* verse: written in gold, then stamped */
+.cb-writ{font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.5;color:#FFF3D2;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(231,196,122,.35);max-height:42vh;overflow:auto}
+.cb-writ span{opacity:0;animation:cb-ink .35s var(--d) ease-out forwards}
+.cb-writ b{display:block;margin-top:8px;font-family:inherit;color:var(--acc);font-size:16px;opacity:0;animation:cb-ink .4s 2.6s forwards}
+@keyframes cb-ink{from{opacity:0;filter:blur(4px);color:#FFD46A}to{opacity:1;filter:none}}
+.cb-vstamp{border:3px solid var(--acc);color:var(--acc);font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:10px;transform:rotate(-6deg);animation:cb-stamp .45s 2.4s cubic-bezier(.3,1.6,.5,1) both}
+
+/* perfect: three stars stamp in */
+.cb-3stars{display:flex;gap:6px;font-size:76px;color:#FFE38A;line-height:1}
+.cb-3stars i{font-style:normal;opacity:0;animation:cb-star .45s var(--d) cubic-bezier(.2,1.8,.4,1) forwards;text-shadow:0 0 24px rgba(255,227,138,.8)}
+.cb-3stars i:nth-child(2){font-size:96px;margin-top:-14px}
+
+/* victory: trumpets and an unfurling banner */
+.cb-banner{position:relative;background:linear-gradient(#C8352F,#8E1E1A);color:#FFF2D0;font-weight:900;font-size:clamp(24px,7vw,32px);padding:16px 34px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);animation:cb-unfurl .7s .2s cubic-bezier(.3,1.3,.5,1) both;text-wrap:balance}
+@keyframes cb-unfurl{from{transform:scaleX(0)}to{transform:none}}
+.cb-horns{display:flex;justify-content:space-between;width:100%;max-width:300px;margin-top:-6px}
+.cb-horns i{width:90px;height:26px;background:linear-gradient(90deg,#B98418,#F3D27A);clip-path:polygon(0 40%,70% 40%,100% 0,100% 100%,70% 60%,0 60%);animation:cb-blast .5s .3s ease-out both}
+.cb-horns i:last-child{transform:scaleX(-1);animation-name:cb-blast2}
+@keyframes cb-blast{from{opacity:0;transform:translateX(-40px) rotate(-20deg)}to{opacity:1}}@keyframes cb-blast2{from{opacity:0;transform:scaleX(-1) translateX(-40px) rotate(-20deg)}to{opacity:1;transform:scaleX(-1)}}
+
+/* title: engraved plate */
+.cb-plate{padding:16px 26px;border-radius:12px;background:linear-gradient(180deg,#F7DE8F,#C8962F);color:#3A2508;font-size:26px;font-weight:900;box-shadow:0 6px 0 #7A5410,inset 0 2px 0 rgba(255,255,255,.6);animation:cb-pop .55s .2s cubic-bezier(.2,1.6,.4,1) both}
+
+/* reduced motion: everything at its final frame */
+.cb-ov.still,.cb-ov.still *{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+.cb-ov.still .cb-beams i{transform:rotate(var(--r))}

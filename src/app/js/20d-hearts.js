@@ -5,7 +5,7 @@
    list exactly these ways, with a live countdown to the morning refill. */
 const HEART_MAX = 5, HEART_COST = 350;
 const MERCY = { ref: 'Lamentations 3:22–23', line: 'His mercies are new every morning' };
-const nextMorning = () => { const d = new Date(now()); d.setHours(24, 0, 0, 0); return d.getTime() };
+const nextMorning = () => { const d = new Date(now()); d.setHours(4, 0, 0, 0); if (d.getTime() <= now()) d.setDate(d.getDate() + 1); return d.getTime() };
 function untilMorning() {
   const ms = Math.max(0, nextMorning() - now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
   return h ? `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s` : `${m}m ${String(s).padStart(2, '0')}s`;

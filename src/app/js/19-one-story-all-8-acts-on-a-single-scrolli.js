@@ -182,17 +182,26 @@ if(window.visualViewport){visualViewport.addEventListener('resize',memFit);visua
 document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='mk'){setTimeout(memFit,60);setTimeout(memFit,350)}});
 document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='mk')setTimeout(memFit,120)});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='mk'&&$('#memov.kb'))requestAnimationFrame(memKeepWord)});
-/* the lesson's "Type the verse from memory" box gets the same treatment: the lesson fits above the keyboard and stays
-   scrolled to the top, so the question and the first-letter hint stay in view while you type */
-function tyFit(){const ov=$('#lesson');if(!ov)return;const vv=window.visualViewport;if(!vv)return;
-  const kb=vv.height<innerHeight-120&&document.activeElement&&document.activeElement.id==='ty';
-  ov.classList.toggle('kb',kb);
-  if(kb){ov.style.top=vv.offsetTop+'px';ov.style.height=vv.height+'px';ov.style.bottom='auto';const b=$('.lesson-body',ov);if(b)b.scrollTop=0;if(scrollY)scrollTo(0,0)}
-  else{ov.style.top='';ov.style.height='';ov.style.bottom=''}}
+/* every typing box in a lesson (or any full-screen game) gets the same treatment: the screen fits above the keyboard,
+   the page never slides down, the question stays at the top and the box you're typing in stays in view */
+const KBF={ov:null};
+const kbField=el=>!!el&&el.id!=='mk'&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|range|submit|file|color)$/i.test(el.type))||el.isContentEditable);
+function kbHost(el){return el&&el.closest('#lesson, .overlay')}
+function kbClear(){const ov=KBF.ov;if(!ov)return;ov.classList.remove('kb');ov.style.top='';ov.style.height='';ov.style.bottom='';KBF.ov=null}
+function tyFit(){const vv=window.visualViewport;if(!vv)return;const el=document.activeElement,ov=kbField(el)&&kbHost(el);
+  const kb=!!ov&&vv.height<innerHeight-120;
+  if(!kb){kbClear();return}
+  if(KBF.ov&&KBF.ov!==ov)kbClear();KBF.ov=ov;
+  ov.classList.add('kb');ov.style.top=vv.offsetTop+'px';ov.style.height=vv.height+'px';ov.style.bottom='auto';
+  if(scrollY)scrollTo(0,0);kbKeep()}
+function kbKeep(){const ov=KBF.ov,el=document.activeElement;if(!ov||!kbField(el))return;
+  const b=$('.lesson-body',ov)||ov;if(!b.contains(el))return;b.scrollTop=0;
+  const r=el.getBoundingClientRect(),m=b.getBoundingClientRect();
+  if(r.bottom>m.bottom-8)b.scrollTop+=Math.min(r.bottom-m.bottom+8,r.top-m.top-8)}
 if(window.visualViewport){visualViewport.addEventListener('resize',tyFit);visualViewport.addEventListener('scroll',tyFit)}
-document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='ty'){setTimeout(tyFit,60);setTimeout(tyFit,350)}});
-document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='ty')setTimeout(tyFit,120)});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='ty'&&$('#lesson.kb')){const b=$('#lesson .lesson-body');if(b)b.scrollTop=0}});
+document.addEventListener('focusin',e=>{if(kbField(e.target)&&kbHost(e.target)){setTimeout(tyFit,60);setTimeout(tyFit,350)}});
+document.addEventListener('focusout',e=>{if(kbField(e.target))setTimeout(tyFit,120)});
+document.addEventListener('input',e=>{if(KBF.ov&&kbField(e.target))requestAnimationFrame(kbKeep)});
 /* ============ PROFILE HUB TABS: Profile, Cards, Trophies, Passport pinned at the top ============ */
 const HUB_IC={
  me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',

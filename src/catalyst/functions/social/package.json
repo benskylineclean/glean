@@ -3,5 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "private": true,
-  "dependencies": { "zcatalyst-sdk-node": "3.4.0" }
+  "dependencies": {
+    "web-push": "^3.6.7",
+    "zcatalyst-sdk-node": "3.4.0"
+  }
 }

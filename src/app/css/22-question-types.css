@@ -67,3 +67,13 @@
 .qt-gap.wrong{border-color:#EE5D57;background:rgba(238,93,87,.14);box-shadow:none}
 @keyframes qtPop{from{transform:scale(.94)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.qt-gap.on{animation:none}}
+/* memorize: speak mode */
+.msp-btn{display:inline-flex;align-items:center;gap:6px}
+.msp-row{display:flex;align-items:center;gap:10px;flex:none}
+.msp-row[hidden],.msp-go[hidden]{display:none}
+.msp-go{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;flex:none}
+.msp-go.on{background:#EE5D57;box-shadow:0 4px 0 #b8403b;animation:qt-pulse 1.2s infinite}
+.msp-tip{margin:0;font-size:13px;font-weight:700}
+#memov.kb .msp-row{display:none}
+@media (prefers-reduced-motion:reduce){.msp-go.on{animation:none}}
+#memov.speaking .mem-input{display:none}

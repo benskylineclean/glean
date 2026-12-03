@@ -156,7 +156,7 @@ function openFamOverview(){
       verses=Object.keys(st.verses||{}).length,kid=st.learner==='kid',path=PATH_META[['books','beliefs'].includes(st.path)?st.path:'events'].t;
     return `<div class="fo-m"><div class="row" style="gap:10px"><span class="fam-av">${portrait(lookIdFor(m))}</span><div style="flex:1;min-width:0"><b>${esc(m.name)}</b><small>${kid?'Kid':'Grown-up'} · ${path} path · ${famAgo(st.lastDay)}</small></div>
       <span class="fo-streak ${st.streak?'on':''}">${I.flame}<b>${st.streak}</b></span></div>
-      <div class="fo-week" aria-label="${act} of the last 7 days">${wk.map((d,i)=>`<span class="${days.has(d)?'on':''} ${d===t?'today':''}"><i></i><small>${dn[new Date(now()-(t-d)*DAY).getDay()]}</small></span>`).join('')}</div>
+      <div class="fo-week" aria-label="${act} of the last 7 days">${wk.map((d,i)=>`<span class="${days.has(d)?'on':''} ${d===t?'today':''}"><i></i><small>${dn[new Date(now()-DAY_START-(t-d)*DAY).getDay()]}</small></span>`).join('')}</div>
       <div class="fo-stats"><div><b>${st.weekXp||0}</b><small>XP this week</small></div><div><b>${(st.done||[]).length}</b><small>Lessons</small></div><div><b>${verses}</b><small>Verses</small></div></div></div>`}).join('');
   const fs=famStreak();
   sheet(`<h2 style="margin:0">How everyone is doing</h2><p class="sub" style="margin:0">Family streak: <b>${fs.n} day${fs.n===1?'':'s'}</b>${fs.today?' · someone played today':''}. Everything stays on this device.</p>

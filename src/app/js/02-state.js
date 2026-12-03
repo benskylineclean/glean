@@ -8,7 +8,9 @@ function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const DAY=864e5;
 const now=()=>Date.now()+S.dayOffset*DAY;
-const dayNum=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/DAY);
+// a Glean day runs 4am to 4am local time, so late-night study still counts for the day before
+const DAY_START=4*36e5;
+const dayNum=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4-DAY_START)/DAY);
 /* ============ SPACED REVIEW ============
    Every lesson question (and every memory verse) becomes a review card.
    New cards come back the next day (after sleep). Each correct review on a new day

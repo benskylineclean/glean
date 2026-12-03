@@ -443,7 +443,7 @@ function finish(){
 }
 
 function streakScreen(){
-  const days=['S','M','T','W','T','F','S'], today=new Date(now()).getDay();
+  const days=['S','M','T','W','T','F','S'], today=new Date(now()-DAY_START).getDay();
   setTimeout(()=>{const n=$('#bigStreak');if(n){n.textContent=S.streak;n.classList.add('flip')}SFX.fanfare();confetti(['#F08A24','#F3B12B','#EE5D57','#FFE38A'],{y:innerHeight*.3,n:170,spread:16,up:15})},700);
   return `<div class="big-flame">${I.flame}<span id="bigStreak">${S.streak-1}</span></div><h1 style="color:#F08A24">${S.streak}-day streak!</h1>
    <div class="week">${[6,5,4,3,2,1,0].map(k=>{const on=k<S.streak;return `<div class="wd ${on?'on':''} ${k===0?'today':''}"><span>${days[(today-k+7)%7]}</span><i>${on?I.check:''}</i></div>`}).join('')}</div>

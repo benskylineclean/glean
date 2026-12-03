@@ -3,6 +3,8 @@
 // family member on one account is their own player. Friends are added only by a private friend code and the other
 // side must accept. Encouragements are fixed messages, never free text. Nobody can see an email or user id.
 const catalyst = require('zcatalyst-sdk-node');
+const webpush = require('web-push');
+const crypto = require('crypto');
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const KINDS = new Set(['pray', 'keepgoing', 'proud', 'thanks', 'mercy']);
 const MAX_FRIENDS = 100;
@@ -30,6 +32,58 @@ const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : n
     streak: int(p.streak), xp: int(p.xp), verses: int(p.verses), lessons: int(p.lessons), last_day: int(p.last_day),
     prev_key: int(p.prev_key), prev_xp: int(p.prev_xp), days: /^\d{1,7}:[0-9a-f]{1,20}$/.test(p.days || '') ? p.days : '', won: int(p.won), top3: int(p.top3), faithful: int(p.faithful), champ_key: int(p.champ_key) } };
 
+/* ---- phone notifications (Web Push). Keys live in the AppConfig table, made the first time they're needed. ---- */
+const PUSH_KINDS = ['remind', 'streak', 'friends', 'cheer', 'duels'];
+const hashEp = e => crypto.createHash('sha256').update(String(e)).digest('hex');
+const kit = req => { const app = catalyst.initialize(req, { scope: 'admin' }), ds = app.datastore(), zcql = app.zcql();
+  return { ds, Q: async (sql, t) => rowsOf(await zcql.executeZCQLQuery(sql), t) } };
+async function cfg(K, key) { const r = (await K.Q(`SELECT cfg_value FROM AppConfig WHERE cfg_key = ${q(key)}`, 'AppConfig'))[0]; return r ? r.cfg_value : null }
+let VAPID = null;
+async function vapid(K) {
+  if (VAPID) return VAPID;
+  let pub = await cfg(K, 'vapid_pub'), priv = await cfg(K, 'vapid_priv');
+  if (!pub || !priv) { const v = webpush.generateVAPIDKeys(); pub = v.publicKey; priv = v.privateKey;
+    await K.ds.table('AppConfig').insertRow({ cfg_key: 'vapid_pub', cfg_value: pub }); await K.ds.table('AppConfig').insertRow({ cfg_key: 'vapid_priv', cfg_value: priv }) }
+  webpush.setVapidDetails('https://benskylineclean.github.io/glean/', pub, priv);
+  return (VAPID = { pub });
+}
+// send to every phone this learner turned notifications on for; drop phones that have gone away
+async function pushTo(K, pid, kind, title, body, url) {
+  try {
+    const subs = (await K.Q(`SELECT ROWID, sub, prefs FROM PushSubs WHERE pid = ${q(pid)} LIMIT 10`, 'PushSubs')).filter(x => kind === 'test' || String(x.prefs || '').split(',').includes(kind));
+    if (!subs.length) return 0; await vapid(K); let n = 0;
+    await Promise.all(subs.map(async x => {
+      try { await webpush.sendNotification(JSON.parse(x.sub), JSON.stringify({ title, body, url: url || './', tag: kind }), { TTL: 43200 }); n++ }
+      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await K.ds.table('PushSubs').deleteRow(x.ROWID).catch(() => {}) }
+    }));
+    return n;
+  } catch (e) { return 0 }
+}
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+const CHEER = { pray: 'is praying for you 🙏', keepgoing: 'says keep going!', proud: 'is proud of you', thanks: 'says thank you', mercy: 'gave you a Mercy Day for your streak' };
+
+/* ---- every 15 minutes: daily reminders and the evening streak saver, in each learner's own time ---- */
+async function cron(req, res, b) {
+  const K = kit(req);
+  if (!b.key || b.key !== await cfg(K, 'cron_key')) return send(res, 403, { ok: false });
+  const subs = await K.Q(`SELECT ROWID, pid, prefs, remind, tz, last_remind, last_save FROM PushSubs LIMIT 300`, 'PushSubs');
+  const pids = [...new Set(subs.map(x => x.pid))];
+  const ps = pids.length ? await K.Q(`SELECT pid, name, streak, last_day FROM Players WHERE pid IN (${pids.map(q).join(',')})`, 'Players') : [];
+  const by = Object.fromEntries(ps.map(p => [p.pid, p])); let sent = 0;
+  for (const x of subs) {
+    const p = by[x.pid] || {}, prefs = String(x.prefs || '').split(','), local = Date.now() - (Number(x.tz) || 0) * 6e4;
+    const day = Math.floor((local - 4 * 36e5) / 864e5), min = Math.floor((((local % 864e5) + 864e5) % 864e5) / 6e4), played = int(p.last_day) >= day, streak = int(p.streak);
+    const rm = Number(x.remind), upd = {};
+    if (prefs.includes('remind') && rm >= 0 && min >= rm && min < rm + 120 && int(x.last_remind) !== day && !played) {
+      const body = streak > 1 ? `Keep your ${streak}-day streak going with a quick lesson.` : 'A few minutes in God’s Word today. Barley is waiting!';
+      sent += await pushTo(K, x.pid, 'remind', 'Time for today’s lesson', body); upd.last_remind = day }
+    if (prefs.includes('streak') && streak > 0 && !played && min >= 21 * 60 && int(x.last_save) !== day && !(rm >= 20 * 60 && int(x.last_remind) === day)) {
+      sent += await pushTo(K, x.pid, 'streak', `Save your ${streak}-day streak`, 'One lesson before 4am keeps it alive.'); upd.last_save = day }
+    if (Object.keys(upd).length) await K.ds.table('PushSubs').updateRow({ ROWID: x.ROWID, ...upd });
+  }
+  return send(res, 200, { ok: true, subs: subs.length, sent });
+}
+
 module.exports = (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end() }
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST only' });
@@ -37,12 +91,14 @@ module.exports = (req, res) => {
   req.on('data', c => { raw += c; if (raw.length > 20000) req.destroy() });
   req.on('end', async () => {
     let b; try { b = JSON.parse(raw || '{}') } catch (e) { return send(res, 400, { ok: false, error: 'Bad JSON' }) }
+    if (b.action === 'cron') { try { return await cron(req, res, b) } catch (e) { return send(res, 500, { ok: false, error: String(e.message || e) }) } }
     let uid;
     try { const u = await catalyst.initialize(req).userManagement().getCurrentUser(); uid = u && String(u.user_id) } catch (e) { uid = null }
     if (!uid) return send(res, 401, { ok: false, error: 'Sign in to use friends' });
     if (!okPid(b.pid) || !b.pid.startsWith(uid + ':')) return send(res, 403, { ok: false, error: 'Not your profile' });
     const app = catalyst.initialize(req, { scope: 'admin' }), ds = app.datastore(), zcql = app.zcql();
     const Q = async (sql, t) => rowsOf(await zcql.executeZCQLQuery(sql), t);
+    const K = { ds, Q }, myName = async () => { const p = await player(b.pid); return p ? p.name : 'A friend' };
     const me = b.pid;
     const player = async pid => (await Q(`SELECT * FROM Players WHERE pid = ${q(pid)}`, 'Players'))[0];
     const links = async () => Q(`SELECT ROWID, a_pid, b_pid, status FROM Friends WHERE a_pid = ${q(me)} OR b_pid = ${q(me)} LIMIT 300`, 'Friends');
@@ -92,10 +148,11 @@ module.exports = (req, res) => {
           const all = await links(), l = all.find(x => x.a_pid === them.pid || x.b_pid === them.pid);
           if (l && l.status === 'blocked') return send(res, 404, { ok: false, error: 'No one has that friend code' });
           if (l && l.status === 'friends') return send(res, 200, { ok: true, status: 'friends', name: them.name });
-          if (l && l.b_pid === me) { await ds.table('Friends').updateRow({ ROWID: l.ROWID, status: 'friends' }); return send(res, 200, { ok: true, status: 'friends', name: them.name }) }
+          if (l && l.b_pid === me) { await ds.table('Friends').updateRow({ ROWID: l.ROWID, status: 'friends' }); await within(pushTo(K, them.pid, 'friends', 'New friend on Glean', `${await myName()} accepted your friend request.`), 4000); return send(res, 200, { ok: true, status: 'friends', name: them.name }) }
           if (l) return send(res, 200, { ok: true, status: 'sent', name: them.name });
           if (all.filter(x => x.status === 'friends').length >= MAX_FRIENDS) return send(res, 400, { ok: false, error: `You can have up to ${MAX_FRIENDS} friends` });
           await ds.table('Friends').insertRow({ a_pid: me, b_pid: them.pid, status: 'pending' });
+          await within(pushTo(K, them.pid, 'friends', 'New friend request', `${await myName()} wants to be friends on Glean.`), 4000);
           return send(res, 200, { ok: true, status: 'sent', name: them.name });
         }
         case 'respond': {
@@ -140,6 +197,7 @@ module.exports = (req, res) => {
           const open = await Q(`SELECT ROWID FROM Nudges WHERE from_pid = ${q(me)} AND to_pid = ${q(b.to)} AND seen = false LIMIT 10`, 'Nudges');
           if (open.length >= 3) return send(res, 429, { ok: false, error: 'They haven’t seen your last ones yet' });
           await ds.table('Nudges').insertRow({ from_pid: me, to_pid: b.to, kind: b.kind, seen: false });
+          await within(pushTo(K, b.to, 'cheer', 'Encouragement from a friend', `${await myName()} ${CHEER[b.kind] || 'cheered you on'}`), 4000);
           return send(res, 200, { ok: true });
         }
         case 'seen': {
@@ -149,6 +207,24 @@ module.exports = (req, res) => {
           if (mineIds.size) await ds.table('Nudges').updateRows([...mineIds].map(id => ({ ROWID: id, seen: true })));
           return send(res, 200, { ok: true });
         }
+        /* ---- phone notifications ---- */
+        case 'push_key': return send(res, 200, { ok: true, key: (await vapid(K)).pub });
+        case 'push_save': {
+          const sb = b.sub || {}, ep = String(sb.endpoint || '');
+          if (!/^https:\/\//.test(ep) || ep.length > 1000 || !sb.keys || typeof sb.keys.p256dh !== 'string' || typeof sb.keys.auth !== 'string') return send(res, 400, { ok: false, error: 'Bad subscription' });
+          const prefs = (Array.isArray(b.prefs) ? b.prefs : []).filter(k => PUSH_KINDS.includes(k)).join(',');
+          const row = { pid: me, endpoint: hashEp(ep), sub: JSON.stringify({ endpoint: ep, keys: { p256dh: sb.keys.p256dh.slice(0, 200), auth: sb.keys.auth.slice(0, 100) } }), prefs,
+            remind: Number.isInteger(b.remind) && b.remind >= 0 && b.remind < 1440 ? b.remind : -1, tz: Math.max(-900, Math.min(900, Math.round(+b.tz || 0))) };
+          const cur = (await Q(`SELECT ROWID FROM PushSubs WHERE endpoint = ${q(row.endpoint)}`, 'PushSubs'))[0];
+          if (cur) await ds.table('PushSubs').updateRow({ ROWID: cur.ROWID, ...row }); else await ds.table('PushSubs').insertRow(row);
+          return send(res, 200, { ok: true });
+        }
+        case 'push_off': {
+          const rows = await Q(`SELECT ROWID FROM PushSubs WHERE pid = ${q(me)} AND endpoint = ${q(hashEp(b.endpoint || ''))}`, 'PushSubs');
+          for (const r of rows) await ds.table('PushSubs').deleteRow(r.ROWID);
+          return send(res, 200, { ok: true });
+        }
+        case 'push_test': return send(res, 200, { ok: true, sent: await within(pushTo(K, me, 'test', 'Notifications are on', 'This is how Glean will reach you. Hee-haw!'), 6000) || 0 });
         /* ---- Sword Drill duels: same questions for both, the challenger plays first, 3 days to answer ---- */
         case 'duel_send': {
           if (!okPid(b.to) || b.to === me) return send(res, 400, { ok: false, error: 'Bad opponent' });
@@ -157,6 +233,7 @@ module.exports = (req, res) => {
           if (open.filter(d => ageMs(d) < DUEL_MS).length >= 3) return send(res, 429, { ok: false, error: 'They have 3 of your challenges waiting already' });
           const seed = int(b.seed, 2e9); if (!seed || Math.abs(Date.now() / 1000 - seed) > 864e2 * 2) return send(res, 400, { ok: false, error: 'Check your device’s date and time, then try again' });
           const r = await ds.table('Duels').insertRow({ from_pid: me, to_pid: b.to, seed, from_score: int(b.score, 500), status: 'open', from_seen: false });
+          await within(pushTo(K, b.to, 'duels', 'Sword Drill challenge!', `${await myName()} scored ${int(b.score, 500)}. You have 3 days to beat it.`), 4000);
           return send(res, 200, { ok: true, id: String(r.ROWID) });
         }
         case 'duel_list': {
@@ -182,6 +259,7 @@ module.exports = (req, res) => {
           if (d.status !== 'open' || ageMs(d) >= DUEL_MS) return send(res, 410, { ok: false, error: 'That challenge has ended' });
           if (b.action === 'duel_decline') { await ds.table('Duels').updateRow({ ROWID: id, status: 'declined' }); return send(res, 200, { ok: true }) }
           const sc = int(b.score, 500); await ds.table('Duels').updateRow({ ROWID: id, status: 'done', to_score: sc });
+          { const fs = int(d.from_score); await within(pushTo(K, d.from_pid, 'duels', fs > sc ? 'You won your duel!' : fs === sc ? 'Your duel was a tie' : 'Your duel is over', `${await myName()} scored ${sc} against your ${fs}.`), 4000) }
           return send(res, 200, { ok: true, theirs: int(d.from_score), mine: sc });
         }
         case 'duel_seen': {

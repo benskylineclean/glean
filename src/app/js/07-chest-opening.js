@@ -379,12 +379,12 @@ function streakPage(){
   const isRest=d=>S.restDay!=null&&weekday(d)===S.restDay;
   const live=d=>act.has(d)||gr.has(d);
   const isOn=d=>live(d)||(isRest(d)&&live(d-1)&&live(d+1));
-  const monthDays=()=>{const a=dayNum(new Date(y,m,1).getTime()),n=new Date(y,m+1,0).getDate();let c=0;for(let k=0;k<n;k++)if(act.has(a+k))c++;return c};
+  const monthDays=()=>{const a=dayNum(new Date(y,m,1,12).getTime()),n=new Date(y,m+1,0).getDate();let c=0;for(let k=0;k<n;k++)if(act.has(a+k))c++;return c};
   const next=STREAK_MILES.find(x=>x>S.streak)||S.streak+100,prev=[...STREAK_MILES].reverse().find(x=>x<=S.streak)||0;
   const studiedToday=act.has(today);
   const line=!S.streak?"Every streak starts with day one. Let's do a lesson together!":studiedToday?pick([`${S.streak} days! I'm so proud I could hee-haw.`,'Done for today. See you tomorrow, same time, same donkey!',"Little by little, day by day. That's how faith grows."]):`Don't lose your ${S.streak}-day streak! One short lesson keeps it going.`;
   function cal(){
-    const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),lead=first.getDay(),d0=dayNum(first.getTime());
+    const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),lead=first.getDay(),d0=dayNum(new Date(y,m,1,12).getTime());
     const isThis=y===td.getFullYear()&&m===td.getMonth();
     let cells='';for(let i=0;i<lead;i++)cells+='<div class="sc empty"></div>';
     for(let k=1;k<=n;k++){const d=d0+k-1,col=(lead+k-1)%7,on=isOn(d);
