@@ -20,7 +20,7 @@ function lettersStep(it, body, kicker, enable) {
       <div class="lt-stages">${LETTER_STAGES.map((s, i) => `<i class="${i < stage ? 'done' : i === stage ? 'on' : ''}" title="${s[1]}"></i>`).join('')}<span>${label}</span></div>
       <div class="mem-verse" id="ltv"></div>
       <label class="label" for="ltk">Type the first letter of each word, then the reference (numbers in full)</label>
-      <input id="ltk" class="mem-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <textarea id="ltk" class="mem-input" rows="1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the first letter of each word"></textarea>
       <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="sub mscore" id="ltm" style="margin:0;font-weight:700"></span><button class="btn ghost small" id="lth" type="button">Show next word</button></div>
       <div id="ltmsg"></div>`;
     paint(); const inp = $('#ltk', body); setTimeout(() => inp.focus(), 60);

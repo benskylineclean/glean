@@ -188,7 +188,7 @@ function memRound(){
    <div class="q">${stage>=2?'Recite the verse and its reference':esc(v.ref)}</div>
    <div class="mem-verse" id="mv"></div>
    <label class="label" for="mk">Type the first letter of each word, then the reference (numbers in full)</label>
-   <input id="mk" class="mem-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+   <textarea id="mk" class="mem-input" rows="1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Type the first letter of each word"></textarea>
    <div class="row" style="justify-content:space-between"><span class="sub mscore" style="margin:0;font-weight:700" id="mmist">100% correct</span><button class="btn ghost small" id="mhint">Show next word</button></div></div>`;
   memPaint();const inp=$('#mk');setTimeout(()=>inp.focus(),60);
   inp.addEventListener('input',()=>{const val=inp.value;inp.value='';for(const ch of val)memKey(ch)});
