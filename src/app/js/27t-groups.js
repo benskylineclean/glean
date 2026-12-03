@@ -8,7 +8,6 @@
   const G = { data: undefined, loading: false, err: null, at: 0, pending: null, sent: '' };
   const okRef = r => typeof r === 'string' && r.length <= 40 && /^[1-3]?\s?[A-Za-z][A-Za-z ]{1,24} \d{1,3}:\d{1,3}([–-]\d{1,3})?$/.test(r);
   const verseOpts = () => Object.keys({ ...MEM_VERSES, ...VERSES }).filter(okRef).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  const pick = (...refs) => refs.find(r => verseOpts().includes(r)) || verseOpts()[0];
   // a verse you have learned to the end counts as memorized even when it is due for review
   const myStatus = ref => { const r = ref && S.mem[ref]; return !r ? 'new' : r.s >= MEM_DONE ? 'memorized' : 'learning' };
   const ST_LABEL = { memorized: 'Memorized', learning: 'Learning', due: 'Learning', new: 'Not started' };
@@ -57,14 +56,53 @@
     if (G.pending) { $('#gcode').value = G.pending; G.pending = null; setTimeout(join, 200) }
     const gs = $('#gstart'); if (gs) gs.onclick = startSheet;
   }
-  function verseSelect(id, sel) { return `<select class="field" id="${id}">${verseOpts().map(r => `<option ${r === sel ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` }
+  /* ---- picking a verse: search by reference, book or words, or tap a suggestion ---- */
+  const SUGGEST = { week: ['Psalm 46:1', 'Joshua 1:9', 'Philippians 4:13', 'Isaiah 41:10', 'Matthew 11:28', 'Romans 8:28', 'Proverbs 3:5', 'John 14:27'],
+    goal: ['Psalm 23:1', 'John 3:16', 'Romans 3:23', 'Romans 6:23', 'Ephesians 2:8', 'Psalm 119:105', 'Romans 12:2', 'Galatians 5:22'] };
+  const bookOf = r => r.replace(/ \d+:.*$/, '');
+  const bookIdx = b => { const n = { Psalm: 'Psalms', 'Song of Solomon': 'Song of Songs' }[b] || b; const i = (typeof BOOKS !== 'undefined' ? BOOKS : []).indexOf(n); return i < 0 ? 99 : i };
+  const refKey = r => { const m = r.match(/ (\d+):(\d+)/); return bookIdx(bookOf(r)) * 1e6 + (m ? +m[1] * 1000 + +m[2] : 0) };
+  const bibleOrder = list => list.slice().sort((a, b) => refKey(a) - refKey(b));
+  function pickVerse({ title, sub, current, which, extra, onPick }) {
+    const all = bibleOrder(verseOpts()), sug = SUGGEST[which].filter(r => all.includes(r) && r !== current);
+    const row = r => `<button class="vp-row ${r === current ? 'on' : ''}" data-ref="${esc(r)}"><b>${esc(r)}</b><span>${esc(memText(r))}</span></button>`;
+    const list = q => { q = q.trim().toLowerCase();
+      const hits = q ? all.filter(r => r.toLowerCase().includes(q) || memText(r).toLowerCase().includes(q)) : all;
+      if (!hits.length) return `<p class="sub" style="margin:12px 4px">No verses match “${esc(q)}”. Try a book name like “Psalm” or a word like “peace”.</p>`;
+      if (q) return hits.map(row).join('');
+      let last = '', out = ''; for (const r of hits) { const b = bookOf(r); if (b !== last) { out += `<span class="vp-book">${esc(b)}</span>`; last = b } out += row(r) } return out };
+    sheet(`<h2 style="margin:0">${esc(title)}</h2>${sub ? `<p class="sub" style="margin:4px 0 0">${sub}</p>` : ''}
+      ${current ? `<p class="sub" style="margin:8px 0 0">Now: <b>${esc(current)}</b></p>` : ''}
+      <input class="field vp-q" id="vpQ" type="search" placeholder="Search a book, verse or word (e.g. peace)" autocomplete="off" enterkeyhint="search">
+      ${sug.length ? `<div class="vp-sug" id="vpSug"><span class="label" style="width:100%;margin:0">Suggested</span>${sug.map(r => `<button class="fr-pre" data-ref="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+      ${extra || ''}<div class="vp-list" id="vpList">${list('')}</div>
+      <div class="list" style="margin-top:10px"><button class="btn ghost block" data-close>${current ? 'Keep the current verse' : 'Choose later'}</button></div>`, s => {
+      s.querySelector('.sheet') && s.querySelector('.sheet').classList.add('vp-sheet');
+      const bind = () => $$('[data-ref]', s).forEach(b => b.onclick = () => { SFX.tap(); onPick(b.dataset.ref) });
+      $('#vpQ', s).oninput = e => { const q = e.target.value; $('#vpList', s).innerHTML = list(q); const sg = $('#vpSug', s); if (sg) sg.hidden = !!q.trim(); bind() };
+      bind(); const x = $('[data-extra]', s); if (x) x.onclick = () => onPick(x.dataset.extra);
+    });
+  }
+  // the leader picks the verse of the week, and right after creating a group, the shared memory goal too
+  function chooseVerse(which, setup) {
+    const g = G.data; if (!g || !g.leader) return;
+    const week = which === 'week';
+    pickVerse({ which, current: week ? g.week : g.goal,
+      title: setup ? (week ? 'Pick the verse of the week' : 'Pick a verse to memorize together') : (week ? 'Verse of the week' : 'Group memory goal'),
+      sub: week ? 'Everyone sees it at the top of the group this week.' : 'Everyone works on it, and the group sees who has memorized it.',
+      extra: !week && g.week ? `<button class="btn small ghost" data-extra="${esc(g.week)}" style="margin:8px 0 0">Same as the verse of the week (${esc(g.week)})</button>` : '',
+      onPick: async ref => { closeSheet();
+        try { const r = await GSOC.soc('group_update', week ? { week: ref } : { goal: ref }); G.data = r.group; SFX.correct(); render();
+          if (setup && week && !G.data.goal) setTimeout(() => chooseVerse('goal', true), 350);
+          else toast(setup ? 'All set! Now share the code with your group.' : `${ref} is set for everyone.`) }
+        catch (e) { toast(e.message) } } });
+  }
   function startSheet() {
     sheet(`<h2>Start a group</h2>
       <div class="seg" role="tablist" style="margin:10px 0"><button class="on" data-k="church">Church or small group</button><button data-k="family">Family</button></div>
       <label class="label" for="sgName">Group name</label><input class="field" id="sgName" maxlength="100" placeholder="Grace Church · Tuesday Group" autocomplete="off">
       <label class="label" for="sgSeries">Sermon series or theme (optional)</label><input class="field" id="sgSeries" maxlength="150" autocomplete="off">
-      <label class="label" for="sgWeek">Verse of the week</label>${verseSelect('sgWeek', pick('Psalm 46:1', 'John 3:16'))}
-      <label class="label" for="sgGoal">Memory goal for everyone</label>${verseSelect('sgGoal', pick('Psalm 23:1–3', 'Psalm 23:1', 'Philippians 4:13', 'John 3:16'))}
+      <p class="sub" style="margin:8px 0 0">Next you’ll pick the verse of the week and a verse for everyone to memorize.</p>
       <p class="sub" id="sgErr" style="color:var(--coral-d);margin:6px 0 0" hidden></p>
       <div class="list" style="margin-top:12px"><button class="btn block" id="sgGo">Start group</button><button class="btn ghost block" data-close>Cancel</button></div>`, s => {
       let kind = 'church';
@@ -73,8 +111,9 @@
       $('#sgGo', s).onclick = async () => { const name = $('#sgName', s).value.trim(), er = $('#sgErr', s);
         if (name.length < 3) { er.hidden = false; er.textContent = 'Give your group a name.'; return }
         $('#sgGo', s).disabled = true;
-        try { const r = await GSOC.soc('group_create', { name, kind, series: $('#sgSeries', s).value, week: $('#sgWeek', s).value, goal: $('#sgGoal', s).value });
-          G.data = r.group; closeSheet(); SFX.fanfare(); confetti(['#4AAEF0', '#FFFFFF', '#F3B12B'], { n: 110, star: true }); render(); toast('Your group is ready. Share the code!') }
+        try { const r = await GSOC.soc('group_create', { name, kind, series: $('#sgSeries', s).value });
+          G.data = r.group; closeSheet(); SFX.fanfare(); confetti(['#4AAEF0', '#FFFFFF', '#F3B12B'], { n: 110, star: true }); render();
+          setTimeout(() => chooseVerse('week', true), 500) }
         catch (e) { $('#sgGo', s).disabled = false; er.hidden = false; er.textContent = e.message } };
     });
   }
@@ -83,11 +122,13 @@
   function groupScreen(m, g) {
     const rows = g.members, memd = rows.filter(r => r.goal_st === 'memorized').length, mine = myStatus(g.goal), wk = g.week;
     m.innerHTML = `<h1 class="h-sec">${esc(g.name)}</h1><p class="sub">${g.kind === 'family' ? 'Family' : 'Group'} code <b>${esc(g.code)}</b> · ${rows.length} member${rows.length === 1 ? '' : 's'}</p>
-      ${wk ? `<div class="panel" style="margin-bottom:12px"><span class="label">This week${g.series ? ' · ' + esc(g.series) : ''}</span><div class="mref2" style="margin-top:4px">${esc(wk)}</div>
-        <p style="margin:4px 0 10px;color:var(--muted)">${esc(memText(wk))}</p><button class="btn block" id="gweek">${S.mem[wk] ? 'In your verses · open' : 'Add to my verses'}</button></div>` : ''}
-      ${g.goal ? `<div class="panel" style="margin-bottom:12px"><span class="label">Group goal: memorize together</span><div class="mref2" style="margin-top:4px">${esc(g.goal)}</div>
+      ${wk ? `<div class="panel" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:8px"><span class="label" style="margin:0">This week${g.series ? ' · ' + esc(g.series) : ''}</span>${g.leader ? '<button class="btn small ghost" data-pick="week">Change</button>' : ''}</div><div class="mref2" style="margin-top:4px">${esc(wk)}</div>
+        <p style="margin:4px 0 10px;color:var(--muted)">${esc(memText(wk))}</p><button class="btn block" id="gweek">${S.mem[wk] ? 'In your verses · open' : 'Add to my verses'}</button></div>`
+        : `<div class="panel" style="margin-bottom:12px"><span class="label">This week${g.series ? ' · ' + esc(g.series) : ''}</span>${g.leader ? `<p class="sub" style="margin:4px 0 10px">Pick a verse for everyone to read and learn this week.</p><button class="btn block" data-pick="week">Choose the verse of the week</button>` : `<p class="sub" style="margin:4px 0 0">Your leader hasn’t picked this week’s verse yet.</p>`}</div>`}
+      ${g.goal ? `<div class="panel" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;gap:8px"><span class="label" style="margin:0">Group goal: memorize together</span>${g.leader ? '<button class="btn small ghost" data-pick="goal">Change</button>' : ''}</div><div class="mref2" style="margin-top:4px">${esc(g.goal)}</div>
         <div class="xpbar" style="margin:8px 0"><i style="width:${rows.length ? memd / rows.length * 100 : 0}%;background:var(--gold)"></i></div><small style="color:var(--muted);font-weight:700">${memd} of ${rows.length} have memorized it</small>
-        ${mine === 'new' ? `<button class="btn gold block" id="ggoal" style="margin-top:10px">Start memorizing ${esc(g.goal)}</button>` : ''}</div>` : ''}
+        ${mine === 'new' ? `<button class="btn gold block" id="ggoal" style="margin-top:10px">Start memorizing ${esc(g.goal)}</button>` : ''}</div>`
+        : `<div class="panel" style="margin-bottom:12px"><span class="label">Group goal: memorize together</span>${g.leader ? `<p class="sub" style="margin:4px 0 10px">Pick one verse the whole group memorizes. You’ll see who has it down.</p><button class="btn gold block" data-pick="goal">Choose the memory goal</button>` : `<p class="sub" style="margin:4px 0 0">Your leader hasn’t picked a memory goal yet.</p>`}</div>`}
       <div class="panel" style="margin-bottom:12px;padding:8px"><span class="label" style="display:block;margin:6px 8px 4px">Members · tap to cheer someone on</span>
         ${rows.map(r => `<button class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-gm="${esc(r.pid)}"`}>${r.me ? GSOC.myPortrait(36) : GSOC.friendPortrait(r, 36)}
           <b>${esc(r.me ? 'You' : r.name)}${r.role === 'leader' ? ' <small class="chip-s">Leader</small>' : ''}</b><span class="chip-s st-${r.goal_st}">${ST_LABEL[r.goal_st] || 'Not started'}</span></button>`).join('')}</div>
@@ -96,16 +137,16 @@
       ${g.leader ? `<div class="panel list" style="margin-bottom:12px"><span class="label">Leader tools</span>
         <label class="label" for="lName">Group name</label><input class="field" id="lName" value="${esc(g.name)}" maxlength="100">
         <label class="label" for="lSeries">Sermon series or theme</label><input class="field" id="lSeries" value="${esc(g.series)}" maxlength="150">
-        <label class="label" for="lWeek">Verse of the week</label>${verseSelect('lWeek', g.week)}
-        <label class="label" for="lGoal">Group memory goal</label>${verseSelect('lGoal', g.goal)}
-        <button class="btn block" id="lSave">Save for everyone</button></div>` : ''}
+        <button class="btn block" id="lSave">Save name and theme</button>
+        <p class="sub" style="margin:0;font-size:13px">Change the verses with the Change buttons on their cards above.</p></div>` : ''}
       <button class="btn ghost block" id="gLeave">Leave ${g.kind === 'family' ? 'family group' : 'group'}</button>`;
     const gw = $('#gweek'); if (gw) gw.onclick = () => addChurchVerse(wk);
     const gg = $('#ggoal'); if (gg) gg.onclick = () => addChurchVerse(g.goal);
     $$('[data-gm]').forEach(b => b.onclick = () => memberSheet(b.dataset.gm));
+    $$('[data-pick]').forEach(b => b.onclick = () => { SFX.tap(); chooseVerse(b.dataset.pick) });
     $('#gShare').onclick = () => share(g);
     const ls = $('#lSave'); if (ls) ls.onclick = async () => { ls.disabled = true;
-      try { const r = await GSOC.soc('group_update', { name: $('#lName').value, series: $('#lSeries').value, week: $('#lWeek').value, goal: $('#lGoal').value });
+      try { const r = await GSOC.soc('group_update', { name: $('#lName').value, series: $('#lSeries').value });
         G.data = r.group; SFX.correct(); render(); toast('Saved. Everyone in the group sees it now.') } catch (e) { ls.disabled = false; toast(e.message) } };
     $('#gLeave').onclick = () => sheet(`<h2>Leave ${esc(g.name)}?</h2><p class="sub">Your verses and progress stay. You can rejoin with the code.${g.leader && rows.length > 1 ? ' The next longest member becomes the leader.' : ''}</p>
       <div class="list"><button class="btn coral block" id="gl2">Leave</button><button class="btn ghost block" data-close>Cancel</button></div>`, s => {
