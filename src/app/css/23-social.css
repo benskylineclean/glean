@@ -41,3 +41,6 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
 .fr-rec-row b{display:block;font-size:20px}.fr-rec-row small{color:var(--muted);font-weight:700;font-size:12px}
 .fr-prize{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px;border-radius:14px;background:color-mix(in srgb,#F3B12B 18%,var(--surface));color:var(--ink)}
 .fr-prize svg{width:22px;height:22px;color:#F3B12B}.fr-prize b{font-size:18px}.fr-prize small{width:100%;text-align:center;color:var(--muted);font-weight:700}
+/* group weekly goal */
+.team-n{font-size:24px}.team-n small{font-size:14px;color:var(--muted);font-weight:700}
+.panel.team.done{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface))}

@@ -11,6 +11,29 @@
   // a verse you have learned to the end counts as memorized even when it is due for review
   const myStatus = ref => { const r = ref && S.mem[ref]; return !r ? 'new' : r.s >= MEM_DONE ? 'memorized' : 'learning' };
   const ST_LABEL = { memorized: 'Memorized', learning: 'Learning', due: 'Learning', new: 'Not started' };
+  /* ---- the group's shared weekly goal: 100 XP for each member, together ---- */
+  const PER = 100, GOAL_PRIZE = 50;
+  const xpIn = (m, k) => m.week_key === k ? m.week_xp : m.prev_key === k ? m.prev_xp : 0;
+  function teamWeek(g, k) {
+    const cur = k === GSOC.weekKey(), last = S.lastWeek && S.lastWeek.key === k ? S.lastWeek.xp : 0;
+    const parts = g.members.map(m => ({ name: m.me ? 'You' : m.name, me: m.me, x: m.me ? (GSOC.soc$().hide ? 0 : cur ? (S.weekXp || 0) : last) : xpIn(m, k) }));
+    const total = parts.reduce((t, p) => t + p.x, 0), target = Math.max(PER, PER * g.members.length);
+    return { parts, total, target, done: total >= target };
+  }
+  const paidKey = (g, k) => `${g.id}:${k}`;
+  function teamHTML(g) {
+    const wk = GSOC.weekKey(), T = teamWeek(g, wk), L = teamWeek(g, wk - 7), paid = S.grpPaid || {};
+    const lastOwed = L.done && !paid[paidKey(g, wk - 7)], nowOwed = T.done && !paid[paidKey(g, wk)];
+    const top = T.parts.filter(p => p.x > 0).sort((a, b) => b.x - a.x).slice(0, 3);
+    const left = 7 - (dayNum(now()) - wk);
+    return `<div class="panel team ${T.done ? 'done' : ''}" style="margin-bottom:12px"><span class="label">This week together</span>
+      <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px"><b class="team-n">${T.total} <small>/ ${T.target} XP</small></b><small style="color:var(--muted);font-weight:700">${T.done ? 'Goal reached!' : left <= 1 ? 'Ends tonight' : `${left} days left`}</small></div>
+      <div class="xpbar" style="margin:8px 0"><i style="width:${Math.min(100, T.total / T.target * 100)}%;background:var(--primary)"></i></div>
+      <small style="color:var(--muted);font-weight:700">${T.done ? `Everyone gets ${GOAL_PRIZE} talents.` : `${PER} XP for each member. Reach it together and everyone gets ${GOAL_PRIZE} talents.`}</small>
+      ${top.length ? `<p class="sub" style="margin:8px 0 0;font-size:13px">Leading the way: ${top.map(p => `${esc(p.name)} (${p.x})`).join(', ')}</p>` : ''}
+      ${nowOwed ? `<button class="btn gold block" data-claim-team="${wk}" style="margin-top:10px">Claim ${GOAL_PRIZE} talents</button>` : ''}
+      ${lastOwed ? `<button class="btn gold block" data-claim-team="${wk - 7}" style="margin-top:10px">Last week you reached your goal! Claim ${GOAL_PRIZE} talents</button>` : ''}</div>`;
+  }
   const myStats = g => ({ week: myStatus(g.week), goal: myStatus(g.goal) });
 
   async function load(quiet) {
@@ -129,6 +152,7 @@
         <div class="xpbar" style="margin:8px 0"><i style="width:${rows.length ? memd / rows.length * 100 : 0}%;background:var(--gold)"></i></div><small style="color:var(--muted);font-weight:700">${memd} of ${rows.length} have memorized it</small>
         ${mine === 'new' ? `<button class="btn gold block" id="ggoal" style="margin-top:10px">Start memorizing ${esc(g.goal)}</button>` : ''}</div>`
         : `<div class="panel" style="margin-bottom:12px"><span class="label">Group goal: memorize together</span>${g.leader ? `<p class="sub" style="margin:4px 0 10px">Pick one verse the whole group memorizes. You’ll see who has it down.</p><button class="btn gold block" data-pick="goal">Choose the memory goal</button>` : `<p class="sub" style="margin:4px 0 0">Your leader hasn’t picked a memory goal yet.</p>`}</div>`}
+      ${teamHTML(g)}
       <div class="panel" style="margin-bottom:12px;padding:8px"><span class="label" style="display:block;margin:6px 8px 4px">Members · tap to cheer someone on</span>
         ${rows.map(r => `<button class="lb-row fr-row ${r.me ? 'me' : ''}" ${r.me ? '' : `data-gm="${esc(r.pid)}"`}>${r.me ? GSOC.myPortrait(36) : GSOC.friendPortrait(r, 36)}
           <b>${esc(r.me ? 'You' : r.name)}${r.role === 'leader' ? ' <small class="chip-s">Leader</small>' : ''}</b><span class="chip-s st-${r.goal_st}">${ST_LABEL[r.goal_st] || 'Not started'}</span></button>`).join('')}</div>
@@ -144,6 +168,12 @@
     const gg = $('#ggoal'); if (gg) gg.onclick = () => addChurchVerse(g.goal);
     $$('[data-gm]').forEach(b => b.onclick = () => memberSheet(b.dataset.gm));
     $$('[data-pick]').forEach(b => b.onclick = () => { SFX.tap(); chooseVerse(b.dataset.pick) });
+    $$('[data-claim-team]').forEach(b => b.onclick = () => { const k = +b.dataset.claimTeam, key = paidKey(g, k);
+      S.grpPaid = S.grpPaid || {}; if (S.grpPaid[key] || !teamWeek(g, k).done) return;
+      S.grpPaid[key] = Date.now(); S.gems += GOAL_PRIZE;
+      // keep only the last few weeks of claims
+      S.grpPaid = Object.fromEntries(Object.entries(S.grpPaid).filter(([x]) => +x.split(':')[1] >= GSOC.weekKey() - 28));
+      save(); SFX.fanfare(); confetti(['#4AAEF0', '#FFFFFF', '#F3B12B'], { n: 120, star: true }); render(); toast(`+${GOAL_PRIZE} talents. Well done, ${g.kind === 'family' ? 'family' : 'everyone'}!`) });
     $('#gShare').onclick = () => share(g);
     const ls = $('#lSave'); if (ls) ls.onclick = async () => { ls.disabled = true;
       try { const r = await GSOC.soc('group_update', { name: $('#lName').value, series: $('#lSeries').value });
