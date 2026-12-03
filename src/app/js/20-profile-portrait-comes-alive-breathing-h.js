@@ -16,8 +16,8 @@ function livePortrait(){const fig=$('#main .ph .ph-fig');if(!fig)return;const sv
 addEventListener('scroll',()=>{const j=$('.joke-pop');if(j&&Math.abs(scrollY-(+j.dataset.y||0))>24)j.remove()},{passive:true});
 /* challenge icons always start below the pinned header + act banner */
 function syncRail(){const t=$('.top'),w=$('.lbar-wrap'),root=document.documentElement;if(t)root.style.setProperty('--hdr',t.offsetHeight+'px');if(w)root.style.setProperty('--lbar',w.offsetHeight+'px');
-  const r=$('.drail');if(r&&w){const b=w.getBoundingClientRect().bottom;if(b>0)r.style.top=Math.round(b+12)+'px'}}
-addEventListener('scroll',()=>{const r=$('.drail'),w=$('.lbar-wrap');if(r&&w&&scrollY<40){const b=w.getBoundingClientRect().bottom;if(b>0)r.style.top=Math.round(b+12)+'px'}},{passive:true});
+  /* pinned once below the stuck banner; never moved on scroll, so the iPhone pull-down bounce can't make it bob */
+  const r=$('.drail');if(r&&t&&w)r.style.top=Math.round(t.offsetHeight+w.offsetHeight+12)+'px'}
 {const rr=render;render=function(){const r=rr.apply(this,arguments);try{syncRail();setTimeout(syncRail,300);setTimeout(syncRail,1500)}catch(e){}return r}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncRail);addEventListener('resize',syncRail);
 /* ============ REVIEW LESSONS: a review after every two lessons and at the end of each unit, built from past questions ============ */
