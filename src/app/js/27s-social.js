@@ -28,7 +28,7 @@
   { const r0 = render; render = function () { try { weekRoll() } catch (e) {} return r0.apply(this, arguments) } }
 
   /* ---- talking to the server ---- */
-  const SOC = { data: null, loading: false, err: null, pending: null, pushT: 0 };
+  const SOC = { data: null, loading: false, err: null, pending: null, pushT: 0, at: 0 };
   const soc$ = () => { S.social = S.social || {}; return S.social };
   const myPid = () => ACCT.user && ACCT.user.id ? `${ACCT.user.id}:${famMe().id}` : null;
   const isKid = () => S.learner === 'kid';
@@ -46,7 +46,7 @@
   const meBody = () => ({ name: soc$().name, look: avOf(famMe()), kid: isKid(), stats: myStats() });
   async function refresh(quiet) {
     if (!myPid() || !soc$().name) return;
-    SOC.loading = true; SOC.err = null; if (!quiet) paint();
+    SOC.loading = true; SOC.err = null; SOC.at = Date.now(); if (!quiet) paint();
     try { await soc('me', meBody()); SOC.data = await soc('list'); soc$().code = SOC.data.me && SOC.data.me.code; save() }
     catch (e) { SOC.err = e.message }
     SOC.loading = false; paint();
@@ -140,7 +140,8 @@
       const si = $('#frSignIn'); if (si) si.onclick = () => openSignIn('in'); return }
     if (!soc$().name) { m.innerHTML = `<h1 class="h-sec">Friends League</h1>${nameHTML()}`; bindName(); return }
     m.innerHTML = friendsHTML(); bindFriends();
-    if (!SOC.data && !SOC.loading && !SOC.err) refresh(true);
+    // check for new requests and notes each time the tab opens (at most every 20 seconds)
+    if (!SOC.loading && (!SOC.data && !SOC.err || Date.now() - SOC.at > 20000)) refresh(true);
     if (SOC.pending && soc$().code) { const c = SOC.pending; SOC.pending = null; setTimeout(() => offerAdd(c), 200) }
   };
 
@@ -259,6 +260,8 @@
   // the account check finishes after the first paint: redraw the League once we know who is signed in
   { const ra0 = refreshAcctCard; let was = null; refreshAcctCard = function () { const r = ra0.apply(this, arguments);
     const now1 = ACCT.ready + ':' + !!ACCT.user; if (now1 !== was) { was = now1; paint() } return r } }
+  // coming back to the app: look for anything new
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && onTab && tab === 'league' && leagueView === 'league' && Date.now() - SOC.at > 20000) refresh(true) });
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }
