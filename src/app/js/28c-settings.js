@@ -25,7 +25,7 @@
     const tp = toolsPanel(m); if (tp) { const l = tp.previousElementSibling; if (l && l.classList.contains('label')) add(l); add(tp) }
     return out } }
 
-  const sw = (key, name, desc, on) => `<button class="row lrn-row set-row" data-set="${key}" role="switch" aria-checked="${on}"><span style="flex:1;text-align:left"><b>${name}</b><small>${desc}</small></span><span class="sw ${on ? 'on' : ''}"><i></i></span></button>`;
+  const sw = (key, name, desc, on) => `<button class="row lrn-row st-row" data-set="${key}" role="switch" aria-checked="${on}"><span style="flex:1;text-align:left"><b>${name}</b><small>${desc}</small></span><span class="sw ${on ? 'on' : ''}"><i></i></span></button>`;
 
   function organize() {
     const m = $('#main'); if (!m || $('.set-nav', m)) return;
