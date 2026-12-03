@@ -15,6 +15,10 @@ const safeLook = l => { if (!l || typeof l !== 'object' || Array.isArray(l)) ret
   for (const [k, v] of Object.entries(l).slice(0, 30)) { if (!/^[A-Za-z]{1,16}$/.test(k)) continue;
     if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) o[k] = v; else if (typeof v === 'string' && /^[#A-Za-z0-9_.-]{0,24}$/.test(v)) o[k] = v }
   return o };
+const cleanText = (s, n) => String(s || '').replace(/[^\p{L}\p{M}\p{N} .,'’&:!?()-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
+const okRef = r => typeof r === 'string' && r.length <= 40 && /^[1-3]?\s?[A-Za-z][A-Za-z ]{1,24} \d{1,3}:\d{1,3}([–-]\d{1,3})?$/.test(r);
+const ST = new Set(['new', 'learning', 'due', 'memorized']);
+const MAX_MEMBERS = 200;
 const q = s => "'" + String(s).replace(/'/g, "''") + "'";
 const rowsOf = (r, t) => (r || []).map(x => x[t] || x);
 const pub = p => { let look = null; try { look = p.look ? JSON.parse(p.look) : null } catch (e) {}
@@ -38,6 +42,15 @@ module.exports = (req, res) => {
     const player = async pid => (await Q(`SELECT * FROM Players WHERE pid = ${q(pid)}`, 'Players'))[0];
     const links = async () => Q(`SELECT ROWID, a_pid, b_pid, status FROM Friends WHERE a_pid = ${q(me)} OR b_pid = ${q(me)} LIMIT 300`, 'Friends');
     const linkWith = async other => (await links()).find(l => l.a_pid === other || l.b_pid === other);
+    const myMember = async () => (await Q(`SELECT ROWID, group_id, role, week_st, goal_st FROM GroupMembers WHERE pid = ${q(me)}`, 'GroupMembers'))[0];
+    const groupView = async gid => {
+      const g = (await Q(`SELECT ROWID, code, name, kind, series, week_ref, goal_ref, leader_pid FROM Groups WHERE ROWID = ${/^\d{1,25}$/.test(gid) ? gid : 0}`, 'Groups'))[0]; if (!g) return null;
+      const ms = await Q(`SELECT pid, role, week_st, goal_st FROM GroupMembers WHERE group_id = ${q(gid)} ORDER BY CREATEDTIME ASC LIMIT 300`, 'GroupMembers');
+      const ps = ms.length ? await Q(`SELECT * FROM Players WHERE pid IN (${ms.map(x => q(x.pid)).join(',')})`, 'Players') : [];
+      const by = Object.fromEntries(ps.map(p => [p.pid, pub(p)]));
+      return { id: String(g.ROWID), code: g.code, name: g.name, kind: g.kind || 'church', series: g.series || '', week: g.week_ref || '', goal: g.goal_ref || '', leader: g.leader_pid === me,
+        members: ms.filter(x => by[x.pid]).map(x => ({ ...by[x.pid], role: x.role, week_st: x.week_st || 'new', goal_st: x.goal_st || 'new', me: x.pid === me })) };
+    };
     try {
       switch (b.action) {
         case 'me': {
@@ -108,7 +121,10 @@ module.exports = (req, res) => {
         }
         case 'nudge': {
           if (!okPid(b.to) || !KINDS.has(b.kind)) return send(res, 400, { ok: false, error: 'Bad encouragement' });
-          const l = await linkWith(b.to); if (!l || l.status !== 'friends') return send(res, 403, { ok: false, error: 'You can only encourage friends' });
+          const l = await linkWith(b.to);
+          if (!l || l.status !== 'friends') { const g = await Q(`SELECT pid, group_id FROM GroupMembers WHERE pid = ${q(me)} OR pid = ${q(b.to)}`, 'GroupMembers');
+            const a = g.find(x => x.pid === me), c = g.find(x => x.pid === b.to);
+            if (!a || !c || a.group_id !== c.group_id || (l && l.status === 'blocked')) return send(res, 403, { ok: false, error: 'You can only encourage friends and your group' }) }
           const open = await Q(`SELECT ROWID FROM Nudges WHERE from_pid = ${q(me)} AND to_pid = ${q(b.to)} AND seen = false LIMIT 10`, 'Nudges');
           if (open.length >= 3) return send(res, 429, { ok: false, error: 'They haven’t seen your last ones yet' });
           await ds.table('Nudges').insertRow({ from_pid: me, to_pid: b.to, kind: b.kind, seen: false });
@@ -120,6 +136,69 @@ module.exports = (req, res) => {
           const mineIds = new Set((await Q(`SELECT ROWID FROM Nudges WHERE to_pid = ${q(me)} AND ROWID IN (${ids.join(',')})`, 'Nudges')).map(r => String(r.ROWID)));
           if (mineIds.size) await ds.table('Nudges').updateRows([...mineIds].map(id => ({ ROWID: id, seen: true })));
           return send(res, 200, { ok: true });
+        }
+        /* ---- church and family groups: one group per learner, joined by a private code ---- */
+        case 'group_get': {
+          const m = await myMember(); if (!m) return send(res, 200, { ok: true, group: null });
+          if (b.st && typeof b.st === 'object') { const w = ST.has(b.st.week) ? b.st.week : m.week_st, gl = ST.has(b.st.goal) ? b.st.goal : m.goal_st;
+            if (w !== m.week_st || gl !== m.goal_st) { await ds.table('GroupMembers').updateRow({ ROWID: m.ROWID, week_st: w, goal_st: gl }); m.week_st = w; m.goal_st = gl } }
+          return send(res, 200, { ok: true, group: await groupView(m.group_id) });
+        }
+        case 'group_create': {
+          if (!(await player(me))) return send(res, 400, { ok: false, error: 'Set up your friend name first' });
+          if (await myMember()) return send(res, 400, { ok: false, error: 'Leave your current group first' });
+          const name = cleanText(b.name, 50); if (name.length < 3) return send(res, 400, { ok: false, error: 'Give your group a name' });
+          const row = { name, kind: b.kind === 'family' ? 'family' : 'church', series: cleanText(b.series, 70), week_ref: okRef(b.week) ? b.week : '', goal_ref: okRef(b.goal) ? b.goal : '', leader_pid: me };
+          let g = null;
+          for (let i = 0; i < 6 && !g; i++) { const code = Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join('');
+            try { g = await ds.table('Groups').insertRow({ ...row, code }) } catch (e) { if (i === 5) throw e } }
+          await ds.table('GroupMembers').insertRow({ group_id: String(g.ROWID), pid: me, role: 'leader', week_st: 'new', goal_st: 'new' });
+          return send(res, 200, { ok: true, group: await groupView(String(g.ROWID)) });
+        }
+        case 'group_join': {
+          const code = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length !== 6) return send(res, 400, { ok: false, error: 'Group codes have 6 letters and numbers' });
+          if (!(await player(me))) return send(res, 400, { ok: false, error: 'Set up your friend name first' });
+          const g = (await Q(`SELECT ROWID, name FROM Groups WHERE code = ${q(code)}`, 'Groups'))[0];
+          if (!g) return send(res, 404, { ok: false, error: 'No group has that code' });
+          const m = await myMember();
+          if (m && m.group_id === String(g.ROWID)) return send(res, 200, { ok: true, group: await groupView(m.group_id) });
+          if (m) return send(res, 400, { ok: false, error: 'Leave your current group first' });
+          const n = await Q(`SELECT ROWID FROM GroupMembers WHERE group_id = ${q(String(g.ROWID))} LIMIT 300`, 'GroupMembers');
+          if (n.length >= MAX_MEMBERS) return send(res, 400, { ok: false, error: 'That group is full' });
+          await ds.table('GroupMembers').insertRow({ group_id: String(g.ROWID), pid: me, role: 'member', week_st: 'new', goal_st: 'new' });
+          return send(res, 200, { ok: true, group: await groupView(String(g.ROWID)) });
+        }
+        case 'group_update': {
+          const m = await myMember(); if (!m || m.role !== 'leader') return send(res, 403, { ok: false, error: 'Only the leader can change this' });
+          const up = { ROWID: m.group_id };
+          if (b.name != null) { const n = cleanText(b.name, 50); if (n.length >= 3) up.name = n }
+          if (b.series != null) up.series = cleanText(b.series, 70);
+          if (b.week != null && okRef(b.week)) up.week_ref = b.week;
+          if (b.goal != null && okRef(b.goal)) up.goal_ref = b.goal;
+          await ds.table('Groups').updateRow(up);
+          // a new verse starts everyone fresh on it
+          const reset = {}; if (up.week_ref) reset.week_st = 'new'; if (up.goal_ref) reset.goal_st = 'new';
+          if (Object.keys(reset).length) { const all = await Q(`SELECT ROWID FROM GroupMembers WHERE group_id = ${q(m.group_id)} LIMIT 300`, 'GroupMembers');
+            for (let i = 0; i < all.length; i += 100) await ds.table('GroupMembers').updateRows(all.slice(i, i + 100).map(r => ({ ROWID: r.ROWID, ...reset }))) }
+          return send(res, 200, { ok: true, group: await groupView(m.group_id) });
+        }
+        case 'group_leave': case 'group_remove': {
+          const m = await myMember(); if (!m) return send(res, 200, { ok: true, group: null });
+          let target = m;
+          if (b.action === 'group_remove') {
+            if (m.role !== 'leader') return send(res, 403, { ok: false, error: 'Only the leader can remove people' });
+            if (!okPid(b.other) || b.other === me) return send(res, 400, { ok: false, error: 'Bad member' });
+            target = (await Q(`SELECT ROWID, pid, role, group_id FROM GroupMembers WHERE pid = ${q(b.other)}`, 'GroupMembers'))[0];
+            if (!target || target.group_id !== m.group_id) return send(res, 404, { ok: false, error: 'They are not in your group' });
+          }
+          await ds.table('GroupMembers').deleteRow(target.ROWID);
+          if (target.role === 'leader') {   // the longest-standing member takes over; an empty group is removed
+            const rest = await Q(`SELECT ROWID, pid FROM GroupMembers WHERE group_id = ${q(m.group_id)} ORDER BY CREATEDTIME ASC LIMIT 1`, 'GroupMembers');
+            if (rest[0]) { await ds.table('GroupMembers').updateRow({ ROWID: rest[0].ROWID, role: 'leader' }); await ds.table('Groups').updateRow({ ROWID: m.group_id, leader_pid: rest[0].pid }) }
+            else await ds.table('Groups').deleteRow(m.group_id);
+          }
+          return send(res, 200, { ok: true, group: b.action === 'group_remove' ? await groupView(m.group_id) : null });
         }
         default: return send(res, 400, { ok: false, error: 'Unknown action' });
       }

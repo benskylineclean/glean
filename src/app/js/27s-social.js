@@ -268,6 +268,8 @@
   const liveCheck = gap => { if (document.visibilityState === 'visible' && ACCT.user && soc$().name && !SOC.loading && !ACCT.reloading && Date.now() - SOC.at > gap) refresh(true) };
   document.addEventListener('visibilitychange', () => liveCheck(20000));
   setInterval(() => liveCheck(110000), 120000);   // while the app stays open, look every 2 minutes
+  // shared with church and family groups (27t-groups.js)
+  window.GSOC = { soc, friendPortrait, myPortrait, grownUp, NUDGES, isKid, soc$, giftSheet, nameHTML, bindName, gateHTML, cleanCode, days };
   // switching to another family member on this device means a different friend list
   { const fs0 = famSwitch; famSwitch = function () { SOC.data = null; SOC.err = null; return fs0.apply(this, arguments) } }
 }
