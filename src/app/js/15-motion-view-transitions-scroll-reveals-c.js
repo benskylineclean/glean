@@ -151,7 +151,7 @@ bindPathPage=function(p){
   $('#trackBtn').onclick=()=>{SFX.tap();openWhere(p)};
   $$('.wm-ch[data-ch]').forEach(b=>b.onclick=()=>{SFX.tap();const c=b.dataset.ch;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
     if(!S.cards[c])return toast('Find this character’s card in a chest to meet them.');setTimeout(()=>openProfile(c),220)});
-  $$('.wm-ch[data-barley]').forEach(b=>b.onclick=()=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');SFX.heehaw()});
+  $$('.wm-ch[data-barley]').forEach(b=>b.onclick=()=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');SFX.bray?SFX.bray('tap'):SFX.heehaw()});
 };
 renderLearn=function(){if(!PATH_ORDER.includes(S.path))S.path='events';learnView=S.path;renderPathPage()};
 motionKey=function(){return [tab,(typeof SUB!=='undefined'&&SUB[tab])||''].join('|')};

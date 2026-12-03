@@ -175,6 +175,17 @@
   const guard = fn => (...a) => { if (!on()) return; try { fn(...a) } catch (e) {} };
   Object.keys(P).filter(k => k in SFX || k === 'switch').forEach(k => { if (k !== 'switch') SFX[k] = guard(P[k]) });
   SFX.tap = guard(P.tap);
+  // Barley's moods. 'tap' picks a different one each time; late at night he's sleepy
+  const BRAYS = { classic: P.heehaw, happy: P.brayHappy, curious: P.brayCurious, giggle: P.brayGiggle, sleepy: P.braySleepy };
+  let lastBray = '';
+  SFX.bray = guard(mood => {
+    let m = mood;
+    if (mood === 'tap') { const h = new Date().getHours(); if (h >= 21 || h < 6) m = 'sleepy';
+      else { const pool = ['classic', 'giggle', 'curious', 'happy'].filter(k => k !== lastBray); m = pool[Math.floor(Math.random() * pool.length)] } }
+    lastBray = m; (BRAYS[m] || P.heehaw)() });
+  // a little buzz with the sounds, as before (the vibration setting lives with Read aloud)
+  if (typeof HAP !== 'undefined') Object.entries({ tap: 'tap', correct: 'success', wrong: 'error', coin: 'coin', fanfare: 'fanfare', reveal: 'heavy', thunk: 'heavy', combo: 'combo', heehaw: 'bray', bray: 'bray', open: 'open' })
+    .forEach(([fn, k]) => { const f0 = SFX[fn]; if (typeof f0 === 'function') SFX[fn] = function () { try { HAP.play(k) } catch (e) {} return f0.apply(this, arguments) } });
   if (typeof SND !== 'undefined') SND.play = (n) => { if (!on()) return true; try { ({ click: P.tap, select: P.tap, open: P.sheetOpen, close: P.sheetClose, switch: () => P.switch(true), drop: P.drop }[n] || P.tap)() } catch (e) {} return true };
   if (typeof CELEB_SND !== 'undefined') Object.keys(C).forEach(k => { CELEB_SND[k] = guard(C[k]) });
   // warm up the instruments heard most, so the first tap and first right answer play instantly

@@ -56,7 +56,7 @@
 
   barley = function (cls = '', mood = 'happy') {
     const c = cls.split(' ');
-    if (mood === 'cheer' && (c.includes('pop-in') || c.includes('hop')) && Date.now() - lastBray > 4000) { lastBray = Date.now(); setTimeout(() => SFX.heehaw(), 350) }
+    if (mood === 'cheer' && (c.includes('pop-in') || c.includes('hop')) && Date.now() - lastBray > 4000) { lastBray = Date.now(); setTimeout(() => SFX.bray ? SFX.bray('happy') : SFX.heehaw(), 350) }
     const f = FACE[mood] || FACE.happy;
     return `<svg class="mascot bp m-${mood} ${cls}" viewBox="-35 0 241 241" aria-hidden="true">
     <ellipse class="d-shadow" cx="85" cy="234" rx="60" ry="7" fill="currentColor" opacity=".13"/>

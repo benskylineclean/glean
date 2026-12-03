@@ -3087,7 +3087,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="a1b3fe7 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="3adf76a 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -3230,7 +3230,7 @@ const dMane=`<g class="d-mane"><ellipse cx="62" cy="35" rx="5.5" ry="9" fill="va
 let lastBray=0;
 function barley(cls='',mood='happy'){
   const c=cls.split(' ');
-  if(mood==='cheer'&&(c.includes('pop-in')||c.includes('hop'))&&Date.now()-lastBray>4000){lastBray=Date.now();setTimeout(()=>SFX.heehaw(),350)}
+  if(mood==='cheer'&&(c.includes('pop-in')||c.includes('hop'))&&Date.now()-lastBray>4000){lastBray=Date.now();setTimeout(()=>SFX.bray?SFX.bray('happy'):SFX.heehaw(),350)}
   const straw=(mood==='happy'||mood==='proud')?`<g class="d-straw"><path d="M80 84Q94 79 110 70" stroke="#D9A43A" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="70" rx="3.8" ry="1.9" fill="#F3B12B" transform="rotate(-28 108 70)"/><ellipse cx="103" cy="73.5" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-48 103 73.5)"/><ellipse cx="103" cy="69" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-8 103 69)"/><ellipse cx="112" cy="66.5" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-50 112 66.5)"/></g>`:'';
   const hind=(x,k,side)=>`<g class="${k?'d-kick':'d-leg'} lg${x}"><ellipse cx="${side<0?47:93}" cy="117" rx="13" ry="12" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><ellipse cx="${side<0?41:99}" cy="130" rx="8.5" ry="4.6" fill="var(--d-mane)"/></g>`;
   const front=x=>`<g class="d-leg lg${x}"><rect x="${x}" y="110" width="10" height="21" rx="5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="${x}" y="125" width="10" height="7" rx="3.2" fill="var(--d-mane)"/></g>`;
@@ -3285,7 +3285,7 @@ function barleyJoke(m){
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.cf');if(!m)return;m.classList.remove('t-hop');void m.getBoundingClientRect();m.classList.add('t-hop');SFX.tap();setTimeout(()=>m.classList.remove('t-hop'),750)});
 /* Barley's antics: tap him for a hee-haw, and he does a random trick every few seconds */
 function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
-document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.bray?SFX.bray('tap'):SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
 setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-ears','t-heehaw','t-wink','t-kick']))},5200);
 
 /* ============ CHEST ============ */
@@ -11669,7 +11669,7 @@ bindPathPage=function(p){
   $('#trackBtn').onclick=()=>{SFX.tap();openWhere(p)};
   $$('.wm-ch[data-ch]').forEach(b=>b.onclick=()=>{SFX.tap();const c=b.dataset.ch;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
     if(!S.cards[c])return toast('Find this character’s card in a chest to meet them.');setTimeout(()=>openProfile(c),220)});
-  $$('.wm-ch[data-barley]').forEach(b=>b.onclick=()=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');SFX.heehaw()});
+  $$('.wm-ch[data-barley]').forEach(b=>b.onclick=()=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');SFX.bray?SFX.bray('tap'):SFX.heehaw()});
 };
 renderLearn=function(){if(!PATH_ORDER.includes(S.path))S.path='events';learnView=S.path;renderPathPage()};
 motionKey=function(){return [tab,(typeof SUB!=='undefined'&&SUB[tab])||''].join('|')};
@@ -12011,7 +12011,7 @@ function buddySetup(){
   const b=document.createElement('button');b.className='buddy'+(bx<50?' lft':'');b.setAttribute('aria-label','Barley');b.style.left=bx+'%';b.style.top=(y+18)+'px';
   b.innerHTML=`<span class="buddy-fig">${barley('mini-hop','happy')}</span><span class="wm-say buddy-say">${esc(lines[0])}</span>`;sb.appendChild(b);
   let i=0;const say=()=>{const s=b.querySelector('.buddy-say');s.textContent=lines[i++%lines.length];s.classList.remove('out','in');void s.offsetWidth;s.classList.add('in');clearTimeout(s._t);s._t=setTimeout(()=>{s.classList.remove('in');s.classList.add('out')},3800)};
-  b.onclick=()=>{SFX.heehaw&&SFX.heehaw();const f=b.querySelector('.buddy-fig');f.innerHTML=barley('hop','cheer');say();clearTimeout(b._r);b._r=setTimeout(()=>{f.innerHTML=barley('mini-hop','happy')},1600)};
+  b.onclick=()=>{SFX.bray?SFX.bray('tap'):SFX.heehaw();const f=b.querySelector('.buddy-fig');f.innerHTML=barley('hop','cheer');say();clearTimeout(b._r);b._r=setTimeout(()=>{f.innerHTML=barley('mini-hop','happy')},1600)};
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{b.classList.toggle('vis',e.isIntersecting);if(e.isIntersecting&&!b._hi){b._hi=1;setTimeout(()=>{if(b.classList.contains('vis'))say()},600)}if(!e.isIntersecting)b._hi=0}),{rootMargin:'-15% 0px -20% 0px'});io.observe(b)}
 }
 {let trotT=0;addEventListener('scroll',()=>{const b=$('.buddy');if(!b||!b.classList.contains('vis')||!motionOK())return;b.classList.add('trot');clearTimeout(trotT);trotT=setTimeout(()=>b.classList.remove('trot'),260)},{passive:true})}
@@ -13183,7 +13183,7 @@ const BARLEY_VEC = {"tail":"<path d=\"M87 917C89 917 89 916 90 916C91 916 92 915
 
   barley = function (cls = '', mood = 'happy') {
     const c = cls.split(' ');
-    if (mood === 'cheer' && (c.includes('pop-in') || c.includes('hop')) && Date.now() - lastBray > 4000) { lastBray = Date.now(); setTimeout(() => SFX.heehaw(), 350) }
+    if (mood === 'cheer' && (c.includes('pop-in') || c.includes('hop')) && Date.now() - lastBray > 4000) { lastBray = Date.now(); setTimeout(() => SFX.bray ? SFX.bray('happy') : SFX.heehaw(), 350) }
     const f = FACE[mood] || FACE.happy;
     return `<svg class="mascot bp m-${mood} ${cls}" viewBox="-35 0 241 241" aria-hidden="true">
     <ellipse class="d-shadow" cx="85" cy="234" rx="60" ry="7" fill="currentColor" opacity=".13"/>
@@ -27017,6 +27017,17 @@ function celebNext() {
   const guard = fn => (...a) => { if (!on()) return; try { fn(...a) } catch (e) {} };
   Object.keys(P).filter(k => k in SFX || k === 'switch').forEach(k => { if (k !== 'switch') SFX[k] = guard(P[k]) });
   SFX.tap = guard(P.tap);
+  // Barley's moods. 'tap' picks a different one each time; late at night he's sleepy
+  const BRAYS = { classic: P.heehaw, happy: P.brayHappy, curious: P.brayCurious, giggle: P.brayGiggle, sleepy: P.braySleepy };
+  let lastBray = '';
+  SFX.bray = guard(mood => {
+    let m = mood;
+    if (mood === 'tap') { const h = new Date().getHours(); if (h >= 21 || h < 6) m = 'sleepy';
+      else { const pool = ['classic', 'giggle', 'curious', 'happy'].filter(k => k !== lastBray); m = pool[Math.floor(Math.random() * pool.length)] } }
+    lastBray = m; (BRAYS[m] || P.heehaw)() });
+  // a little buzz with the sounds, as before (the vibration setting lives with Read aloud)
+  if (typeof HAP !== 'undefined') Object.entries({ tap: 'tap', correct: 'success', wrong: 'error', coin: 'coin', fanfare: 'fanfare', reveal: 'heavy', thunk: 'heavy', combo: 'combo', heehaw: 'bray', bray: 'bray', open: 'open' })
+    .forEach(([fn, k]) => { const f0 = SFX[fn]; if (typeof f0 === 'function') SFX[fn] = function () { try { HAP.play(k) } catch (e) {} return f0.apply(this, arguments) } });
   if (typeof SND !== 'undefined') SND.play = (n) => { if (!on()) return true; try { ({ click: P.tap, select: P.tap, open: P.sheetOpen, close: P.sheetClose, switch: () => P.switch(true), drop: P.drop }[n] || P.tap)() } catch (e) {} return true };
   if (typeof CELEB_SND !== 'undefined') Object.keys(C).forEach(k => { CELEB_SND[k] = guard(C[k]) });
   // warm up the instruments heard most, so the first tap and first right answer play instantly

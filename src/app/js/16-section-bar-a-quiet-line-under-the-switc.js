@@ -189,7 +189,7 @@ function buddySetup(){
   const b=document.createElement('button');b.className='buddy'+(bx<50?' lft':'');b.setAttribute('aria-label','Barley');b.style.left=bx+'%';b.style.top=(y+18)+'px';
   b.innerHTML=`<span class="buddy-fig">${barley('mini-hop','happy')}</span><span class="wm-say buddy-say">${esc(lines[0])}</span>`;sb.appendChild(b);
   let i=0;const say=()=>{const s=b.querySelector('.buddy-say');s.textContent=lines[i++%lines.length];s.classList.remove('out','in');void s.offsetWidth;s.classList.add('in');clearTimeout(s._t);s._t=setTimeout(()=>{s.classList.remove('in');s.classList.add('out')},3800)};
-  b.onclick=()=>{SFX.heehaw&&SFX.heehaw();const f=b.querySelector('.buddy-fig');f.innerHTML=barley('hop','cheer');say();clearTimeout(b._r);b._r=setTimeout(()=>{f.innerHTML=barley('mini-hop','happy')},1600)};
+  b.onclick=()=>{SFX.bray?SFX.bray('tap'):SFX.heehaw();const f=b.querySelector('.buddy-fig');f.innerHTML=barley('hop','cheer');say();clearTimeout(b._r);b._r=setTimeout(()=>{f.innerHTML=barley('mini-hop','happy')},1600)};
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{b.classList.toggle('vis',e.isIntersecting);if(e.isIntersecting&&!b._hi){b._hi=1;setTimeout(()=>{if(b.classList.contains('vis'))say()},600)}if(!e.isIntersecting)b._hi=0}),{rootMargin:'-15% 0px -20% 0px'});io.observe(b)}
 }
 {let trotT=0;addEventListener('scroll',()=>{const b=$('.buddy');if(!b||!b.classList.contains('vis')||!motionOK())return;b.classList.add('trot');clearTimeout(trotT);trotT=setTimeout(()=>b.classList.remove('trot'),260)},{passive:true})}

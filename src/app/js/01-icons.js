@@ -105,7 +105,7 @@ const dMane=`<g class="d-mane"><ellipse cx="62" cy="35" rx="5.5" ry="9" fill="va
 let lastBray=0;
 function barley(cls='',mood='happy'){
   const c=cls.split(' ');
-  if(mood==='cheer'&&(c.includes('pop-in')||c.includes('hop'))&&Date.now()-lastBray>4000){lastBray=Date.now();setTimeout(()=>SFX.heehaw(),350)}
+  if(mood==='cheer'&&(c.includes('pop-in')||c.includes('hop'))&&Date.now()-lastBray>4000){lastBray=Date.now();setTimeout(()=>SFX.bray?SFX.bray('happy'):SFX.heehaw(),350)}
   const straw=(mood==='happy'||mood==='proud')?`<g class="d-straw"><path d="M80 84Q94 79 110 70" stroke="#D9A43A" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="70" rx="3.8" ry="1.9" fill="#F3B12B" transform="rotate(-28 108 70)"/><ellipse cx="103" cy="73.5" rx="3.6" ry="1.8" fill="#F3B12B" transform="rotate(-48 103 73.5)"/><ellipse cx="103" cy="69" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-8 103 69)"/><ellipse cx="112" cy="66.5" rx="3.4" ry="1.7" fill="#F3B12B" transform="rotate(-50 112 66.5)"/></g>`:'';
   const hind=(x,k,side)=>`<g class="${k?'d-kick':'d-leg'} lg${x}"><ellipse cx="${side<0?47:93}" cy="117" rx="13" ry="12" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><ellipse cx="${side<0?41:99}" cy="130" rx="8.5" ry="4.6" fill="var(--d-mane)"/></g>`;
   const front=x=>`<g class="d-leg lg${x}"><rect x="${x}" y="110" width="10" height="21" rx="5" fill="var(--d-hide)" stroke="var(--d-line)" stroke-width="2"/><rect x="${x}" y="125" width="10" height="7" rx="3.2" fill="var(--d-mane)"/></g>`;
@@ -160,7 +160,7 @@ function barleyJoke(m){
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.cf');if(!m)return;m.classList.remove('t-hop');void m.getBoundingClientRect();m.classList.add('t-hop');SFX.tap();setTimeout(()=>m.classList.remove('t-hop'),750)});
 /* Barley's antics: tap him for a hee-haw, and he does a random trick every few seconds */
 function barleyTrick(m,t){if(!m)return;const all=['t-wink','t-kick','t-ears','t-heehaw','t-tickle'];m.classList.remove(...all);void m.getBoundingClientRect();m.classList.add(t);clearTimeout(m._tt);m._tt=setTimeout(()=>m.classList.remove(t),1100)}
-document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('svg.mascot');if(!m)return;barleyTrick(m,'t-tickle');SFX.bray?SFX.bray('tap'):SFX.heehaw();barleyJoke(m);const r=m.getBoundingClientRect();confetti(['#ABA49A','#F3EADB','#F3B12B','#F4B8C6'],{x:r.left+r.width/2,y:r.top+r.height*.3,n:28,spread:7,up:7})});
 setInterval(()=>{if(document.hidden)return;const ms=[...document.querySelectorAll('svg.mascot')].filter(m=>{const r=m.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});if(!ms.length)return;barleyTrick(ms[Math.floor(Math.random()*ms.length)],pick(['t-wink','t-kick','t-ears','t-heehaw','t-wink','t-kick']))},5200);
 
 /* ============ CHEST ============ */
