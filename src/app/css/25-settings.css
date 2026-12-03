@@ -36,3 +36,14 @@ textarea.mem-input{display:block;width:100%;resize:none;overflow:hidden;height:a
 #lesson{overflow-y:auto;-webkit-overflow-scrolling:touch}
 #lesson>.center{flex:1 0 auto;justify-content:flex-start;padding-top:calc(30px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 #lesson>.center>:first-child{margin-top:auto}#lesson>.center>:last-child{margin-bottom:auto}
+/* chest opening: Safari crops anything drawn outside an element that has a CSS filter, which cut off the lid as it
+   swung open. The glow is now a soft light behind the chest instead of a drop-shadow filter on it. */
+.chest-stage[data-t="2"] .big-chest,.chest-stage.open .big-chest{filter:none}
+.big-chest::before{content:'';position:absolute;left:50%;top:56%;width:125%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--glow,#fff) 0,transparent 64%);opacity:0;transition:opacity .3s;z-index:-1;pointer-events:none}
+.chest-stage[data-t="2"] .big-chest::before{opacity:.35}
+.chest-stage.open .big-chest::before{opacity:.65}
+/* the chest screen and its reward cards: start below the status bar and scroll when tall */
+.chest-ov{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.chest-ov>.center{flex:1 0 auto;justify-content:flex-start;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.chest-ov>.center>:first-child{margin-top:auto}.chest-ov>.center>:last-child{margin-bottom:auto}
+.chest-ov .chest-stage{margin-top:44px}
