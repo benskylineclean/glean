@@ -32,6 +32,12 @@
     Nehemiah: { key: 'nehemiah', ch: 'ne', cls: ['s5', 'g3'], scene: 'exile', title: 'You walked through Nehemiah', line: 'The joy of the LORD is your strength (Nehemiah 8:10).', badge: ['Rebuilder', 'Nehemiah 8:10'] },
     Galatians: { key: 'galatians', ch: 'ga', cls: ['s7', 'g2', 'g4'], scene: 'light', title: 'You walked through Galatians', line: 'Christ lives in me (Galatians 2:20).', badge: ['Fruit of the Spirit', 'Galatians 5:22'] },
     Hebrews: { key: 'hebrews', ch: 'hb', cls: ['s7', 'g4', 'g3'], scene: 'temple', title: 'You walked through Hebrews', line: 'Let us fix our eyes on Jesus, the author and perfecter of our faith (Hebrews 12:2).', badge: ['Eyes on Jesus', 'Hebrews 12:2'] },
+    '2 Samuel': { key: 'samuel2', ch: 's2', cls: ['s4', 'g3', 'g1'], scene: 'palace', title: 'You walked through 2 Samuel', line: 'The LORD is my rock, my fortress, and my deliverer (2 Samuel 22:2).', badge: ['Throne Forever', '2 Samuel 7:16'] },
+    '1 Kings': { key: 'kings1', ch: 'k1', cls: ['s4', 'g1', 'g4'], scene: 'temple', title: 'You walked through 1 Kings', line: 'The LORD, He is God! (1 Kings 18:39).', badge: ['Fire on Carmel', '1 Kings 18:39'] },
+    Jeremiah: { key: 'jeremiah', ch: 'jr', cls: ['s5', 'g4', 'g2'], scene: 'prophecy', title: 'You walked through Jeremiah', line: 'I know the plans I have for you, declares the LORD (Jeremiah 29:11).', badge: ['New Covenant', 'Jeremiah 31:33'] },
+    Colossians: { key: 'colossians', ch: 'co', cls: ['s7', 'g3', 'g2'], scene: 'light', title: 'You walked through Colossians', line: 'In Him all things hold together (Colossians 1:17).', badge: ['Christ Above All', 'Colossians 1:17'] },
+    '1 Peter': { key: 'peter1', ch: 'p1', cls: ['s7', 'g1', 'g3'], scene: 'lake', title: 'You walked through 1 Peter', line: 'Cast all your anxiety on Him, because He cares for you (1 Peter 5:7).', badge: ['Living Hope', '1 Peter 1:3'] },
+    '1 John': { key: 'john1', ch: 'j1', cls: ['s7', 'g2', 'g4'], scene: 'light', title: 'You walked through 1 John', line: 'We love because He first loved us (1 John 4:19).', badge: ['God Is Love', '1 John 4:8'] },
   };
   for (const [book, G] of Object.entries(GOSPELS)) {
     const parts = BOOK_PARTS.filter(p => p.book === book); if (!parts.length) continue;
