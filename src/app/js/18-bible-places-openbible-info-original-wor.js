@@ -95,9 +95,13 @@ async function cloudSync(first){if(ACCT.busy||!ACCT.user)return;ACCT.busy=true;A
   try{const row=await cloudRow(),meta=syncMeta();let merged=await bundleLocal(),changed=false;
     if(row&&rowCode(row)){const remote=await unpackProgress(rowCode(row));const firstHere=meta.email!==ACCT.user.email;const m2=mergeBundles(merged,remote,firstHere);
       changed=JSON.stringify(m2.states[KEY])!==JSON.stringify(merged.states[KEY])||m2.fam.list.length!==merged.fam.list.length||Object.keys(m2.states).some(k=>JSON.stringify(m2.states[k])!==JSON.stringify(merged.states[k]));merged=m2}
-    if(changed){for(const [k,v] of Object.entries(merged.states))if(v)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(FAM_KEY,JSON.stringify(merged.fam))}
-    await cloudWrite(merged,row);syncSet({at:Date.now(),email:ACCT.user.email});
-    if(changed){ACCT.reloading=true;toast('Progress synced from your account.');setTimeout(()=>location.reload(),700)}}
+    // anything finished while the network calls were running (a lesson, a verse) is merged in again before writing
+    if(changed){const late=await bundleLocal();merged=mergeBundles(late,merged,false)}
+    // never reload in the middle of a lesson: the cloud keeps the merged copy, and the next sync brings it in
+    const busyNow=changed&&typeof L!=='undefined'&&L&&$('#lesson .lesson-top');
+    if(changed&&!busyNow){for(const [k,v] of Object.entries(merged.states))if(v)localStorage.setItem(k,JSON.stringify(v));localStorage.setItem(FAM_KEY,JSON.stringify(merged.fam))}
+    await cloudWrite(merged,row);syncSet({at:busyNow?0:Date.now(),email:ACCT.user.email});
+    if(changed&&!busyNow){ACCT.reloading=true;toast('Progress synced from your account.');setTimeout(()=>location.reload(),700)}}
   catch(e){ACCT.err=(e&&(e.message||e.code))||'Sync failed';console.warn('sync',e)}
   ACCT.busy=false;refreshAcctCard()}
 async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.stringify(bundle));
@@ -105,7 +109,7 @@ async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.
   if(code.length>CHUNK*MAXCH)throw new Error('Progress is too large to sync.');
   const rec={updated_ms:Date.now(),format:'BRLY1'};for(let i=0;i<MAXCH;i++)rec['chunk'+(i+1)]=code.slice(i*CHUNK,(i+1)*CHUNK);
   const t=catalyst.table.tableId('Progress');if(row&&row.ROWID){rec.ROWID=row.ROWID;await t.updateRow([rec])}else await t.addRow([rec])}
-let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user||ACCT.busy)return;ACCT.busy=true;
+let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user)return;if(ACCT.busy)return cloudPushSoon();ACCT.busy=true;
   try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
 /* ---- account card on the profile ---- */
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':Math.round(s/86400)+' days ago'};
