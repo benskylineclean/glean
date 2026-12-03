@@ -26,6 +26,12 @@
     Philippians: { key: 'philippians', ch: 'ph', cls: ['s7', 'g3', 'g4'], scene: 'light', title: 'You walked through Philippians', line: 'I can do all things through Christ who gives me strength (Philippians 4:13).', badge: ['Joy in Christ', 'Philippians 4:4'] },
     '2 Timothy': { key: 'tim2', ch: 't2', cls: ['s7', 'g1'], scene: 'upper', title: 'You walked through 2 Timothy', line: 'I have fought the good fight, I have finished the race, I have kept the faith (2 Timothy 4:7).', badge: ['Kept the Faith', '2 Timothy 4:7'] },
     Revelation: { key: 'revelation', ch: 'rv', cls: ['s8', 'g4', 'g2'], scene: 'newcreation', title: 'You walked through Revelation', line: '“Behold, I make all things new” (Revelation 21:5).', badge: ['All Things New', 'Revelation 21:5'] },
+    Leviticus: { key: 'leviticus', ch: 'lv', cls: ['s3', 'g4', 'g1'], scene: 'tabernacle', title: 'You walked through Leviticus', line: 'Be holy because I, the LORD your God, am holy (Leviticus 19:2).', badge: ['Be Holy', 'Leviticus 19:2'] },
+    Numbers: { key: 'numbers', ch: 'nm', cls: ['s3', 'g3', 'g2'], scene: 'desert', title: 'You walked through Numbers', line: 'May the LORD bless you and keep you (Numbers 6:24).', badge: ['Blessed and Kept', 'Numbers 6:24'] },
+    Deuteronomy: { key: 'deuteronomy', ch: 'dt', cls: ['s3', 'g1', 'g4'], scene: 'mount', title: 'You walked through Deuteronomy', line: 'He will never leave you nor forsake you (Deuteronomy 31:6).', badge: ['Love the LORD', 'Deuteronomy 6:5'] },
+    Nehemiah: { key: 'nehemiah', ch: 'ne', cls: ['s5', 'g3'], scene: 'exile', title: 'You walked through Nehemiah', line: 'The joy of the LORD is your strength (Nehemiah 8:10).', badge: ['Rebuilder', 'Nehemiah 8:10'] },
+    Galatians: { key: 'galatians', ch: 'ga', cls: ['s7', 'g2', 'g4'], scene: 'light', title: 'You walked through Galatians', line: 'Christ lives in me (Galatians 2:20).', badge: ['Fruit of the Spirit', 'Galatians 5:22'] },
+    Hebrews: { key: 'hebrews', ch: 'hb', cls: ['s7', 'g4', 'g3'], scene: 'temple', title: 'You walked through Hebrews', line: 'Let us fix our eyes on Jesus, the author and perfecter of our faith (Hebrews 12:2).', badge: ['Eyes on Jesus', 'Hebrews 12:2'] },
   };
   for (const [book, G] of Object.entries(GOSPELS)) {
     const parts = BOOK_PARTS.filter(p => p.book === book); if (!parts.length) continue;
