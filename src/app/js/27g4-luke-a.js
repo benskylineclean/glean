@@ -87,7 +87,7 @@
 
       // ───────────────────────── 2202 · Luke 3–4 ─────────────────────────
       { id: 2202, title: 'The Spirit Is on Him', sub: 'Six rulers, a wilderness, a hometown sermon', tier: 'Good News for All', chapters: 'Luke 3–4',
-        verses: ['Luke 4:43'], items: [
+        verses: ['Luke 4:18'], items: [
         forKids(mc("What did John tell people with two tunics to do?",
           ["Share with someone who has none","Sell the extra one at market","Wear both on cold nights"],
           "Luke 3:11: “Whoever has two tunics should share with him who has none, and whoever has food should do the same.” Turning back to God shows in how we treat others.")),
@@ -158,8 +158,8 @@
           "Luke 4:22: they “marveled at the gracious words that came from His lips,” yet asked, “Isn’t this the son of Joseph?” Familiarity made it hard for them to see who He was."),
         mapQ("Jesus read the Isaiah scroll in the town where He grew up. Find it.", 'nazareth',
           "Luke 4:16: “Jesus came to Nazareth, where He had been brought up. As was His custom, He entered the synagogue on the Sabbath.”"),
-        blank("Luke 4:43", ["preach","kingdom","sent"], ["teach","temple","born"]),
-        build("Luke 4:43"),
+        blank("Luke 4:18", ["Spirit","anointed","captives"], ["power","chosen","prisoners"]),
+        build("Luke 4:18"),
       ] },
 
       // ───────────────────────── 2203 · Luke 5–7 ─────────────────────────
@@ -422,6 +422,7 @@
     },
     verses: {
       'Luke 1:37': 'For no word from God will ever fail.',
+      'Luke 4:18': 'The Spirit of the Lord is on Me, because He has anointed Me to preach good news to the poor. He has sent Me to proclaim liberty to the captives and recovery of sight to the blind, to release the oppressed.',
       'Luke 4:43': 'But Jesus told them, “I must preach the good news of the kingdom of God to the other towns as well, because that is why I was sent.”',
       'Luke 5:32': 'I have not come to call the righteous, but sinners, to repentance.',
       'Luke 9:23': 'Then Jesus said to all of them, “If anyone wants to come after Me, he must deny himself and take up his cross daily and follow Me.',
@@ -429,6 +430,7 @@
     },
     verseNotes: {
       'Luke 1:37': 'Gabriel’s answer to Mary’s “How can this be?” Old Elizabeth was already pregnant, and the same God would bring the virgin birth; what God says, He does.',
+      'Luke 4:18': 'In the synagogue at Nazareth Jesus read Isaiah 61:1 and said, “Today this Scripture is fulfilled in your hearing” (4:21). He is the Spirit-anointed King who brings good news and freedom.',
       'Luke 4:43': 'The crowds in Capernaum wanted to keep Jesus, but He knew His mission: to announce God’s kingdom everywhere, not to stay where He was popular.',
       'Luke 5:32': 'Jesus’ answer to those who grumbled at Levi’s banquet. He did not come for people who think they are fine, but for sinners who will turn to Him.',
       'Luke 9:23': 'Right after Peter confessed Him as the Christ, Jesus explained that following Him means saying no to self and choosing His way every single day.',

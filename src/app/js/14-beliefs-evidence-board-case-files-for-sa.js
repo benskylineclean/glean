@@ -455,7 +455,7 @@ const lessons = [
 
 // ───────────────────────── 545 ─────────────────────────
 { id:545, title:"Solomon’s Temple", sub:"Wisdom, glory and a kingdom torn in two",
-  tier:TIER, verses:["2 Samuel 7:16"], items:[
+  tier:TIER, verses:["2 Chronicles 7:14"], items:[
   step({scene:'palace', ch:'solomon', role:'You are Solomon, the young new king of Israel.',
     setup:'You feel like “only a little child” leading a great nation. One night at Gibeon the LORD appears to you in a dream and says, “Ask, and I will give it to you!”',
     choices:[
@@ -486,7 +486,7 @@ const lessons = [
   order("From glory to division: put these in order, earliest first.",
     ["Solomon asks God for an understanding heart","Solomon begins building the house of the LORD","The glory of the LORD fills the temple","Solomon’s heart turns after other gods","Ten tribes make Jeroboam king, and the kingdom divides"],
     "1 Kings 3:9; 6:1; 8:11; 11:4; 12:20. Yet God kept one tribe for David’s son “so that My servant David will always have a lamp before Me in Jerusalem” (1 Kings 11:36)."),
-  build("2 Samuel 7:16"),
+  build("2 Chronicles 7:14"),
   whereJesus("The queen of Sheba traveled far to hear Solomon’s wisdom. What did Jesus say about Himself in Matthew 12:42?",
     ["“One greater than Solomon is here”","That Solomon was the last true king","That He would rebuild Solomon’s palace","That wisdom no longer mattered"],
     "Matthew 12:42. Solomon’s wisdom faded and his kingdom split, but in Jesus “are hidden all the treasures of wisdom and knowledge” (Colossians 2:3). He is the Son of David whose throne God promised would stand forever.")
@@ -524,6 +524,7 @@ const verses = {
   "1 Samuel 16:7":"But the LORD said to Samuel, “Do not consider his appearance or height, for I have rejected him; the LORD does not see as man does. For man sees the outward appearance, but the LORD sees the heart.”",
   "1 Samuel 17:47":"And all those assembled here will know that it is not by sword or spear that the LORD saves; for the battle is the LORD’s, and He will give all of you into our hands.”",
   "Psalm 51:10":"Create in me a clean heart, O God, and renew a right spirit within me.",
+  "2 Chronicles 7:14":"If My people who are called by My name humble themselves and pray and seek My face and turn from their wicked ways, then I will hear from heaven, forgive their sin, and heal their land.",
   "2 Samuel 7:16":"Your house and kingdom will endure forever before Me, and your throne will be established forever.”"
 };
 
@@ -532,6 +533,7 @@ const verseNotes = {
   "1 Samuel 16:7":"People judge by height and looks; God looks at the heart. He chose the youngest shepherd boy, and in Jesus He sent a King who had “no stately form or majesty to attract us” (Isaiah 53:2), yet He is the King of kings.",
   "1 Samuel 17:47":"David’s victory was not about a brave boy beating a big bully. It was about the LORD, who saves His people without sword or spear, just as He saved us through the cross.",
   "Psalm 51:10":"David did not ask God to polish his old heart but to create a new one. Only God can make a heart clean, and He does it for everyone who confesses and trusts in Christ.",
+  "2 Chronicles 7:14":"God spoke these words to Solomon after the temple was dedicated. Even when His people fail, the way back is open: humble yourself, pray, seek God and turn from sin, and He promises to hear and forgive.",
   "2 Samuel 7:16":"God promised David a throne forever. Kings came and went, the kingdom split and later fell, but the promise stood, and it came true in Jesus, the Son of David whose kingdom will never end."
 };
 

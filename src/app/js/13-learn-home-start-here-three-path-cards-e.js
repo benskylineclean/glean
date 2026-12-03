@@ -907,7 +907,7 @@ const lessons = [
 
 // ───────────────────────── 534 ─────────────────────────
 { id:534, title:"Sinai and the Covenant", sub:"Rescued first, then taught to live",
-  tier:TIER, verses:["Galatians 3:24"], items:[
+  tier:TIER, verses:["Exodus 20:3"], items:[
   mc("Before God gave the Ten Commandments, what did He remind Israel of first?",
     ["That He had brought them out of slavery","That they had to earn His love","That Egypt was still watching them","That Moses had written the laws"],
     "Exodus 20:2: “I am the LORD your God, who brought you out of the land of Egypt, out of the house of slavery.” The law came to people God had already rescued; obedience was their thankful response, not the price of their rescue."),
@@ -946,7 +946,7 @@ const lessons = [
     ],
     "Every view agrees that salvation is a gift of grace, not a reward for law-keeping, and that God’s people should love Him and their neighbor, which Jesus said sums up the whole law (Matthew 22:37–40)."),
     { weight:'secondary', weightNote:"Christians differ on how the commandments carry over; all agree salvation is by grace and that the redeemed should love God and neighbor." }),
-  build("Galatians 3:24"),
+  build("Exodus 20:3"),
   whereJesus("In Matthew 5:17 Jesus said He did not come to abolish the Law. What did He come to do?",
     ["To fulfill it","To add stricter rules","To prove it was mistaken","To keep it only for Israel"],
     "Matthew 5:17. Jesus kept the law perfectly in His people’s place, and Galatians 4:4–5 says He was “born under the law, to redeem those under the law.” The law shows the need; Christ meets it.")
@@ -1022,11 +1022,13 @@ const verses = {
   "Exodus 2:24":"So God heard their groaning, and He remembered His covenant with Abraham, Isaac, and Jacob.",
   "1 Corinthians 5:7":"Get rid of the old leaven, that you may be a new unleavened batch, as you really are. For Christ, our Passover lamb, has been sacrificed.",
   "Exodus 15:2":"The LORD is my strength and my song, and He has become my salvation. He is my God, and I will praise Him, my father’s God, and I will exalt Him.",
+  "Exodus 20:3":"You shall have no other gods before Me.",
   "Galatians 3:24":"So the law became our guardian to lead us to Christ, that we might be justified by faith.",
   "John 1:14":"The Word became flesh and made His dwelling among us. We have seen His glory, the glory of the one and only Son from the Father, full of grace and truth."
 };
 
 const verseNotes = {
+  "Exodus 20:3":"The first commandment comes right after “I am the LORD your God, who brought you out” (20:2). God rescued Israel first, then asked for their whole hearts. Jesus called loving God with all your heart the greatest commandment (Matthew 22:37).",
   "Exodus 2:24":"God’s rescue began with God’s promise. He heard His people’s cry and acted on the covenant He had made with Abraham, Isaac and Jacob.",
   "1 Corinthians 5:7":"Jesus is the true Passover Lamb. His blood shelters everyone who trusts in Him from the judgment their sins deserve.",
   "Exodus 15:2":"Israel’s first song after the rescue puts God Himself at the center: He is strength, song and salvation. Every believer can sing it about the cross.",

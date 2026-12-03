@@ -3,7 +3,7 @@
    the verse. Before you answer, words that would give the answer away are blanked out, so you search the Scripture
    for it instead of copying it. After you answer, the verse shows in full. */
 const QREF_BOOKS = (() => { const n = BOOKS66.map(b => b[0]); return [...new Set([...n, 'Psalms', 'Song of Songs'])].sort((a, b) => b.length - a.length) })();
-const QREF_RE = new RegExp(`\\b(${QREF_BOOKS.map(b => b.replace(/ /g, '\\s')).join('|')})\\s(\\d{1,3}):(\\d{1,3})(?:[–-](?:(\\d{1,3}):)?(\\d{1,3}))?`, 'g');
+const QREF_RE = new RegExp(`\\b(${QREF_BOOKS.map(b => b.replace(/ /g, '\\s')).join('|')})\\s(\\d{1,3}):(\\d{1,3})(?:[\u2013-](?:(\\d{1,3}):)?(\\d{1,3}))?`, 'g');
 function linkRefs(html) { return html.replace(QREF_RE, m => `<button class="qref" type="button" data-ref="${m}">${m}</button>`) }
 // every question screen draws its text its own way, so links are added to the page itself after it draws
 function qText(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim() }
@@ -26,7 +26,7 @@ new MutationObserver(() => { for (const el of document.querySelectorAll('#lesson
 
 // the verse text: memory verses and lesson passages are built in; anything else comes from the full Bible (bsb.json)
 async function refVerses(ref) {
-  const m = ref.match(/^(.+?) (\d+):(\d+)(?:[–-](?:(\d+):)?(\d+))?$/); if (!m) return null;
+  const m = ref.match(/^(.+?) (\d+):(\d+)(?:[\u2013-](?:(\d+):)?(\d+))?$/); if (!m) return null;
   if (typeof VERSES !== 'undefined' && VERSES[ref]) return [{ c: +m[2], v: +m[3], t: VERSES[ref], whole: true }];
   if (typeof PASSAGES !== 'undefined' && PASSAGES[ref]) return PASSAGES[ref].map(([c, v, t]) => ({ c, v, t }));
   const B = await loadBible(), name = m[1] === 'Psalms' ? 'Psalm' : m[1] === 'Song of Songs' ? 'Song of Solomon' : m[1];
@@ -35,15 +35,24 @@ async function refVerses(ref) {
   for (let c = c1; c <= c2; c++) { const vs = bk[1][c - 1] || []; for (let v = c === c1 ? v1 : 1; v <= (c === c2 ? v2 : vs.length); v++) if (vs[v - 1]) out.push({ c, v, t: vs[v - 1] }) }
   return out.length ? out : null;
 }
-// words that would give the answer away: the right option (and its main words, if it is short)
+// words that would give the answer away: the right option, or (when the verse words it differently) the words that only
+// the right option uses. Children see the whole verse: for them the link is a helping hand, not a test.
+const QV_STOP = new Set('that this with from them they their there what when where which while will would could should have been were your into unto upon only also than then very just over under about after before because every other some more most such those these said says shall them him his her hers its our ours you who whom whose why how not nor but and the for are was all any can did does done one two three'.split(' '));
+const qvWords = s => String(s || '').toLowerCase().replace(/[\u201C\u201D"\u2018\u2019'.,;:!?()]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !QV_STOP.has(w));
+const qvStem = w => w.replace(/(ing|ed|es|s)$/, '');
 function hideAnswer(text, it) {
   if (!it || !Array.isArray(it.opts) || !it.opts[0]) return { text, hid: false };
-  const ans = it.opts[0].replace(/[“”"‘’]/g, '').replace(/[.!?]+$/, '').trim(); if (ans.length < 3) return { text, hid: false };
+  if (typeof S !== 'undefined' && S.learner === 'kid') return { text, hid: false };
+  const ans = it.opts[0].replace(/[\u201C\u201D"\u2018\u2019]/g, '').replace(/[.!?]+$/, '').trim(); if (ans.length < 3) return { text, hid: false };
   const rx = s => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
   let out = text, hid = false;
   const tries = [ans, ans.replace(/^(The|A|An|To|He|She|They|It)\s+/i, '')];
   for (const t of tries) if (t.length >= 3 && rx(t).test(out)) { out = out.replace(rx(t), '_____'); hid = true; break }
-  if (!hid && ans.split(/\s+/).length <= 2) { const w = ans.split(/\s+/).pop(); if (w.length >= 3 && new RegExp(`\\b${w}\\b`, 'i').test(out)) { out = out.replace(new RegExp(`\\b${w}\\b`, 'gi'), '_____'); hid = true } }
+  if (hid || ans.split(/\s+/).length > 10) return { text: out, hid };
+  // key words: in the right answer, not in the question and not in any wrong option
+  const seen = new Set([...qvWords(it.q || ''), ...it.opts.slice(1).flatMap(qvWords)].map(qvStem));
+  const keys = [...new Set(qvWords(ans).map(qvStem))].filter(w => w.length >= 3 && !seen.has(w));
+  for (const k of keys) { const r = new RegExp(`\\b${k}(s|es|ed|ing|d)?\\b`, 'gi'); if (r.test(out)) { out = out.replace(r, '_____'); hid = true } }
   return { text: out, hid };
 }
 function verseLinkSheet(ref) {
@@ -52,7 +61,7 @@ function verseLinkSheet(ref) {
     <p class="sub qv-note" id="qvN" hidden></p><div class="list" style="margin-top:12px"><button class="btn block" data-close type="button">Back to the question</button></div></div>`, async s => {
     let vs = null; try { vs = await refVerses(ref) } catch (e) {}
     const box = $('#qvT', s); if (!box || !s.isConnected) return;
-    if (!vs) { box.innerHTML = `<p class="sub" style="margin:0">Couldn’t load this verse here. Look up ${esc(ref)} in your Bible.</p>`; return }
+    if (!vs) { box.innerHTML = `<p class="sub" style="margin:0">Couldn\u2019t load this verse here. Look up ${esc(ref)} in your Bible.</p>`; return }
     let hid = false;
     box.innerHTML = vs.map(v => { const r = answered ? { text: v.t, hid: false } : hideAnswer(v.t, it); hid = hid || r.hid;
       return `<p>${vs.length > 1 && !v.whole ? `<sup>${v.v}</sup>` : ''}${esc(r.text).replace(/_____/g, '<span class="qv-gap" aria-label="hidden answer">_____</span>')}</p>` }).join('');

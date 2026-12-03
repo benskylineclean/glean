@@ -14,7 +14,7 @@
     lessons: [
       // ───────────────────────── 2306 · John 11–12 ─────────────────────────
       { id: 2306, title: 'Four Days Dead', sub: 'Lazarus, costly nard and a grain of wheat', tier: 'Light and Life', chapters: 'John 11–12',
-        verses: ['John 12:24'], items: [
+        verses: ['John 11:25'], items: [
         forKids(mc("Who sent word to Jesus that Lazarus was sick?",
           ["His sisters, Martha and Mary","His friends from the synagogue","Thomas and the other disciples"],
           "John 11:3. The sisters sent word, “Lord, the one You love is sick.” They did not tell Jesus what to do; they simply trusted His love.")),
@@ -84,8 +84,8 @@
           "John 12:28–29. The Father said, “I have glorified it, and I will glorify it again.” Some in the crowd said it had thundered; others said an angel had spoken."),
         deep(2, tf("Every leader who believed in Jesus confessed Him openly.", false,
           "John 12:42–43. Many leaders believed but kept quiet for fear of being put out of the synagogue, “For they loved praise from men more than praise from God.”")),
-        blank('John 12:24', ['kernel', 'dies', 'fruit'], ['flower', 'harvest', 'bread']),
-        build('John 12:24'),
+        blank('John 11:25', ['resurrection', 'life', 'believes'], ['light', 'way', 'follows']),
+        build('John 11:25'),
       ] },
 
       // ───────────────────────── 2307 · John 13–14 ─────────────────────────
@@ -338,6 +338,7 @@
       'John 20:31': 'But these are written so that you may believe that Jesus is the Christ, the Son of God, and that by believing you may have life in His name.',
     },
     verseNotes: {
+      'John 11:25': 'Spoken to Martha before Jesus raised Lazarus. Martha believed in a resurrection at the last day; Jesus says the resurrection is a person: Himself.',
       'John 12:24': 'Spoken when Greeks came to see Him and “the hour” arrived. Jesus’ death is the seed that brings a worldwide harvest, and His followers find life the same way (John 12:25).',
       'John 13:34': 'Love one another was not new (Leviticus 19:18); the new measure is “as I have loved you,” shown that night by a towel and the next day by a cross.',
       'John 15:5': 'The last “I am” saying in John. Fruit is not produced by effort apart from Christ but by staying joined to Him through His words and love (John 15:7–10).',

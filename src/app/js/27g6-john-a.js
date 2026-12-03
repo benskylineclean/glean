@@ -95,7 +95,7 @@
 
       // ───────────────────────── 2302 · John 2–4 ─────────────────────────
       { id: 2302, title: 'Wine, Wind and Wells', sub: 'Cana, the temple and a Samaritan well', tier: 'Signs and Belief', chapters: 'John 2–4',
-        verses: ['John 4:14'], items: [
+        verses: ['John 3:16'], items: [
         forKids(mc("How many stone water jars did Jesus use at Cana?",
           ["Six","Twelve","Three"],
           "John 2:6. Each held twenty to thirty gallons, so Jesus made a huge amount of wine, more than enough for the whole party.")),
@@ -164,8 +164,8 @@
           ["“I who speak to you am He.”","“He will come in a hundred years.”","“Go and ask the priests.”"],
           "John 4:25–26. Jesus’ first open claim to be the Messiah in John is made to a Samaritan woman. Her whole town later says He is “the Savior of the world” (John 4:42).")),
 
-        blank('John 4:14', ['drinks', 'thirst', 'fount'], ['eats', 'hunger', 'river']),
-        build('John 4:14'),
+        blank('John 3:16', ['loved', 'Son', 'believes'], ['saved', 'Spirit', 'follows']),
+        build('John 3:16'),
       ] },
 
       // ───────────────────────── 2303 · John 5–6 ─────────────────────────
@@ -429,6 +429,7 @@
 
     verses: {
       'John 1:12': 'But to all who did receive Him, to those who believed in His name, He gave the right to become children of God—',
+      'John 3:16': 'For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.',
       'John 4:14': 'But whoever drinks the water I give him will never thirst. Indeed, the water I give him will become in him a fount of water springing up to eternal life.',
       'John 6:68': 'Simon Peter replied, “Lord, to whom would we go? You have the words of eternal life.',
       'John 8:12': 'Once again, Jesus spoke to the people and said, “I am the light of the world. Whoever follows Me will never walk in the darkness, but will have the light of life.”',
@@ -437,6 +438,7 @@
 
     verseNotes: {
       'John 1:12': 'His own people did not receive Him (John 1:11), but everyone who does, by believing in His name, is given the right to be God’s child. It is a gift and a new birth from God (John 1:13), not a family inheritance or a reward.',
+      'John 3:16': 'Spoken to Nicodemus at night: the whole gospel in one sentence. God’s love is the reason, His Son is the gift, and believing in Him is how anyone receives eternal life.',
       'John 4:14': 'Jesus offers the Samaritan woman water that ends thirst forever: eternal life and the Spirit springing up within (John 7:38–39). Jacob’s well had to be visited every day; Jesus becomes a fountain inside.',
       'John 6:68': 'As crowds walk away from hard teaching, Peter speaks for the Twelve. He may not understand everything, but he knows that eternal life is found in Jesus’ words and nowhere else.',
       'John 8:12': 'Spoken at the Feast of Tabernacles, when great lamps lit the temple courts, this is the second of Jesus’ “I am” sayings. Following Him means leaving the darkness of sin for the light of life.',
