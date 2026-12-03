@@ -74,10 +74,10 @@ const syncSet=o=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(Object.assign
 const ACCT={user:null,ready:false,busy:false,err:null};
 /* every save stamps the profile so the newest copy of each profile wins */
 let syncSnap=false;{const sv0=save;save=function(){if(syncSnap)return sv0.apply(this,arguments);try{S._t=Date.now()}catch(e){}const r=sv0.apply(this,arguments);if(ACCT.user)cloudPushSoon();return r}}
-const waitCatalyst=()=>new Promise(res=>{let n=0;const t=setInterval(()=>{if(window.catalyst&&catalyst.auth){clearInterval(t);res(true)}else if(++n>40){clearInterval(t);res(false)}},100)});
+const waitCatalyst=()=>new Promise(res=>{let n=0;const t=setInterval(()=>{if(window.catalyst&&catalyst.auth){clearInterval(t);res(true)}else if(++n>150){clearInterval(t);res(false)}},100)});
 async function cloudInit(){
   if(!onCatalyst())return;if(!await waitCatalyst()){ACCT.ready=true;if(ACCT.obWait)onboard();return}
-  try{const r=await catalyst.auth.isUserAuthenticated();const u=(r&&r.content)||r||{};ACCT.user={email:u.email_id||u.email||'',name:[u.first_name,u.last_name].filter(Boolean).join(' '),id:u.user_id};}
+  try{let r;try{r=await catalyst.auth.isUserAuthenticated()}catch(e1){await new Promise(z=>setTimeout(z,1500));r=await catalyst.auth.isUserAuthenticated()}const u=(r&&r.content)||r||{};ACCT.user={email:u.email_id||u.email||'',name:[u.first_name,u.last_name].filter(Boolean).join(' '),id:u.user_id};}
   catch(e){ACCT.user=null}
   ACCT.ready=true;if(ACCT.user)await cloudSync(true);refreshAcctCard();if(ACCT.obWait&&!ACCT.reloading){ACCT.obWait=false;onboard()}}
 async function cloudRow(){const q=await catalyst.ZCatalystQL.executeQuery('SELECT ROWID,updated_ms,format,chunk1,chunk2,chunk3,chunk4,chunk5,chunk6 FROM Progress');

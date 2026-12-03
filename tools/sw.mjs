@@ -24,7 +24,8 @@ for (const dir of targets) {
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       // the app page: always try for the newest copy, fall back to the saved one offline
-      { urlPattern: ({ request }) => request.mode === 'navigate', handler: 'NetworkFirst',
+      // (sign-in pages and their redirects are never touched: a saved copy would break the login)
+      { urlPattern: ({ url, request }) => request.mode === 'navigate' && !/\/__catalyst\/|\/baas\/|\/accounts\/|\/server\//.test(url.pathname) && !/[?&](code|state|token)=/.test(url.search), handler: 'NetworkFirst',
         options: { cacheName: 'glean-pages', networkTimeoutSeconds: 4, precacheFallback: { fallbackURL: 'index.html' } } },
       // other same-site files (Bible data, places, etc.): serve saved, refresh in the background.
       // Never cache sign-in/sync calls, and leave audio alone (it streams with range requests).
