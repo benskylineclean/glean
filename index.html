@@ -3087,7 +3087,7 @@ button.fr-row:not(.me):active{background:var(--surface-2)}
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="9e34e2e 2026-12-03";</script><script>
+<script>window.GLEAN_VERSION="78535b4 2026-12-03";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -26962,7 +26962,7 @@ function celebNext() {
     // wrong answer: a soft, low, muted knock down a minor third; gentle, not a buzzer
     wrong: () => { play(I.mallet(st(2)), { vol: .22, wet: .08, lp: 900 }); play(I.mallet(st(-1)), { t: .13, vol: .24, wet: .1, lp: 800 }) },
     // a streak of right answers climbs the scale, higher with each one
-    combo: n => { const b = 9 + Math.min(n || 0, 10); [0, 1, 2].forEach(k => { play(I.bell(pent(b + k)), { t: k * .07, vol: .16, wet: .25 }); play(I.mallet(pent(b + k - 5)), { t: k * .07, vol: .2, wet: .12 }) }) },
+    combo: n => { const b = 4 + Math.min(n || 0, 6); [0, 1, 2].forEach(k => { play(I.bell(pent(b + k)), { t: k * .07, vol: .13, wet: .25 }); play(I.mallet(pent(b + k)), { t: k * .07, vol: .24, wet: .12 }) }) },
     // talents: a couple of coins chinking together
     coin: () => { play(I.coin(2093 * hum(.03)), { vol: .22, wet: .12, pan: -.15 }); play(I.coin(2637 * hum(.03)), { t: .07, vol: .2, wet: .14, pan: .15 }) },
     // a chest knock: the frame drum, deeper knocks ring higher as it's about to open
@@ -26971,10 +26971,10 @@ function celebNext() {
     open: () => { timbrel(0, .4); [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(k => play(I.lyre(pent(k)), { t: .06 + k * .045, vol: .22, wet: .28, pan: (k / 9 - .5) * .6 })); play(I.bell(st(24)), { t: .55, vol: .16, wet: .35 }) },
     reveal: r => { const lv = { common: 0, rare: 1, epic: 2, legendary: 3 }[r] || 0;
       play(I.bell(st(19)), { vol: .2, wet: .3 }); if (lv >= 1) play(I.bell(st(26)), { t: .1, vol: .16, wet: .3 });
-      if (lv >= 2) [0, 1, 2, 3].forEach(k => play(I.bell(pent(15 + k)), { t: .25 + k * .08, vol: .13, wet: .35 }));
+      if (lv >= 2) [0, 1, 2, 3].forEach(k => play(I.bell(pent(10 + k)), { t: .25 + k * .08, vol: .13, wet: .35 }));
       if (lv >= 3) { timbrel(.2, .3); chord([0, 4, 7, 12, 16], .25, .03, .2) } },
     // the all-purpose "well done!": the timbrel shakes and the lyre strums a D major chord, bells on top
-    fanfare: () => { timbrel(0, .32); chord([-12, 0, 4, 7, 12, 16, 19], .03, .035, .26); play(I.bell(st(24)), { t: .3, vol: .14, wet: .35 }); play(I.bell(st(31)), { t: .42, vol: .1, wet: .4 }) },
+    fanfare: () => { timbrel(0, .32); chord([-12, 0, 4, 7, 12, 16, 19], .03, .035, .26); play(I.bell(st(24)), { t: .3, vol: .12, wet: .35 }) },
     // Barley: a real bray, a nasal "hee" breathed in and a buzzy "haw" breathed out, twice
     heehaw: () => [0, .78].forEach((s, k) => {
       voice({ t: s, notes: [[0, 820 - k * 40], [.2, 1020 - k * 40], [.3, 900]], type: 'sawtooth', vol: .12, lp: 4200, breath: .05, formants: [[900, 6, 1], [2400, 8, .7], [3300, 9, .3]], wet: .12 });
@@ -26987,7 +26987,7 @@ function celebNext() {
     book: () => { air({ dur: .45, vol: .05, f: 600, f2: 3000, q: .6, wet: .1 }); chord([-12, -5, 0, 4], .3, .0, .2, 'lyre', .5); chord([12, 16, 19, 24], .9, .09, .18, 'bell', .45) },
     spin: () => { air({ dur: .55, vol: .05, f: 400, f2: 3200, q: 1.2 }); [0, 1, 2, 3, 4, 5].forEach(k => play(I.bell(pent(10 + k)), { t: .1 + k * .07, vol: .12, wet: .35 })) },
     ding: i => play(I.bell(pent(12 + (i || 0))), { vol: .2, wet: .3 }),
-    flame: () => { air({ dur: .7, vol: .07, type: 'lowpass', f: 300, f2: 2400, q: .5, att: .2 }); [0, 1, 2, 3].forEach(k => play(I.mallet(pent(10 + k)), { t: .45 + k * .08, vol: .3, wet: .18 })); play(I.bell(pent(16)), { t: .75, vol: .14, wet: .35 }) },
+    flame: () => { air({ dur: .7, vol: .07, type: 'lowpass', f: 300, f2: 2400, q: .5, att: .2 }); [0, 1, 2, 3].forEach(k => play(I.mallet(pent(10 + k)), { t: .45 + k * .08, vol: .3, wet: .18 })); play(I.bell(pent(11)), { t: .75, vol: .11, wet: .35 }) },
     drop: () => { play(I.drum(90), { t: .45, vol: .6, wet: .15 }); timbrel(.47, .28); chord([12, 19, 24], .55, .05, .16, 'bell', .4) },
     horn: () => { shofar(0, [[.22, 7], [.22, 7], [.75, 12]]); timbrel(.55, .32); chord([0, 4, 7, 12, 16], 1.05, .03, .22) },
     write: () => { for (let k = 0; k < 9; k++) air({ t: k * .1 + Math.random() * .03, dur: .06, vol: .025, type: 'highpass', f: 3500, q: .5, wet: .02 }); chord([12, 16, 19], 1.1, .12, .2, 'bell', .4) }
