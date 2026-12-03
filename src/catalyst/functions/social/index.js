@@ -8,7 +8,7 @@ const KINDS = new Set(['pray', 'keepgoing', 'proud', 'thanks', 'mercy']);
 const MAX_FRIENDS = 100;
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)) };
 const int = (v, max = 1e9) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
-const cleanName = s => String(s || '').replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+const cleanName = s => String(s || '').replace(/[^\p{L}\p{M} .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const okPid = p => typeof p === 'string' && /^\d{1,30}:[A-Za-z0-9_-]{1,40}$/.test(p);
 // a portrait is a small flat object of short safe values (colors, style names, flags), never markup
 const safeLook = l => { if (!l || typeof l !== 'object' || Array.isArray(l)) return null; const o = {};
@@ -101,7 +101,7 @@ module.exports = (req, res) => {
           for (const l of (await links()).filter(x => x.a_pid === b.other || x.b_pid === b.other)) await ds.table('Friends').deleteRow(l.ROWID);
           await ds.table('Friends').insertRow({ a_pid: me, b_pid: b.other, status: 'blocked' });
           if (b.action === 'report') await ds.table('Feedback').insertRow({ kind: 'other', status: 'new', screen: 'Friends report', app_host: 'social',
-            message: `Friend report: ${me} reported ${b.other} (${them ? them.name : 'unknown'}).${b.why ? ' Reason: ' + String(b.why).replace(/[^\w .,'’!?-]/g, '').slice(0, 200) : ''}` });
+            message: `Friend report: ${me} reported ${b.other} (${them ? them.name : 'unknown'}).${b.why ? ' Reason: ' + String(b.why).replace(/[^\w .,'’!?-]/g, '').slice(0, 400) : ''}` });
           return send(res, 200, { ok: true });
         }
         case 'list': {
@@ -147,8 +147,8 @@ module.exports = (req, res) => {
         case 'group_create': {
           if (!(await player(me))) return send(res, 400, { ok: false, error: 'Set up your friend name first' });
           if (await myMember()) return send(res, 400, { ok: false, error: 'Leave your current group first' });
-          const name = cleanText(b.name, 50); if (name.length < 3) return send(res, 400, { ok: false, error: 'Give your group a name' });
-          const row = { name, kind: b.kind === 'family' ? 'family' : 'church', series: cleanText(b.series, 70), week_ref: okRef(b.week) ? b.week : '', goal_ref: okRef(b.goal) ? b.goal : '', leader_pid: me };
+          const name = cleanText(b.name, 100); if (name.length < 3) return send(res, 400, { ok: false, error: 'Give your group a name' });
+          const row = { name, kind: b.kind === 'family' ? 'family' : 'church', series: cleanText(b.series, 150), week_ref: okRef(b.week) ? b.week : '', goal_ref: okRef(b.goal) ? b.goal : '', leader_pid: me };
           let g = null;
           for (let i = 0; i < 6 && !g; i++) { const code = Array.from({ length: 6 }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join('');
             try { g = await ds.table('Groups').insertRow({ ...row, code }) } catch (e) { if (i === 5) throw e } }
@@ -172,8 +172,8 @@ module.exports = (req, res) => {
         case 'group_update': {
           const m = await myMember(); if (!m || m.role !== 'leader') return send(res, 403, { ok: false, error: 'Only the leader can change this' });
           const up = { ROWID: m.group_id };
-          if (b.name != null) { const n = cleanText(b.name, 50); if (n.length >= 3) up.name = n }
-          if (b.series != null) up.series = cleanText(b.series, 70);
+          if (b.name != null) { const n = cleanText(b.name, 100); if (n.length >= 3) up.name = n }
+          if (b.series != null) up.series = cleanText(b.series, 150);
           if (b.week != null && okRef(b.week)) up.week_ref = b.week;
           if (b.goal != null && okRef(b.goal)) up.goal_ref = b.goal;
           await ds.table('Groups').updateRow(up);

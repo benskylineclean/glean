@@ -61,8 +61,8 @@
   function startSheet() {
     sheet(`<h2>Start a group</h2>
       <div class="seg" role="tablist" style="margin:10px 0"><button class="on" data-k="church">Church or small group</button><button data-k="family">Family</button></div>
-      <label class="label" for="sgName">Group name</label><input class="field" id="sgName" maxlength="50" placeholder="Grace Church · Tuesday Group" autocomplete="off">
-      <label class="label" for="sgSeries">Sermon series or theme (optional)</label><input class="field" id="sgSeries" maxlength="70" autocomplete="off">
+      <label class="label" for="sgName">Group name</label><input class="field" id="sgName" maxlength="100" placeholder="Grace Church · Tuesday Group" autocomplete="off">
+      <label class="label" for="sgSeries">Sermon series or theme (optional)</label><input class="field" id="sgSeries" maxlength="150" autocomplete="off">
       <label class="label" for="sgWeek">Verse of the week</label>${verseSelect('sgWeek', pick('Psalm 46:1', 'John 3:16'))}
       <label class="label" for="sgGoal">Memory goal for everyone</label>${verseSelect('sgGoal', pick('Psalm 23:1–3', 'Psalm 23:1', 'Philippians 4:13', 'John 3:16'))}
       <p class="sub" id="sgErr" style="color:var(--coral-d);margin:6px 0 0" hidden></p>
@@ -94,8 +94,8 @@
       <div class="panel list" style="margin-bottom:12px"><span class="label">Invite people</span><p class="sub" style="margin:0">Share the code with people in your ${g.kind === 'family' ? 'family' : 'church or group'}. Only people with the code can join.</p>
         <div class="fr-code"><b>${esc(g.code)}</b><button class="btn small" id="gShare">Share link</button></div></div>
       ${g.leader ? `<div class="panel list" style="margin-bottom:12px"><span class="label">Leader tools</span>
-        <label class="label" for="lName">Group name</label><input class="field" id="lName" value="${esc(g.name)}" maxlength="50">
-        <label class="label" for="lSeries">Sermon series or theme</label><input class="field" id="lSeries" value="${esc(g.series)}" maxlength="70">
+        <label class="label" for="lName">Group name</label><input class="field" id="lName" value="${esc(g.name)}" maxlength="100">
+        <label class="label" for="lSeries">Sermon series or theme</label><input class="field" id="lSeries" value="${esc(g.series)}" maxlength="150">
         <label class="label" for="lWeek">Verse of the week</label>${verseSelect('lWeek', g.week)}
         <label class="label" for="lGoal">Group memory goal</label>${verseSelect('lGoal', g.goal)}
         <button class="btn block" id="lSave">Save for everyone</button></div>` : ''}

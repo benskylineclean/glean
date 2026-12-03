@@ -129,7 +129,7 @@ function famCard(){
 }
 function famForm(edit){const f=famLoad(),m=edit?f.list.find(x=>x.id===edit):null;let av=m?m.av:FAM_AV[f.list.length%FAM_AV.length];
   sheet(`<h2 style="margin:0">${m?'Edit '+esc(m.name):'Add a family member'}</h2>
-    <label class="label" for="famName">Name</label><input class="field" id="famName" maxlength="20" autocomplete="off" value="${m?esc(m.name):''}" placeholder="e.g. Sam">
+    <label class="label" for="famName">Name</label><input class="field" id="famName" maxlength="40" autocomplete="off" value="${m?esc(m.name):''}" placeholder="e.g. Sam">
     <span class="label">Pick a character</span><div class="fam-pick">${FAM_AV.map(a=>`<button class="fam-av pk ${a===av?'sel':''}" data-av="${a}" aria-label="${esc(charName(a))}">${portrait(a)}</button>`).join('')}</div>
     <div class="list"><button class="btn block" id="famOk">${m?'Save':'Add to family'}</button>
     ${m&&m.key!==KEY&&m.key!=='manna-proto-v1'?'<button class="btn ghost block" id="famDel">Remove from this device</button>':''}<button class="btn ghost block" data-close>Cancel</button></div><p class="sub" id="famConf" hidden></p>`,

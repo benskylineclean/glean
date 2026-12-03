@@ -94,7 +94,7 @@
   function nameHTML() {
     const me = famMe(), first = me.name && me.name !== 'Me' ? me.name.split(' ')[0] : '';
     return `<div class="panel list"><h2 style="margin:0">Your friend name</h2><p class="sub" style="margin:0">Friends see this name, your portrait, your streak and your XP. Never your email.</p>
-      <div class="fr-name"><label class="label" for="frF">First name<input class="field" id="frF" maxlength="14" value="${esc(first)}" autocomplete="off"></label>
+      <div class="fr-name"><label class="label" for="frF">First name<input class="field" id="frF" maxlength="24" value="${esc(first)}" autocomplete="off"></label>
       <label class="label" for="frL">Last initial<input class="field" id="frL" maxlength="1" autocomplete="off" autocapitalize="characters"></label></div>
       <span class="label">${isKid() ? 'Or pick a name' : 'Or use a nickname'}</span><div class="fr-chips">${PRESETS.map(p => `<button class="fr-pre" data-pre="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <p class="sub" id="frNE" style="color:var(--coral-d);margin:0" hidden></p>
@@ -152,7 +152,7 @@
   function bindName() {
     $$('[data-pre]').forEach(b => b.onclick = () => { SFX.tap(); $('#frF').value = b.dataset.pre; $('#frL').value = '' });
     $('#frNGo').onclick = async () => {
-      const f = $('#frF').value.trim().replace(/[^\p{L}\p{M} '’-]/gu, '').replace(/\s+/g, ' ').slice(0, 14), l = $('#frL').value.trim().replace(/[^\p{L}]/gu, '').slice(0, 1).toUpperCase();
+      const f = $('#frF').value.trim().replace(/[^\p{L}\p{M} '’-]/gu, '').replace(/\s+/g, ' ').slice(0, 24), l = $('#frL').value.trim().replace(/[^\p{L}]/gu, '').slice(0, 1).toUpperCase();
       const preset = PRESETS.includes(f), e = $('#frNE');
       if (f.length < 2) { e.hidden = false; e.textContent = 'Type a first name, or pick one of the names.'; return }
       if (!preset && f.includes(' ')) { e.hidden = false; e.textContent = 'Just your first name, please. No full names.'; return }
@@ -242,7 +242,7 @@
   }
   function blockSheet(f) {
     sheet(`<h2>Block ${esc(f.name)}?</h2><p class="sub">They’ll be removed and can’t add you again. If something they did worried you, report them too and the Glean team will look into it.</p>
-      <label class="label" for="bkWhy">What happened? (optional)</label><input class="field" id="bkWhy" maxlength="160" autocomplete="off">
+      <label class="label" for="bkWhy">What happened? (optional)</label><input class="field" id="bkWhy" maxlength="400" autocomplete="off">
       <div class="list" style="margin-top:12px"><button class="btn coral block" id="bkRep">Block and report</button><button class="btn ghost block" id="bkGo">Just block</button><button class="btn ghost block" data-close>Cancel</button></div>`, s => {
       $('#bkGo', s).onclick = () => { closeSheet(); act(() => soc('block', { other: f.pid }), `${f.name} is blocked.`) };
       $('#bkRep', s).onclick = () => { const why = $('#bkWhy', s).value; closeSheet(); act(() => soc('report', { other: f.pid, why }), `${f.name} is blocked and reported. Thank you.`) };

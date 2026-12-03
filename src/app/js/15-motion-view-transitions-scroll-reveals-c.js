@@ -253,7 +253,7 @@ function openCreator(startCat){
       <div class="av-top"><button class="av-x" id="avX" aria-label="Close">${I.x}</button><b>Your character</b><button class="av-dice" id="avDice" aria-label="Surprise me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg></button></div>
       <div class="av-fig ${bounce?'bump':''}">${preview()}</div><div class="av-ground"></div></div>
      <div class="av-panel">
-      <label class="av-name"><span>Name</span><input id="avName" maxlength="20" placeholder="Your name" value="${esc(name)}"></label>
+      <label class="av-name"><span>Name</span><input id="avName" maxlength="40" placeholder="Your name" value="${esc(name)}"></label>
       <div class="av-cats" role="tablist">${vis.map(c=>`<button class="${c.k===cat?'on':''}" data-cat="${c.k}" role="tab">${c.n}</button>`).join('')}</div>
       <div class="av-opts ${AV_CATS.find(c=>c.k===cat).sw?'av-swatches':''}" id="avOpts">${optHTML()}</div>
       <button class="btn block" id="avSave">Save my character</button></div>`;
