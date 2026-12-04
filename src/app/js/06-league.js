@@ -389,7 +389,7 @@ function finish(){
   // spaced review: update cards that were reviewed, create cards for a newly finished lesson
   for(const [id,ok] of Object.entries(L.sres||{})){const rec=S.srs[id];if(rec)schedule(rec,ok)}
   for(const [ref,ok] of Object.entries(L.vres||{})){const rec=S.verses[ref];if(rec)schedule(rec,ok)}
-  if(firstTime)for(const [id,ok] of Object.entries(L.nres||{}))if(!S.srs[id])S.srs[id]={s:0,due:now()+DAY,last:today,lapses:ok?0:1};
+  if(firstTime)makeCards(L.level,L.nres||{},today);
   if(L.review)S.hearts=Math.min(5,S.hearts+1);
   save();
   let lentPrize=false;

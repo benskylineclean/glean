@@ -21,6 +21,8 @@ function mergeState(newer, older) {
   // memory: keep the more advanced record of each card/verse
   const rec = v => ((+(v && v.s) || 0) * 1e6) + (+(v && v.last) || 0);
   perKeyBest('srs', rec); perKeyBest('verses', rec); perKeyBest('mem', rec);
+  // a copy that already trimmed its review cards to each lesson's key questions keeps them trimmed
+  if ((newer.srsTrim || older.srsTrim) && typeof trimCards === 'function') trimCards(r);
   // chapters read
   { const lib = { ...(older.lib || {}) }; for (const [b, ch] of Object.entries(newer.lib || {})) lib[b] = uni(ch, lib[b]).sort((x, y) => x - y); r.lib = lib }
   // journal: everything from both, newest first
