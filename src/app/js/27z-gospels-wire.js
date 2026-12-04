@@ -38,6 +38,12 @@
     Colossians: { key: 'colossians', ch: 'co', cls: ['s7', 'g3', 'g2'], scene: 'light', title: 'You walked through Colossians', line: 'In Him all things hold together (Colossians 1:17).', badge: ['Christ Above All', 'Colossians 1:17'] },
     '1 Peter': { key: 'peter1', ch: 'p1', cls: ['s7', 'g1', 'g3'], scene: 'lake', title: 'You walked through 1 Peter', line: 'Cast all your anxiety on Him, because He cares for you (1 Peter 5:7).', badge: ['Living Hope', '1 Peter 1:3'] },
     '1 John': { key: 'john1', ch: 'j1', cls: ['s7', 'g2', 'g4'], scene: 'light', title: 'You walked through 1 John', line: 'We love because He first loved us (1 John 4:19).', badge: ['God Is Love', '1 John 4:8'] },
+    '2 Kings': { key: 'kings2', ch: 'k2', cls: ['s4', 'g2', 'g3'], scene: 'hills', title: 'You walked through 2 Kings', line: 'Those who are with us are more than those who are with them (2 Kings 6:16).', badge: ['Chariots of Fire', '2 Kings 6:17'] },
+    Ecclesiastes: { key: 'ecclesiastes', ch: 'ec', cls: ['s4', 'g4', 'g1'], scene: 'palace', title: 'You walked through Ecclesiastes', line: 'To everything there is a season, and a time for every purpose under heaven (Ecclesiastes 3:1).', badge: ['The Whole Duty', 'Ecclesiastes 12:13'] },
+    Ezekiel: { key: 'ezekiel', ch: 'ez', cls: ['s5', 'g1', 'g2'], scene: 'exile', title: 'You walked through Ezekiel', line: 'I will give you a new heart and put a new spirit within you (Ezekiel 36:26).', badge: ['Dry Bones Live', 'Ezekiel 37:4'] },
+    '2 Corinthians': { key: 'cor2', ch: 'c2', cls: ['s7', 'g4', 'g2'], scene: 'light', title: 'You walked through 2 Corinthians', line: 'My grace is sufficient for you, for My power is perfected in weakness (2 Corinthians 12:9).', badge: ['New Creation', '2 Corinthians 5:17'] },
+    '1 Thessalonians': { key: 'thess1', ch: 'th', cls: ['s7', 'g3', 'g4'], scene: 'newcreation', title: 'You walked through 1 Thessalonians', line: 'Rejoice at all times. Pray without ceasing (1 Thessalonians 5:16–17).', badge: ['The Trumpet of God', '1 Thessalonians 4:16'] },
+    '1 Timothy': { key: 'tim1', ch: 't1', cls: ['s7', 'g2', 'g1'], scene: 'upper', title: 'You walked through 1 Timothy', line: 'Christ Jesus came into the world to save sinners (1 Timothy 1:15).', badge: ['An Example', '1 Timothy 4:12'] },
   };
   for (const [book, G] of Object.entries(GOSPELS)) {
     const parts = BOOK_PARTS.filter(p => p.book === book); if (!parts.length) continue;
