@@ -3174,7 +3174,7 @@ textarea.mem-input{display:block;width:100%;resize:none;overflow:hidden;height:a
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="2874c3a 2026-12-04";</script><script>
+<script>window.GLEAN_VERSION="af0de74 2026-12-04";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -15559,17 +15559,19 @@ const audOk = (it, b) => !isQuestion(it) && !it.aud && !it.minAge ? true : b.aud
 const CAP_KEEP = ['blank', 'build', 'type', 'speak'];
 // objection and order questions often share a prompt ("What is the strongest response?"), so their objection or first event joins the key
 const qKey = it => String((it.obj ? it.obj.slice(0, 40) + '|' : '') + (it.q || it.title || (it.t + ':' + (it.ref || it.lv || ''))) + (it.t === 'order' && it.items ? '|' + it.items[0] : '')).slice(0, 120);
+// a review card (a question or verse you already answered) must always be shown, or it stays due forever
+const isCard = it => !!(it && (it.srsId || it.vref));
 function audFilter(items, b = ageBand()) {
   let out = items.filter(it => audOk(it, b));
   // depth filter is softer: only applied if enough questions remain
-  const shallow = out.filter(it => !isQuestion(it) || itemDepth(it) <= b.depth);
+  const shallow = out.filter(it => !isQuestion(it) || isCard(it) || itemDepth(it) <= b.depth);
   if (shallow.filter(isQuestion).length >= 4 || shallow.filter(isQuestion).length === out.filter(isQuestion).length) out = shallow;
   // short sittings (12 for grown-ups, fewer for children). The lesson's verse steps and warm-up reviews always stay.
   // Other questions take turns: each attempt keeps the ones seen least, so replays cycle through the whole pool.
   if (b.cap) {
     const extra = out.filter(isQuestion).length - b.cap, lv = L && L.level, seen = lv != null ? ((S.qSeen || {})[lv] || {}) : {};
     if (extra > 0) {
-      const cand = shuffle(out.filter(it => isQuestion(it) && !CAP_KEEP.includes(it.t) && !it.warm));
+      const cand = shuffle(out.filter(it => isQuestion(it) && !CAP_KEEP.includes(it.t) && !it.warm && !isCard(it)));
       cand.sort((a, c) => (seen[qKey(c)] || 0) - (seen[qKey(a)] || 0));
       const drop = new Set(cand.slice(0, extra)); out = out.filter(it => !drop.has(it));
     }
@@ -15580,6 +15582,18 @@ function audFilter(items, b = ageBand()) {
   if (b.opts < 4) out = out.map(it => it.t === 'mc' && Array.isArray(it.opts) && it.opts.length > b.opts && !it.order
     ? { ...it, order: shuffle([0, ...shuffle(it.opts.map((_, i) => i).slice(1)).slice(0, b.opts - 1)]) } : it);
   return out;
+}
+
+// a card only counts as due if review can actually show it: the question still exists at that spot
+// (lessons get rewritten), is still a multiple-choice or true/false question, and suits this learner's age band
+{
+  const due0 = dueFactIds, vdue0 = dueVerseRefs;
+  dueFactIds = function (lv) {
+    const b = ageBand();
+    return due0(lv).filter(id => { const [l, i] = id.split('-').map(Number), lev = levelOf(l), it = lev && lev.items && lev.items[i];
+      return !!it && (it.t === 'mc' || it.t === 'tf') && audOk(it, b) });
+  };
+  dueVerseRefs = function (lv) { return vdue0(lv).filter(r => !!VERSES[r]) };
 }
 
 {
