@@ -69,17 +69,21 @@ async function cron(req, res, b) {
   const subs = await K.Q(`SELECT ROWID, pid, prefs, remind, tz, last_remind, last_save FROM PushSubs LIMIT 300`, 'PushSubs');
   const pids = [...new Set(subs.map(x => x.pid))];
   const ps = pids.length ? await K.Q(`SELECT pid, name, streak, last_day FROM Players WHERE pid IN (${pids.map(q).join(',')})`, 'Players') : [];
-  const by = Object.fromEntries(ps.map(p => [p.pid, p])); let sent = 0;
+  const by = Object.fromEntries(ps.map(p => [p.pid, p])), done = new Set(); let sent = 0;
   for (const x of subs) {
     const p = by[x.pid] || {}, prefs = String(x.prefs || '').split(','), local = Date.now() - (Number(x.tz) || 0) * 6e4;
     const day = Math.floor((local - 4 * 36e5) / 864e5), min = Math.floor((((local % 864e5) + 864e5) % 864e5) / 6e4), played = int(p.last_day) >= day, streak = int(p.streak);
-    const rm = Number(x.remind), upd = {};
-    if (prefs.includes('remind') && rm >= 0 && min >= rm && min < rm + 120 && int(x.last_remind) !== day && !played) {
+    const rm = Number(x.remind);
+    // record "sent today" BEFORE sending, and only send if that record saved. If the database refuses the write
+    // (e.g. the free tier is used up), no reminder goes out, instead of the same one every 15 minutes.
+    const mark = async upd => { try { for (const y of subs.filter(y => y.pid === x.pid)) { await K.ds.table('PushSubs').updateRow({ ROWID: y.ROWID, ...upd }); Object.assign(y, upd) } return true } catch (e) { console.log('cron mark failed', e && e.code); return false } };
+    // pushTo reaches every device of a player, so each player gets each kind at most once per run
+    const once = kind => { const k = x.pid + '|' + kind; if (done.has(k)) return false; done.add(k); return true };
+    if (prefs.includes('remind') && rm >= 0 && min >= rm && min < rm + 120 && int(x.last_remind) !== day && !played && once('remind') && await mark({ last_remind: day })) {
       const body = streak > 1 ? `Keep your ${streak}-day streak going with a quick lesson.` : 'A few minutes in God’s Word today. Barley is waiting!';
-      sent += await pushTo(K, x.pid, 'remind', 'Time for today’s lesson', body); upd.last_remind = day }
-    if (prefs.includes('streak') && streak > 0 && !played && min >= 21 * 60 && int(x.last_save) !== day && !(rm >= 20 * 60 && int(x.last_remind) === day)) {
-      sent += await pushTo(K, x.pid, 'streak', `Save your ${streak}-day streak`, 'One lesson before 4am keeps it alive.'); upd.last_save = day }
-    if (Object.keys(upd).length) await K.ds.table('PushSubs').updateRow({ ROWID: x.ROWID, ...upd });
+      sent += await pushTo(K, x.pid, 'remind', 'Time for today’s lesson', body) }
+    if (prefs.includes('streak') && streak > 0 && !played && min >= 21 * 60 && int(x.last_save) !== day && !(rm >= 20 * 60 && int(x.last_remind) === day) && once('streak') && await mark({ last_save: day })) {
+      sent += await pushTo(K, x.pid, 'streak', `Save your ${streak}-day streak`, 'One lesson before 4am keeps it alive.') }
   }
   return send(res, 200, { ok: true, subs: subs.length, sent });
 }
