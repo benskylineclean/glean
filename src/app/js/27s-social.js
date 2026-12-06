@@ -90,11 +90,14 @@
   // The server's streak reminder trusts this card's last_day, so the first activity of a day is sent within a second,
   // and anything still waiting is sent as the app closes (phones often close the app right after a lesson).
   { const sv0 = save, ready = () => ACCT.user && S.social && S.social.name;
-    const send = keep => { clearTimeout(SOC.pushT); SOC.pushT = 0; SOC.sentDay = S.lastDay; soc('me', { ...meBody(), _keep: keep }).catch(() => { SOC.sentDay = null }) };
+    // skip the write when nothing on the card changed (Catalyst's free tier counts every write)
+    const send = keep => { clearTimeout(SOC.pushT); SOC.pushT = 0; const body = meBody(), sig = JSON.stringify(body);
+      if (sig === SOC.sentSig) return; SOC.sentDay = S.lastDay; SOC.sentSig = sig;
+      soc('me', { ...body, _keep: keep }).catch(() => { SOC.sentDay = null; SOC.sentSig = null }) };
     save = function () { const r = sv0.apply(this, arguments);
       if (ready()) {
         if (S.lastDay != null && S.lastDay !== SOC.sentDay) { clearTimeout(SOC.pushT); SOC.pushT = setTimeout(() => send(false), 1000) }
-        else if (!SOC.pushT) SOC.pushT = setTimeout(() => send(false), 20000);
+        else if (!SOC.pushT) SOC.pushT = setTimeout(() => send(false), 120000);
       }
       return r };
     const flush = () => { if (SOC.pushT && ready()) send(true) };

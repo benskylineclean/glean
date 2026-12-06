@@ -3174,7 +3174,7 @@ textarea.mem-input{display:block;width:100%;resize:none;overflow:hidden;height:a
     <p class="spl-msg" id="splMsg">Saddling up…</p>
   </div>
 </div>
-<script>window.GLEAN_VERSION="a6331fe 2026-12-06";</script><script>
+<script>window.GLEAN_VERSION="93e56fb 2026-12-06";</script><script>
 (function(){var sp=document.getElementById('splash');if(!sp)return;
   var quick=false;try{quick=!!sessionStorage.getItem('barley-splash')}catch(e){}
   var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(quick)sp.classList.add('quick');
@@ -12602,7 +12602,11 @@ async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.
   const rec={updated_ms:Date.now(),format:'BRLY1'};for(let i=0;i<MAXCH;i++)rec['chunk'+(i+1)]=code.slice(i*CHUNK,(i+1)*CHUNK);
   const t=catalyst.table.tableId('Progress');if(row&&row.ROWID){rec.ROWID=row.ROWID;await t.updateRow([rec])}else await t.addRow([rec])}
 let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user)return;if(ACCT.busy)return cloudPushSoon();ACCT.busy=true;
-  try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
+  try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},45000)}
+/* Catalyst's free tier counts every write, and every answer saves, so progress goes up at most every 45 s while you play,
+   and right away when you close or leave the app. */
+{const flushCloud=()=>{if(!pushT||!ACCT.user||ACCT.busy)return;clearTimeout(pushT);pushT=0;ACCT.busy=true;(async()=>{try{if(syncMeta().email===ACCT.user.email){await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}}catch(e){}ACCT.busy=false})()};
+ addEventListener('pagehide',flushCloud);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloud()})}
 /* ---- account card on the profile ---- */
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':Math.round(s/86400)+' days ago'};
 function acctCardHTML(){
@@ -45282,11 +45286,14 @@ function addBookPart(book, part) { BOOK_PARTS.push({ book, ...part }) }
   // The server's streak reminder trusts this card's last_day, so the first activity of a day is sent within a second,
   // and anything still waiting is sent as the app closes (phones often close the app right after a lesson).
   { const sv0 = save, ready = () => ACCT.user && S.social && S.social.name;
-    const send = keep => { clearTimeout(SOC.pushT); SOC.pushT = 0; SOC.sentDay = S.lastDay; soc('me', { ...meBody(), _keep: keep }).catch(() => { SOC.sentDay = null }) };
+    // skip the write when nothing on the card changed (Catalyst's free tier counts every write)
+    const send = keep => { clearTimeout(SOC.pushT); SOC.pushT = 0; const body = meBody(), sig = JSON.stringify(body);
+      if (sig === SOC.sentSig) return; SOC.sentDay = S.lastDay; SOC.sentSig = sig;
+      soc('me', { ...body, _keep: keep }).catch(() => { SOC.sentDay = null; SOC.sentSig = null }) };
     save = function () { const r = sv0.apply(this, arguments);
       if (ready()) {
         if (S.lastDay != null && S.lastDay !== SOC.sentDay) { clearTimeout(SOC.pushT); SOC.pushT = setTimeout(() => send(false), 1000) }
-        else if (!SOC.pushT) SOC.pushT = setTimeout(() => send(false), 20000);
+        else if (!SOC.pushT) SOC.pushT = setTimeout(() => send(false), 120000);
       }
       return r };
     const flush = () => { if (SOC.pushT && ready()) send(true) };

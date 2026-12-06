@@ -110,7 +110,11 @@ async function cloudWrite(bundle,row){const bytes=new TextEncoder().encode(JSON.
   const rec={updated_ms:Date.now(),format:'BRLY1'};for(let i=0;i<MAXCH;i++)rec['chunk'+(i+1)]=code.slice(i*CHUNK,(i+1)*CHUNK);
   const t=catalyst.table.tableId('Progress');if(row&&row.ROWID){rec.ROWID=row.ROWID;await t.updateRow([rec])}else await t.addRow([rec])}
 let pushT=0;function cloudPushSoon(){clearTimeout(pushT);pushT=setTimeout(async()=>{if(!ACCT.user)return;if(ACCT.busy)return cloudPushSoon();ACCT.busy=true;
-  try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},4000)}
+  try{if(syncMeta().email!==ACCT.user.email){ACCT.busy=false;return cloudSync()}await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}catch(e){ACCT.err=(e&&e.message)||'Sync failed'}ACCT.busy=false;refreshAcctCard()},45000)}
+/* Catalyst's free tier counts every write, and every answer saves, so progress goes up at most every 45 s while you play,
+   and right away when you close or leave the app. */
+{const flushCloud=()=>{if(!pushT||!ACCT.user||ACCT.busy)return;clearTimeout(pushT);pushT=0;ACCT.busy=true;(async()=>{try{if(syncMeta().email===ACCT.user.email){await cloudWrite(await bundleLocal(),await cloudRow());syncSet({at:Date.now()})}}catch(e){}ACCT.busy=false})()};
+ addEventListener('pagehide',flushCloud);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushCloud()})}
 /* ---- account card on the profile ---- */
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' hr ago':Math.round(s/86400)+' days ago'};
 function acctCardHTML(){
