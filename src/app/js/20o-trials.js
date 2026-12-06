@@ -318,7 +318,10 @@ function trialBattle(tid, ids) {
     B.turn++; paintTeam();
     setTimeout(ask, still ? 600 : 1100);
   }
-  function end(html) { B.over = true; clearTimeout(B.tm); if (B.reviewed && typeof questEvent === 'function') { try { questEvent('review', B.reviewed) } catch (e) {} }
+  function end(html) { B.over = true; clearTimeout(B.tm);
+    // a trial you played counts for today's streak, like a lesson or a review
+    if ((B.qi || B.turn) && typeof bumpStreak === 'function') { try { bumpStreak(dayNum(now())); save() } catch (e) {} }
+    if (B.reviewed && typeof questEvent === 'function') { try { questEvent('review', B.reviewed) } catch (e) {} }
     if (B.reviewed) html = html.replace('</h2>', `</h2><p class="tr-rev">${B.reviewed} review card${B.reviewed === 1 ? '' : 's'} practiced</p>`); bars(); paintTeam(); const e = document.createElement('div'); e.className = 'tr-end'; e.innerHTML = html; $('.tr-in', ov).appendChild(e); }
   let firstWin = false;
   function win() {

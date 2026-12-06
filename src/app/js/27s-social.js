@@ -52,7 +52,8 @@
   const csrf = () => { const m = document.cookie.match(/(?:^|;\s*)ZD_CSRF_TOKEN=([^;]+)/); return m ? { 'X-ZCSRF-TOKEN': 'zd_csrparam=' + m[1] } : {} };
   async function soc(action, body = {}) {
     const pid = myPid(); if (!pid) throw new Error('Sign in to use friends.');
-    let r; try { r = await fetch(SOC_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'text/plain', ...csrf() }, body: JSON.stringify({ action, pid, ...body }) }) }
+    // keepalive lets a last update finish even while the app is being closed
+    let r; try { r = await fetch(SOC_URL, { method: 'POST', credentials: 'same-origin', keepalive: !!body._keep, headers: { 'Content-Type': 'text/plain', ...csrf() }, body: JSON.stringify({ action, pid, ...body, _keep: undefined }) }) }
     catch (e) { throw new Error('You look offline. Try again in a moment.') }
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
@@ -85,10 +86,21 @@
     catch (e) { SOC.err = e.message }
     SOC.loading = false; paint(); markTab();
   }
-  // keep my card fresh: a quiet update a little after progress is saved
-  { const sv0 = save; save = function () { const r = sv0.apply(this, arguments);
-    if (ACCT.user && S.social && S.social.name && !SOC.pushT) SOC.pushT = setTimeout(() => { SOC.pushT = 0; soc('me', meBody()).catch(() => {}) }, 20000);
-    return r } }
+  // keep my card fresh: a quiet update a little after progress is saved.
+  // The server's streak reminder trusts this card's last_day, so the first activity of a day is sent within a second,
+  // and anything still waiting is sent as the app closes (phones often close the app right after a lesson).
+  { const sv0 = save, ready = () => ACCT.user && S.social && S.social.name;
+    const send = keep => { clearTimeout(SOC.pushT); SOC.pushT = 0; SOC.sentDay = S.lastDay; soc('me', { ...meBody(), _keep: keep }).catch(() => { SOC.sentDay = null }) };
+    save = function () { const r = sv0.apply(this, arguments);
+      if (ready()) {
+        if (S.lastDay != null && S.lastDay !== SOC.sentDay) { clearTimeout(SOC.pushT); SOC.pushT = setTimeout(() => send(false), 1000) }
+        else if (!SOC.pushT) SOC.pushT = setTimeout(() => send(false), 20000);
+      }
+      return r };
+    const flush = () => { if (SOC.pushT && ready()) send(true) };
+    addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush() });
+  }
 
   /* ---- portraits: a friend's look is checked before it is drawn ---- */
   function friendPortrait(p, size = 40) {
