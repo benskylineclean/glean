@@ -73,9 +73,9 @@ function audFilter(items, b = ageBand()) {
     if (!L || !Array.isArray(L.items)) return;
     const first = L.items[0], kept = audFilter(L.items);
     if (!kept.length) return;
-    L.items = kept;
+    L.items = opts && opts.level && !opts.review && typeof spreadVerseSteps === 'function' ? spreadVerseSteps(kept, opts.level) : kept;
     // the first screen was already drawn from the unfiltered list: redraw it
-    if (kept[0] !== first && $('#lesson .lesson-top')) showItem();
+    if (L.items[0] !== first && $('#lesson .lesson-top')) showItem();
   };
 }
 

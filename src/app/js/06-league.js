@@ -56,6 +56,17 @@ function closeSheet(){$$('.scrim').forEach(s=>s.remove())}
 function toast(msg){const t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:90;max-width:calc(100% - 32px);text-align:center';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
 /* ============ LESSON ENGINE ============ */
+// memory-verse steps keep their order (easiest first) but are spread through the lesson body instead of bunched together.
+// The reading, warm-up reviews and the closing response stay where they are. Called on the final list (after any trimming).
+function spreadVerseSteps(items,lv){
+  const vs=(levelOf(lv)||{}).verses||[],isV=x=>['blank','build','type','speak','letters'].includes(x.t)&&vs.includes(x.ref||x.vref);
+  const fixed=x=>x.t==='read'||x.t==='respond'||x.warm;
+  let a=0;while(a<items.length&&fixed(items[a]))a++;let b=items.length;while(b>a&&fixed(items[b-1]))b--;
+  const body=items.slice(a,b),steps=body.filter(isV),rest=body.filter(x=>!isV(x));
+  if(steps.length<2||rest.length<2)return items;
+  const out=rest.slice(),gap=rest.length/(steps.length+1);
+  for(let k=steps.length-1;k>=0;k--)out.splice(Math.min(out.length,Math.max(1,Math.round(gap*(k+1)))),0,steps[k]);
+  return items.slice(0,a).concat(out,items.slice(b))}
 let L=null;
 function startLesson(opts){
   let items;
@@ -71,7 +82,8 @@ function startLesson(opts){
     // Read the passage first, respond at the end
     const rd=READS[opts.level]?[{t:'read',...READS[opts.level]}]:[], rs=RESPONDS[opts.level]?[{t:'respond',lv:opts.level,...RESPONDS[opts.level]}]:[];
     const cam=cameoFor(opts.level);if(cam)items.splice(Math.max(1,Math.floor(items.length/2)),0,cam);
-    items=warm.concat(rd,items,rs);
+    // the passage is always read first, then any warm-up reviews, then the lesson; respond at the end
+    items=rd.concat(warm,items,rs);
   }
   items=items.map(x=>x.q&&DEEP[x.q]&&!x.ex2?{...x,...DEEP[x.q],ex2:true}:x);
   L={...opts,items:items.map(x=>({...x})),idx:0,correct:0,wrongs:0,firstTry:0,combo:0,maxCombo:0,lastPct:0,xp:0,wrongStreak:0};
